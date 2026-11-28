@@ -22,7 +22,7 @@ const p = (path: string) => `${AI_INFERENCE_BASE}${path}`;
 
 /** The central key list, opened with this product's context already applied. */
 export const centralApiKeysPath = (create = false) =>
-  `/CloudManagement/access-keys?product=ai-inference&return=ai${create ? "&create=1" : ""}`;
+  `/CloudManagement/access-keys?product=aiInference&return=ai${create ? "&create=1" : ""}`;
 
 /** Where cost and balance live: the one wallet in Cloud Management. */
 export const WALLET_PATH = "/CloudManagement/billing";

@@ -4,11 +4,11 @@ import { Activity, ArrowRight, Copy, Key, Layers, Plus, TestTube } from "lucide-
 import { Button } from "@/features/factory/components/ui/button";
 import { AI_INFERENCE_BASE, centralApiKeysPath } from "@/shell/nav/aiInferenceNav";
 import { getUsage, listAvailableModels, PROPOSED_BASE_URL } from "../lib/catalog";
-import { listKeysForProduct } from "@/shared/lib/apiKeys";
-import { AI_INFERENCE_PRODUCT_ID } from "@/shared/lib/productRegistry";
+import { useListApiKeysQuery } from "@paapeli/api";
+import { useActiveWorkspaceId } from "@paapeli/brand/workspace";
+import { AI_INFERENCE_PRODUCT_KEY } from "@/shared/lib/productNames";
 import { useT } from "../i18n";
 import { Badge, MetricCard, MetricRow, Page, PageHead, SectionCard, WalletLinkCard, useAmount, useNum } from "../ui";
-import { useProject } from "../routes";
 
 /* Start: the product's front door.
  *
@@ -22,14 +22,17 @@ export default function Overview() {
   const num = useNum();
   const amount = useAmount();
   const navigate = useNavigate();
-  const { projectId } = useProject();
 
   const usage = getUsage();
   const models = listAvailableModels();
   const firstChat = models.find((m) => m.task !== "embedding");
-  /* The count comes from the central registry, not from a list of this
-     product's own: there isn't one, and that is the point. */
-  const keys = listKeysForProduct(AI_INFERENCE_PRODUCT_ID, projectId).filter((k) => k.status === "active");
+  /* The real count: the workspace's keys in Cloud Management that are
+     active and granted AI Inference. There is no list of this product's own. */
+  const workspaceId = useActiveWorkspaceId() ?? "";
+  const { data: workspaceKeys } = useListApiKeysQuery(workspaceId, !!workspaceId);
+  const keys = (workspaceKeys ?? []).filter(
+    (k) => k.status === "ACTIVE" && k.grants.some((g) => g.productKey === AI_INFERENCE_PRODUCT_KEY),
+  );
 
   const sample = `curl ${PROPOSED_BASE_URL}/chat/completions \\
   -H "Authorization: Bearer $PAAPELI_API_KEY" \\

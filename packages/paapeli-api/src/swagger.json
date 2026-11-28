@@ -3037,7 +3037,7 @@
       "post": {
         "tags": ["Workspaces"],
         "summary": "Subscribe a workspace to a product",
-        "description": "Provisions the product's backing resources for the workspace\nand activates the subscription. Only a role with\nSUBSCRIBE_PRODUCT permission may call this endpoint. A failed\nsubscription can be retried; active, provisioning, and\nsuspended subscriptions conflict with a new request.\n",
+        "description": "Provisions the product's backing resources for the workspace\nand activates the subscription. Only a role with\nSUBSCRIBE_PRODUCT permission may call this endpoint. A failed\nsubscription can be retried; active, provisioning, and\nsuspended subscriptions conflict with a new request.\nA ThingsBoard-backed product (aiot, smartFactory,\nsmartGreenhouse, gpsTracking) is bound to the workspace's\nThingsBoard tenant first. aiInference has no such resources and\nis activated directly, so that API keys can be granted it.\n",
         "operationId": "subscribeProduct",
         "parameters": [
           {

@@ -36,6 +36,7 @@ import { PAAPELI_API_BASE_URL } from "@/shared/config";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useShellT } from "@/shared/i18n/shell";
 import { cn } from "@/shared/lib/utils";
+import { AI_INFERENCE_PRODUCT_KEY, productName } from "@/shared/lib/productNames";
 
 /* The workspace's application API keys, issued and enforced by the gateway
  * (/workspaces/{id}/api-keys).
@@ -69,12 +70,6 @@ const EXPIRY_CHOICES = [
   { value: "never", labelKey: "No expiration" },
 ];
 
-/* The product's own name for a productKey the gateway reports. */
-const PRODUCT_NAMES: Record<string, string> = {
-  smartFactory: "Smart Infrastructure",
-  gpsTracking: "Fleet Management",
-};
-const productName = (key: string) => PRODUCT_NAMES[key] ?? key;
 
 const ACCESS_LEVELS: { value: ApiKeyAccess; label: string; description: string }[] = [
   { value: "READ", label: "Read", description: "Read devices, telemetry, alarms and the rest of the product's data." },
@@ -250,19 +245,6 @@ export default function AccessApiKeys() {
         }
       />
 
-      {/* Opened from a product: say so, and offer both ways out. */}
-      {fromAi && (
-        <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary/[0.04] py-3">
-          <span className="text-[13.5px] text-foreground">
-            {t("AI Inference keys are not available yet. Keys here reach Smart Infrastructure and Fleet Management.")}
-          </span>
-          <span className="flex flex-wrap gap-2">
-            <Button variant="ghost" onClick={clearAll}>
-              {t("Show all products")}
-            </Button>
-          </span>
-        </Card>
-      )}
 
       <UsageCard workspaceId={workspaceId} productKey={grantable[0] ?? "smartFactory"} />
 
@@ -507,7 +489,7 @@ export default function AccessApiKeys() {
         <SecretOnceDialog
           created={created}
           workspaceId={workspaceId}
-          forAi={fromAi}
+          forAi={created.key.grants.some((g) => g.productKey === AI_INFERENCE_PRODUCT_KEY)}
           onTryPlayground={() => navigate("/AIInfra/AIInference/playground")}
           onClose={() => setCreated(null)}
         />

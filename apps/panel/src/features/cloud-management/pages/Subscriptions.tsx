@@ -10,6 +10,7 @@ import { useWorkspaceSelection } from "@/features/cloud-management/contexts/Work
 import { Badge, Button, Card, EmptyState, NoData, NoDataValue, PageHeader, ProgressBar, SkeletonList, Table, Toggle, useComingSoon } from "@/features/cloud-management/ui";
 import { useShellT } from "@/shared/i18n/shell";
 import { apiErrorMessage } from "@/shared/lib/apiError";
+import { productName } from "@/shared/lib/productNames";
 
 /* The PLAN/BILLING data below is placeholder — @paapeli/api has no
    subscriptions or billing module, so plans, entitlements, add-ons and
@@ -44,7 +45,7 @@ function ProductSubscriptions() {
   const subscribedKeys = new Set((subscribed ?? []).map((p) => p.productKey));
   const available = SUBSCRIBABLE.filter((p) => !subscribedKeys.has(p.productKey));
   const nameFor = (key: string) =>
-    SUBSCRIBABLE.find((p) => p.productKey === key)?.name ?? key;
+    SUBSCRIBABLE.find((p) => p.productKey === key)?.name ?? productName(key);
 
   /* Persian and Arabic put the product name in the middle of the
      sentence, not on the end of it, so the sentence carries a slot

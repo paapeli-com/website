@@ -109,15 +109,15 @@ export default function App() {
                 path="AIoT/GPSTracking/*"
                 element={<Feature name="Fleet Management" productKey={productKeyFor("GPSTracking")} routes={trackRoutes} />}
               />
-              {/* AI Infra's first product. No productKey: it is not an
-                  AIoT workspace product, so there is no subscription to
-                  confirm before it can render. Staging only until it
-                  launches; on production the path falls through to the
-                  catch-all like any unknown link. */}
+              {/* AI Infra's first product. Opening it subscribes the
+                  workspace to aiInference, the gateway product API keys are
+                  granted for, like opening any other product. Staging only
+                  until it launches; on production the path falls through to
+                  the catch-all like any unknown link. */}
               {SHOW_UNRELEASED_PRODUCTS && (
                 <Route
                   path="AIInfra/AIInference/*"
-                  element={<Feature name="AI Inference" routes={aiInferenceRoutes} />}
+                  element={<Feature name="AI Inference" productKey="aiInference" routes={aiInferenceRoutes} />}
                 />
               )}
               {/* IaaS's first product. Opens where OPEN_CLOUD_SERVER says
