@@ -205,7 +205,7 @@ console.log(response.choices[0].message.content);`,
             <DetailRow label={t("Chat")} value={<code className="font-mono text-xs" dir="ltr">POST /ai/v1/chat/completions</code>} />
             <DetailRow label={t("Embeddings")} value={<code className="font-mono text-xs" dir="ltr">POST /ai/v1/embeddings</code>} />
             <DetailRow label={t("Model catalog")} value={<code className="font-mono text-xs" dir="ltr">GET /ai/v1/models</code>} />
-            <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+            <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground" dir="ltr">
               <Shield className="size-3.5" />
               <code className="font-mono" dir="ltr">Authorization: Bearer &lt;API_KEY&gt;</code>
             </p>

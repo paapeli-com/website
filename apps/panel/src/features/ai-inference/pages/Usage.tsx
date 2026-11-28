@@ -5,13 +5,13 @@ import { Button } from "@/features/factory/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
 import { ListToolbar, type ActionItem, type FilterField, type SortOption } from "@/features/factory/components/panel/ListToolbar";
 import { getModel, getUsage, listAvailableModels } from "../lib/catalog";
-import { listKeysForProduct } from "@/shared/lib/apiKeys";
-import { AI_INFERENCE_PRODUCT_ID } from "@/shared/lib/productRegistry";
+import { useListApiKeysQuery } from "@paapeli/api";
+import { useActiveWorkspaceId } from "@paapeli/brand/workspace";
+import { AI_INFERENCE_PRODUCT_KEY } from "@/shared/lib/productNames";
 import { formatDate } from "@/shared/lib/formatDate";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useT } from "../i18n";
 import { MetricCard, MetricRow, Page, PageHead, SectionCard, UsageTabs, WalletLinkCard, useAmount, useCurrency, useNum } from "../ui";
-import { useProject } from "../routes";
 
 /* Consumption and spend.
  *
@@ -25,11 +25,12 @@ export default function Usage() {
   const num = useNum();
   const amount = useAmount();
   const language = useAppLanguage();
-  const { projectId } = useProject();
 
   const usage = getUsage();
   const models = useMemo(() => listAvailableModels(), []);
-  const keys = listKeysForProduct(AI_INFERENCE_PRODUCT_ID, projectId);
+  const workspaceId = useActiveWorkspaceId() ?? "";
+  const { data: workspaceKeys } = useListApiKeysQuery(workspaceId, !!workspaceId);
+  const keys = (workspaceKeys ?? []).filter((k) => k.grants.some((g) => g.productKey === AI_INFERENCE_PRODUCT_KEY));
 
   const [query, setQuery] = useState("");
   const [modelFilter, setModelFilter] = useState("all");

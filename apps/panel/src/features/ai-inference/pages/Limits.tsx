@@ -9,7 +9,6 @@ import { ListToolbar, type SortOption } from "@/features/factory/components/pane
 import { getBudget, getModel, listRateLimits } from "../lib/catalog";
 import { useT } from "../i18n";
 import { Badge, DetailRow, Page, PageHead, SectionCard, UsageTabs, useAmount, useCurrency, useNum } from "../ui";
-import { useProject } from "../routes";
 
 /* Budget and capacity.
  *
@@ -23,7 +22,6 @@ export default function Limits() {
   const num = useNum();
   const amount = useAmount();
   const navigate = useNavigate();
-  const { projectName } = useProject();
 
   const budget = getBudget();
   const limits = listRateLimits();
@@ -111,10 +109,6 @@ export default function Limits() {
           <p className="text-[13px] text-muted-foreground">{t("Shared wallet across Paapeli products.")}</p>
 
           <div className="mt-4 text-[13.5px]">
-            <div className="flex items-center justify-between border-b border-border/60 py-2.5">
-              <span className="text-muted-foreground">{t("Project")}</span>
-              <span className="font-medium text-foreground">{projectName}</span>
-            </div>
             <div className="flex items-center justify-between border-b border-border/60 py-2.5">
               <span className="text-muted-foreground">{t("Billing unit")}</span>
               <span className="font-medium text-foreground">{currency}</span>

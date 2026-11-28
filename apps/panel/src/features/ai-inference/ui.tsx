@@ -301,7 +301,6 @@ export function Page({ children }: { children: ReactNode }) {
   return (
     <div className="p-4 lg:p-6">
       {children}
-      <PreviewFooter />
       <PreviewNotice />
     </div>
   );
