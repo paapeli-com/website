@@ -46,7 +46,7 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
     fa: {
       title: "پلتفرم AIoT پاپلی",
       description:
-        "مدیریت دستگاه، پایش لحظه‌ای، به‌روزرسانی OTA و تحلیل هوش مصنوعی در یک پلتفرم ابری؛ روی ابر پاپلی یا زیرساخت خودتان.",
+        "مدیریت دستگاه، پایش لحظه‌ای، به‌روزرسانی OTA و تحلیل هوش مصنوعی در یک پلتفرم ابری، روی ابر پاپلی یا زیرساخت خودتان.",
     },
     ar: {
       title: "منصة AIoT من بابيلي",
@@ -58,17 +58,17 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
     en: {
       title: "Careers and internships at Paapeli",
       description:
-        "Join the team building Paapeli's cloud, AI and IoT platform. Now hiring a senior backend engineer (Java / AIoT) and a senior Go developer (Cloud Management) in Tehran.",
+        "Join the team building Paapeli's cloud, AI and IoT platform. Now hiring a senior business developer, a senior backend engineer (Java / AIoT) and a senior Go developer (Cloud Management) in Tehran.",
     },
     fa: {
       title: "فرصت‌های همکاری و کارآموزی در پاپلی",
       description:
-        "به تیمی بپیوندید که پلتفرم ابری، هوش مصنوعی و اینترنت اشیای پاپلی را می‌سازد. استخدام توسعه‌دهنده ارشد بک‌اند (Java / AIoT) و توسعه‌دهنده ارشد Go (Cloud Management) در تهران.",
+        "به تیمی بپیوندید که پلتفرم ابری، هوش مصنوعی و اینترنت اشیای پاپلی را می‌سازد. استخدام توسعه‌دهنده ارشد کسب‌وکار، توسعه‌دهنده ارشد بک‌اند (Java / AIoT) و توسعه‌دهنده ارشد Go (Cloud Management) در تهران.",
     },
     ar: {
       title: "الوظائف والتدريب في بابيلي",
       description:
-        "انضم إلى الفريق الذي يبني منصة بابيلي السحابية للذكاء الاصطناعي وإنترنت الأشياء. نوظف الآن مطورًا خلفيًا أول (Java / AIoT) ومطور Go أول (Cloud Management) في طهران.",
+        "انضم إلى الفريق الذي يبني منصة بابيلي السحابية للذكاء الاصطناعي وإنترنت الأشياء. نوظف الآن مطور أعمال أول ومطورًا خلفيًا أول (Java / AIoT) ومطور Go أول (Cloud Management) في طهران.",
     },
   },
   "/contact": {
@@ -97,7 +97,7 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
     fa: {
       title: "محافظت از زیرساخت اینترنت اشیا در برابر حملات DDoS",
       description:
-        "دستگاه‌ها، داشبوردها و APIها حتی در میانهٔ حمله در دسترس می‌مانند؛ فیلترینگ ترافیک درون خود پلتفرم، نه به‌صورت افزودنی.",
+        "دستگاه‌ها، داشبوردها و APIها حتی در میانهٔ حمله در دسترس می‌مانند، چون پالایش ترافیک بخشی از خود پلتفرم است، نه یک افزونهٔ جداگانه.",
     },
     ar: {
       title: "الحماية من هجمات DDoS لبنية إنترنت الأشياء",
@@ -299,9 +299,9 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
         "Turn telemetry into trends, forecasts and recommendations, with dashboards and KPIs you assemble yourself rather than wait for.",
     },
     fa: {
-      title: "اینتلیجنس اینسایت: تحلیل هوش مصنوعی روی دادهٔ دستگاه‌ها",
+      title: "بینش هوشمند: تحلیل هوش مصنوعی روی دادهٔ دستگاه‌ها",
       description:
-        "تبدیل داده‌های تله‌متری به روند، پیش‌بینی و پیشنهاد؛ با داشبورد و شاخص‌هایی که خودتان می‌سازید.",
+        "تبدیل داده‌های تله‌متری به روند، پیش‌بینی و پیشنهاد، با داشبورد و شاخص‌هایی که خودتان می‌سازید.",
     },
     ar: {
       title: "رؤى ذكية: تحليلات الذكاء الاصطناعي لبيانات الأجهزة",
@@ -335,7 +335,7 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
     fa: {
       title: "تعرفه‌ها",
       description:
-        "پلن‌ها از یک نمونهٔ اولیه تا ناوگان صنعتی، به‌همراه گزینه‌های پرداخت‌به‌اندازهٔ‌مصرف و استقرار درون‌سازمانی.",
+        "پلن‌ها از یک نمونهٔ اولیه تا ناوگان صنعتی، به‌همراه گزینه‌های پرداخت به اندازهٔ مصرف و استقرار درون‌سازمانی.",
     },
     ar: {
       title: "الأسعار",
@@ -352,7 +352,7 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
     fa: {
       title: "درخواست دموی پلتفرم",
       description:
-        "پلتفرم را روی سناریوی خودتان ببینید؛ یک مهندس دستگاه‌ها، داشبوردها و هشدارها را قدم‌به‌قدم نشان می‌دهد.",
+        "پلتفرم را روی سناریوی خودتان ببینید. یک مهندس دستگاه‌ها، داشبوردها و هشدارها را قدم‌به‌قدم نشان می‌دهد.",
     },
     ar: {
       title: "اطلب عرضًا توضيحيًا",
@@ -369,7 +369,7 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
     fa: {
       title: "فناوری AIoT برای کشاورزی هوشمند",
       description:
-        "پاپلی یک ارائه‌دهندهٔ فناوری AIoT است. کشاورزان و همچنین شرکت‌های آبیاری، اگری‌تک‌ها و پیمانکاران می‌توانند از زیرساخت ابری، محاسبات لبه و IoT ما برای صرفه‌جویی آب و افزایش عملکرد محصول استفاده کنند.",
+        "پاپلی یک ارائه‌دهندهٔ فناوری AIoT است. کشاورزان و همچنین شرکت‌های آبیاری، شرکت‌های AgriTech و پیمانکاران می‌توانند از زیرساخت ابری، محاسبات لبه و IoT ما برای صرفه‌جویی آب و افزایش عملکرد محصول استفاده کنند.",
     },
     ar: {
       title: "تقنية AIoT للزراعة الذكية",

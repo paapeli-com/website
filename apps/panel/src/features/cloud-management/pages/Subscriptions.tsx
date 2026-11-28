@@ -73,6 +73,7 @@ function ProductSubscriptions() {
         <p className="text-sm text-muted-foreground">
           {t("Which products this workspace can use. This section is live.")}
         </p>
+        <p className="text-sm text-muted-foreground">{t("A product joins this workspace the first time an owner or admin opens it, and stays active after that.")}</p>
       </div>
 
       {workspacesLoading || (selectedId && isLoading) ? (
