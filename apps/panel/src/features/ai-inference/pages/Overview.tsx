@@ -144,7 +144,7 @@ export default function Overview() {
             </Button>
           </div>
           <MetricRow>
-            <MetricCard active label={t("Requests")} value={amount(usage.requests)} unit={t("calls")} icon={Activity} />
+            <MetricCard label={t("Requests")} value={amount(usage.requests)} unit={t("calls")} icon={Activity} />
             <MetricCard
               label={t("Total tokens")}
               value={`${num(((usage.inputTokens + usage.outputTokens) / 1_000_000).toFixed(2))}M`}

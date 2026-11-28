@@ -153,7 +153,7 @@ export default function Usage() {
         />
       </MetricRow>
 
-      <div className="mt-5">
+      <div className="mb-4">
         <SectionCard
           title={t("Daily cost")}
           action={
@@ -183,7 +183,7 @@ export default function Usage() {
         </SectionCard>
       </div>
 
-      <div className="mt-5 rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="rounded-lg border bg-card p-6 shadow-sm">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-bold text-foreground">{t("Usage by model")}</h2>
           <span className="text-xs text-muted-foreground">{t("Input and output are billed separately")}</span>

@@ -154,13 +154,13 @@ export default function RequestsPage() {
       <UsageTabs />
 
       <MetricRow>
-        <MetricCard active label={t("Requests today")} value={amount(2480)} unit={t("calls")} icon={Activity} />
+        <MetricCard label={t("Requests today")} value={amount(2480)} unit={t("calls")} icon={Activity} />
         <MetricCard label={t("Success rate")} value={num(successRate.toFixed(1))} unit="%" icon={CheckCircle2} tone="emerald" />
         <MetricCard label={t("P50 latency")} value={num(percentile(0.5).toFixed(2))} unit="s" icon={Timer} tone="blue" />
         <MetricCard label={t("P95 latency")} value={num(percentile(0.95).toFixed(2))} unit="s" icon={Timer} tone="violet" />
       </MetricRow>
 
-      <div className="mt-5 rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="rounded-lg border bg-card p-6 shadow-sm">
         <ListToolbar
           className="mb-4"
           search={{ value: query, onChange: (v) => { setQuery(v); setPage(1); }, placeholder: t("Search by request ID or model") }}

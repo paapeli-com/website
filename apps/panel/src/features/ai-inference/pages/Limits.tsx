@@ -136,7 +136,7 @@ export default function Limits() {
         </SectionCard>
       </div>
 
-      <div className="mt-5 rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="rounded-lg border bg-card p-6 shadow-sm">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-foreground">{t("Model rate limits")}</h2>

@@ -51,7 +51,8 @@ export default function Models() {
   const all = useMemo(() => listModels(), []);
 
   const [query, setQuery] = useState("");
-  const [task, setTask] = useState<"all" | ModelTask>("all");
+  /* "text" is chat and code together, what the Text & code card counts. */
+  const [task, setTask] = useState<"all" | "text" | ModelTask>("all");
   const [publisher, setPublisher] = useState("all");
   const [capability, setCapability] = useState("all");
   const [availability, setAvailability] = useState("all");
@@ -68,7 +69,8 @@ export default function Models() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rows = all.filter((m) => {
-      if (task !== "all" && m.task !== task) return false;
+      if (task === "text" && m.task === "embedding") return false;
+      if (task !== "all" && task !== "text" && m.task !== task) return false;
       if (publisher !== "all" && m.publisher !== publisher) return false;
       if (capability !== "all" && !m.capabilities.includes(capability as never)) return false;
       if (availability === "available" && !m.available) return false;
@@ -130,6 +132,19 @@ export default function Models() {
     });
 
   const filterFields: FilterField[] = [
+    {
+      key: "task",
+      label: t("Task & capabilities"),
+      value: task,
+      onChange: (v) => { setTask(v as typeof task); resetPage(); },
+      options: [
+        { value: "all", label: `${t("All models")} (${num(counts.all)})` },
+        { value: "chat", label: `${t("Chat")} (${num(counts.chat)})` },
+        { value: "code", label: `${t("Code")} (${num(counts.code)})` },
+        { value: "embedding", label: `${t("Embedding")} (${num(counts.embeddingAll)})` },
+        { value: "text", label: t("Text & code") },
+      ],
+    },
     {
       key: "publisher",
       label: t("Publisher"),
@@ -201,13 +216,6 @@ export default function Models() {
     },
   ];
 
-  const taskTabs: { key: "all" | ModelTask; label: string; count: number }[] = [
-    { key: "all", label: t("All models"), count: counts.all },
-    { key: "chat", label: t("Chat"), count: counts.chat },
-    { key: "code", label: t("Code"), count: counts.code },
-    { key: "embedding", label: t("Embedding"), count: counts.embeddingAll },
-  ];
-
   return (
     <Page>
       <PageHead
@@ -225,13 +233,36 @@ export default function Models() {
       />
 
       <MetricRow>
-        <MetricCard active label={t("Available models")} value={num(counts.available)} unit={t("models")} icon={Layers} />
-        <MetricCard label={t("Text & code")} value={num(counts.textCode)} unit={t("models")} icon={MessageSquare} tone="blue" />
-        <MetricCard label={t("Embeddings")} value={num(counts.embedding)} unit={t("models")} icon={Network} tone="violet" />
+        <MetricCard
+          label={t("Available models")}
+          value={num(counts.available)}
+          unit={t("models")}
+          icon={Layers}
+          selected={task === "all"}
+          onClick={() => { setTask("all"); resetPage(); }}
+        />
+        <MetricCard
+          label={t("Text & code")}
+          value={num(counts.textCode)}
+          unit={t("models")}
+          icon={MessageSquare}
+          tone="blue"
+          selected={task === "text"}
+          onClick={() => { setTask("text"); resetPage(); }}
+        />
+        <MetricCard
+          label={t("Embeddings")}
+          value={num(counts.embedding)}
+          unit={t("models")}
+          icon={Network}
+          tone="violet"
+          selected={task === "embedding"}
+          onClick={() => { setTask("embedding"); resetPage(); }}
+        />
         <MetricCard label={t("API status")} value={t("Operational")} icon={Activity} tone="emerald" foot={t("Ready to accept requests")} />
       </MetricRow>
 
-      <div className="mt-5 rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="rounded-lg border bg-card p-6 shadow-sm">
         <ListToolbar
           className="mb-4"
           search={{ value: query, onChange: (v) => { setQuery(v); resetPage(); }, placeholder: t("Search name, model ID or use case") }}
@@ -244,30 +275,13 @@ export default function Models() {
           isRefreshing={isRefreshing}
           filter={{
             fields: filterFields,
-            activeCount: [publisher, capability, availability].filter((v) => v !== "all").length,
-            onClear: () => { setPublisher("all"); setCapability("all"); setAvailability("all"); resetPage(); },
+            activeCount: [task, publisher, capability, availability].filter((v) => v !== "all").length,
+            onClear: () => { setTask("all"); setPublisher("all"); setCapability("all"); setAvailability("all"); resetPage(); },
           }}
           sort={{ options: sortOptions, value: sortKey, onChange: setSortKey }}
           actions={actions}
           selectionCount={selected.size}
         />
-
-        <div className="mb-4 flex flex-wrap gap-2">
-          {taskTabs.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => { setTask(tab.key); resetPage(); }}
-              className={
-                task === tab.key
-                  ? "rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary"
-                  : "rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted"
-              }
-            >
-              {tab.label} <span className="tabular-nums">{num(tab.count)}</span>
-            </button>
-          ))}
-        </div>
 
         <div className="overflow-hidden rounded-lg border text-sm [&_td]:p-3 [&_td]:text-sm [&_th]:h-10 [&_th]:text-xs">
           <Table>
@@ -342,12 +356,12 @@ export default function Models() {
           <Checkbox checked={isSelected} onCheckedChange={onToggle} aria-label={model.name} />
         </TableCell>
         <TableCell>
-          <div className="flex items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Icon className="size-[18px]" />
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <Icon className="h-4 w-4" />
             </span>
             <span className="min-w-0">
-              <span className="block font-semibold text-foreground">{model.name}</span>
+              <span className="block text-sm font-medium text-foreground">{model.name}</span>
               {/* A model id is an identifier; it reads left to right in any language. */}
               <span className="block font-mono text-xs text-muted-foreground" dir="ltr">
                 {model.modelId}
@@ -378,7 +392,7 @@ export default function Models() {
           <div className="text-xs text-muted-foreground">{t("tokens")}</div>
         </TableCell>
         <TableCell>
-          <span className="font-semibold text-foreground tabular-nums">
+          <span className="font-medium text-foreground tabular-nums">
             {amount(model.inputPrice)} / {model.outputPrice === null ? "—" : amount(model.outputPrice)}
           </span>
           <div className="text-xs text-muted-foreground">
