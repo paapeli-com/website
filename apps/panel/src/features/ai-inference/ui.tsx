@@ -197,8 +197,8 @@ export function Badge({ children, tone = "gray" }: { children: ReactNode; tone?:
 export function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border/60 py-3 last:border-0">
-      <span className="text-[13.5px] text-muted-foreground">{label}</span>
-      <span className="text-[13.5px] font-medium text-foreground">{value}</span>
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-sm font-medium text-foreground">{value}</span>
     </div>
   );
 }
@@ -301,7 +301,6 @@ export function Page({ children }: { children: ReactNode }) {
   return (
     <div className="p-4 lg:p-6">
       {children}
-      <PreviewNotice />
     </div>
   );
 }

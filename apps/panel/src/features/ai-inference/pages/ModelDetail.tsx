@@ -50,7 +50,7 @@ export default function ModelDetail() {
     <Page>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold text-foreground">{model.name}</h1>
+          <h1 className="text-lg font-bold text-foreground">{model.name}</h1>
           <p className="mt-1 font-mono text-sm text-muted-foreground" dir="ltr">
             {model.modelId}
           </p>
@@ -70,7 +70,7 @@ export default function ModelDetail() {
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3 text-[13px] text-muted-foreground">
+      <div className="mb-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <Badge tone={model.available ? "ok" : "gray"}>{t("Available")}</Badge>
         <span>{t(isEmbedding ? "Embedding" : model.task === "code" ? "Code" : "Chat")}</span>
         {model.capabilities.includes("tools") && <span>{t("Tool calling")}</span>}
@@ -109,7 +109,7 @@ export default function ModelDetail() {
                 </span>
               }
             >
-              <p className="text-sm leading-relaxed text-muted-foreground">{model.description}</p>
+              <p dir="auto" className="text-start text-sm leading-relaxed text-muted-foreground">{model.description}</p>
               <div className="mt-4">
                 <DetailRow
                   label={t("Task")}
@@ -164,7 +164,7 @@ export default function ModelDetail() {
 
           {other && (
             <SectionCard title={`${model.name} · ${other.name}`}>
-              <div className="grid grid-cols-2 gap-4 text-[13.5px]">
+              <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="mb-2 font-semibold text-foreground">{model.name}</p>
                   <DetailRow label={t("Context")} value={amount(model.contextTokens)} />
@@ -190,19 +190,19 @@ export default function ModelDetail() {
 
         <div className="flex flex-col gap-5">
           <SectionCard title={t("Usage pricing")}>
-            <p className="text-[13px] text-muted-foreground">{t("Per 1 million tokens")}</p>
+            <p className="text-xs text-muted-foreground">{t("Per 1 million tokens")}</p>
             <div className="mt-4 border-t border-border/60 pt-3">
-              <p className="text-[13px] text-muted-foreground">{t("Input tokens")}</p>
-              <p className="mt-1 text-xl font-bold text-foreground tabular-nums">
-                {amount(model.inputPrice)} <span className="text-[13px] font-normal text-muted-foreground">{currency}</span>
+              <p className="text-xs text-muted-foreground">{t("Input tokens")}</p>
+              <p className="mt-1 text-lg font-bold text-foreground tabular-nums">
+                {amount(model.inputPrice)} <span className="text-xs font-normal text-muted-foreground">{currency}</span>
               </p>
             </div>
             <div className="mt-3 border-t border-border/60 pt-3">
-              <p className="text-[13px] text-muted-foreground">{t("Output tokens")}</p>
-              <p className="mt-1 text-xl font-bold text-foreground tabular-nums">
+              <p className="text-xs text-muted-foreground">{t("Output tokens")}</p>
+              <p className="mt-1 text-lg font-bold text-foreground tabular-nums">
                 {model.outputPrice === null ? "—" : amount(model.outputPrice)}{" "}
                 {model.outputPrice !== null && (
-                  <span className="text-[13px] font-normal text-muted-foreground">{currency}</span>
+                  <span className="text-xs font-normal text-muted-foreground">{currency}</span>
                 )}
               </p>
             </div>
@@ -232,7 +232,7 @@ export default function ModelDetail() {
   function IntegrationTab({ modelId: id }: { modelId: string }) {
     return (
       <SectionCard title={t("Quick start")} action={<Badge tone="warn">REST API</Badge>}>
-        <p className="text-[13px] text-muted-foreground">{t("Base URL")}</p>
+        <p className="text-xs text-muted-foreground">{t("Base URL")}</p>
         <code className="mt-1 block rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs" dir="ltr">
           {PROPOSED_BASE_URL}
         </code>
@@ -276,20 +276,20 @@ response = client.chat.completions.create(
       <SectionCard title={t("Estimate a request")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium text-foreground">{t("Input tokens")}</span>
+            <span className="text-xs font-medium text-foreground">{t("Input tokens")}</span>
             <Input value={inputTokens} onChange={(e) => setInputTokens(e.target.value)} inputMode="numeric" dir="ltr" />
           </label>
           {m.outputPrice !== null && (
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-foreground">{t("Output tokens")}</span>
+              <span className="text-xs font-medium text-foreground">{t("Output tokens")}</span>
               <Input value={outputTokens} onChange={(e) => setOutputTokens(e.target.value)} inputMode="numeric" dir="ltr" />
             </label>
           )}
         </div>
         <Card className="mt-4 flex items-baseline justify-between">
-          <span className="text-[13px] text-muted-foreground">{t("Estimated cost")}</span>
+          <span className="text-xs text-muted-foreground">{t("Estimated cost")}</span>
           <span className="text-lg font-bold text-foreground tabular-nums">
-            {num(estimate.toFixed(3))} <span className="text-[13px] font-normal text-muted-foreground">{currency}</span>
+            {num(estimate.toFixed(3))} <span className="text-xs font-normal text-muted-foreground">{currency}</span>
           </span>
         </Card>
       </SectionCard>

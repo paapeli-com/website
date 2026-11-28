@@ -113,7 +113,7 @@ console.log(response.choices[0].message.content);`,
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <SectionCard title={t("Quick start")} action={<Badge tone="warn">REST API</Badge>}>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium text-foreground">{t("Model")}</span>
+            <span className="text-xs font-medium text-foreground">{t("Model")}</span>
             <select
               value={modelId}
               onChange={(e) => setModelId(e.target.value)}
@@ -128,7 +128,7 @@ console.log(response.choices[0].message.content);`,
           </label>
 
           <label className="mt-4 flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium text-foreground">{t("Base URL")}</span>
+            <span className="text-xs font-medium text-foreground">{t("Base URL")}</span>
             <span className="flex items-center gap-2">
               <code
                 className="flex-1 rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs"
@@ -185,8 +185,8 @@ console.log(response.choices[0].message.content);`,
               <div key={s.n} className="flex gap-3 border-b border-border/60 py-3 last:border-0">
                 <span className="text-sm text-muted-foreground tabular-nums">{num(s.n)}</span>
                 <div className="min-w-0">
-                  <p className="text-[13.5px] font-semibold text-foreground">{s.title}</p>
-                  <p className="mt-0.5 text-[13px] text-muted-foreground">{s.body}</p>
+                  <p className="text-sm font-semibold text-foreground">{s.title}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{s.body}</p>
                 </div>
               </div>
             ))}

@@ -66,7 +66,7 @@ export default function Overview() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <SectionCard title={t("Quick start")} action={<Badge tone="warn">{t("OpenAI-compatible API")}</Badge>}>
           {/* 1. Base URL */}
-          <p className="text-[13px] font-medium text-foreground">
+          <p className="text-xs font-medium text-foreground">
             <span className="me-2 text-muted-foreground tabular-nums">{num(1)}</span>
             {t("Base URL")}
           </p>
@@ -81,7 +81,7 @@ export default function Overview() {
 
           {/* 2. A key */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[13px] font-medium text-foreground">
+            <p className="text-xs font-medium text-foreground">
               <span className="me-2 text-muted-foreground tabular-nums">{num(2)}</span>
               {t("Create an API key")}
               <span className="ms-2 text-xs font-normal text-muted-foreground">{t("Keys are kept in Cloud Management.")}</span>
@@ -93,7 +93,7 @@ export default function Overview() {
           </div>
 
           {/* 3. A request */}
-          <p className="mt-5 text-[13px] font-medium text-foreground">
+          <p className="mt-5 text-xs font-medium text-foreground">
             <span className="me-2 text-muted-foreground tabular-nums">{num(3)}</span>
             {t("Send your first request")}
           </p>
@@ -123,7 +123,7 @@ export default function Overview() {
                 onClick={() => navigate(`${AI_INFERENCE_BASE}/models/${m.id}`)}
                 className="flex items-center justify-between gap-3 border-b border-border/60 py-2.5 text-start last:border-0 hover:text-primary"
               >
-                <span className="truncate text-[13.5px] text-foreground">{m.name}</span>
+                <span className="truncate text-sm text-foreground">{m.name}</span>
                 <Badge tone={m.task === "embedding" ? "embedding" : "chat"}>
                   {t(m.task === "chat" ? "Chat" : m.task === "code" ? "Code" : "Embedding")}
                 </Badge>

@@ -197,7 +197,7 @@ export default function RequestsPage() {
                 <TableRow key={r.id}>
                   <TableCell>
                     {/* A request id is an identifier, not prose. */}
-                    <span className="block font-mono text-[13px] text-foreground" dir="ltr">{r.id}</span>
+                    <span className="block font-mono text-xs text-foreground" dir="ltr">{r.id}</span>
                     <span className="block text-xs text-muted-foreground">{formatTime(r.at, language)} UTC</span>
                   </TableCell>
                   <TableCell>{getModel(r.modelId)?.name ?? r.modelId}</TableCell>

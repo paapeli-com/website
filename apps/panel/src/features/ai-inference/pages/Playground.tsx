@@ -105,7 +105,7 @@ export default function Playground() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
         <SectionCard title={t("Configuration")}>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium text-foreground">{t("Model")}</span>
+            <span className="text-xs font-medium text-foreground">{t("Model")}</span>
             <select
               value={modelId}
               onChange={(e) => setModelId(e.target.value)}
@@ -131,7 +131,7 @@ export default function Playground() {
           ) : (
             <>
               <label className="mt-4 flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium text-foreground">{t("System instructions")}</span>
+                <span className="text-xs font-medium text-foreground">{t("System instructions")}</span>
                 <Textarea
                   value={systemPrompt}
                   onChange={(e) => setSystemPrompt(e.target.value)}
@@ -141,7 +141,7 @@ export default function Playground() {
               </label>
 
               <div className="mt-4">
-                <div className="flex items-center justify-between text-[13px]">
+                <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-foreground">{t("Temperature")}</span>
                   <span className="tabular-nums text-muted-foreground">{num(temperature.toFixed(1))}</span>
                 </div>
@@ -160,20 +160,20 @@ export default function Playground() {
               </div>
 
               <label className="mt-4 flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium text-foreground">{t("Max output tokens")}</span>
+                <span className="text-xs font-medium text-foreground">{t("Max output tokens")}</span>
                 <Input value={maxTokens} onChange={(e) => setMaxTokens(e.target.value)} inputMode="numeric" dir="ltr" />
               </label>
 
               {model.capabilities.includes("streaming") && (
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-[13px] font-medium text-foreground">{t("Stream response")}</span>
+                  <span className="text-xs font-medium text-foreground">{t("Stream response")}</span>
                   <Switch checked={stream} onCheckedChange={setStream} />
                 </div>
               )}
             </>
           )}
 
-          <div className="mt-4 border-t border-border pt-3 text-[13px]">
+          <div className="mt-4 border-t border-border pt-3 text-xs">
             <p className="text-muted-foreground">{t("Input")} / 1M {t("tokens")}</p>
             <p className="font-semibold text-foreground tabular-nums">
               {amount(model.inputPrice)} {currency}
@@ -234,7 +234,7 @@ export default function Playground() {
                   {t("First values shown · illustrative vector, not a computed embedding")}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-4 border-t border-border pt-3 text-[13px]">
+                <div className="mt-4 flex flex-wrap gap-4 border-t border-border pt-3 text-xs">
                   <span className="text-muted-foreground">
                     {t("Input")} <span className="font-medium text-foreground">{num(26)} {t("tokens")}</span>
                   </span>
@@ -318,7 +318,7 @@ export default function Playground() {
             </div>
 
             {shown && (
-              <div className="mt-4 flex flex-wrap gap-4 border-t border-border pt-3 text-[13px]">
+              <div className="mt-4 flex flex-wrap gap-4 border-t border-border pt-3 text-xs">
                 <span className="text-muted-foreground">
                   {t("Input")} <span className="font-medium text-foreground">{num(56)} {t("tokens")}</span>
                 </span>
@@ -371,7 +371,7 @@ export default function Playground() {
 
   function EmbeddingConfig({ model: m }: { model: InferenceModel }) {
     return (
-      <div className="mt-4 text-[13.5px]">
+      <div className="mt-4 text-sm">
         <div className="flex items-center justify-between border-b border-border/60 py-2.5">
           <span className="text-muted-foreground">{t("Dimensions")}</span>
           <span className="font-medium text-foreground tabular-nums">{amount(m.dimensions ?? 0)}</span>
@@ -383,7 +383,7 @@ export default function Playground() {
           </span>
         </div>
         <label className="mt-3 flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-foreground">{t("Encoding format")}</span>
+          <span className="text-xs font-medium text-foreground">{t("Encoding format")}</span>
           <select className="h-10 rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary">
             <option>Float</option>
             <option>Base64</option>

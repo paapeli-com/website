@@ -67,7 +67,7 @@ export default function Limits() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <SectionCard title={t("Monthly budget")}>
-          <p className="text-[13px] text-muted-foreground">{t("Applies to all API keys in this project.")}</p>
+          <p className="text-xs text-muted-foreground">{t("Applies to all API keys in this project.")}</p>
 
           <div className="mt-3">
             <DetailRow
@@ -76,7 +76,7 @@ export default function Limits() {
             />
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-[13px]">
+          <div className="mt-3 flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
               {amount(budget.spent)} {t("{currency} used this month").replace("{currency}", currency)}
             </span>
@@ -95,7 +95,7 @@ export default function Limits() {
 
           <label className="mt-4 flex items-start gap-2.5">
             <Checkbox checked={budget.pauseAtLimit} disabled className="mt-0.5" />
-            <span className="text-[13.5px] text-foreground">{t("Pause new requests when the budget is reached")}</span>
+            <span className="text-sm text-foreground">{t("Pause new requests when the budget is reached")}</span>
           </label>
           <p className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
             <Info className="mt-0.5 size-3.5 shrink-0" />
@@ -106,9 +106,9 @@ export default function Limits() {
         <SectionCard title={t("Cost & balance")}>
           {/* One wallet for the whole account; this product does not keep a
               second one or show its balance. The link goes to the page that owns it. */}
-          <p className="text-[13px] text-muted-foreground">{t("Shared wallet across Paapeli products.")}</p>
+          <p className="text-xs text-muted-foreground">{t("Shared wallet across Paapeli products.")}</p>
 
-          <div className="mt-4 text-[13.5px]">
+          <div className="mt-4 text-sm">
             <div className="flex items-center justify-between border-b border-border/60 py-2.5">
               <span className="text-muted-foreground">{t("Billing unit")}</span>
               <span className="font-medium text-foreground">{currency}</span>
@@ -134,7 +134,7 @@ export default function Limits() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-foreground">{t("Model rate limits")}</h2>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {t("Shared by all project keys · enforced by the service")}
             </p>
           </div>
