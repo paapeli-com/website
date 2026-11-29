@@ -171,7 +171,7 @@
           "AI Inference"
         ],
         "summary": "Playground: chat completion",
-        "description": "Signed in. OpenAI's chat completions body with one of our model ids. Needs OPERATE on aiInference and a workspace approved for the closed alpha. Output is capped for the Playground. Every call is logged and counts toward the workspace's daily quota.",
+        "description": "Signed in. OpenAI's chat completions body with one of our model ids. Needs OPERATE on aiInference. Output is capped for the Playground. Every call is logged and counts toward the workspace's daily quota.",
         "operationId": "playgroundChat",
         "parameters": [
           {
@@ -227,7 +227,7 @@
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
           "403": {
-            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+            "description": "The caller or key lacks OPERATE on aiInference."
           },
           "404": {
             "description": "MODEL_NOT_FOUND."
@@ -303,7 +303,7 @@
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
           "403": {
-            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+            "description": "The caller or key lacks OPERATE on aiInference."
           },
           "404": {
             "description": "MODEL_NOT_FOUND."
@@ -344,7 +344,7 @@
           "AI Inference API (OpenAI-compatible)"
         ],
         "summary": "Chat completion (OpenAI-compatible)",
-        "description": "Base URL /ai/v1 with a Paapeli API key granted OPERATE on aiInference, in a workspace approved for the closed alpha. Works with OpenAI's SDKs. Output is capped while the alpha is free. The gateway picks the provider and falls back to the next one in order when it cannot answer.",
+        "description": "Base URL /ai/v1 with a Paapeli API key granted OPERATE on aiInference. Works with OpenAI's SDKs. Output is capped while the alpha is free. The gateway picks the provider and falls back to the next one in order when it cannot answer.",
         "operationId": "openAiChat",
         "requestBody": {
           "required": true,
@@ -378,7 +378,7 @@
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
           "403": {
-            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+            "description": "The caller or key lacks OPERATE on aiInference."
           },
           "404": {
             "description": "MODEL_NOT_FOUND."
@@ -432,7 +432,7 @@
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
           "403": {
-            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+            "description": "The caller or key lacks OPERATE on aiInference."
           },
           "404": {
             "description": "MODEL_NOT_FOUND."

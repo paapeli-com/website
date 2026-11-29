@@ -36,14 +36,8 @@ const RESUBSCRIBE_MS = 60_000;
 
 const statusOf = (e: unknown) => (e as { response?: { status?: number } })?.response?.status;
 
-const codeOf = (e: unknown) => (e as { response?: { data?: { code?: string } } })?.response?.data?.code;
-
 function describe(error: unknown): string {
   const status = statusOf(error);
-  // An invite-only product (AI Inference in its closed alpha) that Paapeli has not opened to this workspace.
-  if (status === 403 && codeOf(error) === "PRODUCT_NOT_APPROVED") {
-    return "It is in a closed alpha and this workspace is not part of it yet. Paapeli approves workspaces one by one.";
-  }
   if (status === 403) {
     return "Only an owner or admin can set it up. Ask one of them to open it once; after that it works for everyone.";
   }
