@@ -76,6 +76,370 @@
     }
   ],
   "paths": {
+    "/api/v1/aiot/ai-inference/models": {
+      "get": {
+        "tags": [
+          "AI Inference"
+        ],
+        "summary": "List models",
+        "operationId": "listAiModels",
+        "responses": {
+          "200": {
+            "description": "The catalogue.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AiModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aiot/ai-inference/models/{modelId}": {
+      "get": {
+        "tags": [
+          "AI Inference"
+        ],
+        "summary": "Get a model",
+        "operationId": "getAiModel",
+        "parameters": [
+          {
+            "name": "modelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "MODEL_NOT_FOUND."
+          }
+        }
+      }
+    },
+    "/api/v1/aiot/ai-inference/models/{modelId}/stats": {
+      "get": {
+        "tags": [
+          "AI Inference"
+        ],
+        "summary": "Measured performance of a model (last 7 days)",
+        "operationId": "getAiModelStats",
+        "parameters": [
+          {
+            "name": "modelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiModelStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aiot/ai-inference/{workspaceId}/{productKey}/chat/completions": {
+      "post": {
+        "tags": [
+          "AI Inference"
+        ],
+        "summary": "Playground: chat completion",
+        "description": "Signed in. OpenAI's chat completions body with one of our model ids. Output is capped for the Playground. Every call is logged and counts toward the workspace's daily limit.",
+        "operationId": "playgroundChat",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "productKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aiInference"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "OpenAI chat completions body."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A chat completion (application/json), or with \"stream\": true server-sent events of chunks ending in data: [DONE]. \"model\" is always our id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
+          },
+          "404": {
+            "description": "MODEL_NOT_FOUND."
+          },
+          "429": {
+            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+          },
+          "502": {
+            "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."
+          },
+          "503": {
+            "description": "MODEL_NOT_CONNECTED: no provider for this model is set up yet."
+          },
+          "504": {
+            "description": "PROVIDER_TIMEOUT."
+          }
+        }
+      }
+    },
+    "/api/v1/aiot/ai-inference/{workspaceId}/{productKey}/embeddings": {
+      "post": {
+        "tags": [
+          "AI Inference"
+        ],
+        "summary": "Playground: embeddings",
+        "operationId": "playgroundEmbeddings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "productKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aiInference"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "{ model, input: string | string[] }"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OpenAI's embeddings answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
+          },
+          "404": {
+            "description": "MODEL_NOT_FOUND."
+          },
+          "429": {
+            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+          },
+          "502": {
+            "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."
+          },
+          "503": {
+            "description": "MODEL_NOT_CONNECTED: no provider for this model is set up yet."
+          },
+          "504": {
+            "description": "PROVIDER_TIMEOUT."
+          }
+        }
+      }
+    },
+    "/ai/v1/models": {
+      "get": {
+        "tags": [
+          "AI Inference API (OpenAI-compatible)"
+        ],
+        "summary": "List models (OpenAI shape)",
+        "description": "Authorization: Bearer <Paapeli API key granted aiInference>. The key names the workspace.",
+        "operationId": "openAiListModels",
+        "responses": {
+          "200": {
+            "description": "{ object: list, data: [{ id, object, owned_by }] }"
+          }
+        }
+      }
+    },
+    "/ai/v1/chat/completions": {
+      "post": {
+        "tags": [
+          "AI Inference API (OpenAI-compatible)"
+        ],
+        "summary": "Chat completion (OpenAI-compatible)",
+        "description": "Base URL /ai/v1 with a Paapeli API key. Works with OpenAI's SDKs. The gateway picks the provider and falls back to the next one in order when it cannot answer.",
+        "operationId": "openAiChat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "OpenAI chat completions body."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A chat completion (application/json), or with \"stream\": true server-sent events of chunks ending in data: [DONE]. \"model\" is always our id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
+          },
+          "404": {
+            "description": "MODEL_NOT_FOUND."
+          },
+          "429": {
+            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+          },
+          "502": {
+            "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."
+          },
+          "503": {
+            "description": "MODEL_NOT_CONNECTED: no provider for this model is set up yet."
+          },
+          "504": {
+            "description": "PROVIDER_TIMEOUT."
+          }
+        }
+      }
+    },
+    "/ai/v1/embeddings": {
+      "post": {
+        "tags": [
+          "AI Inference API (OpenAI-compatible)"
+        ],
+        "summary": "Embeddings (OpenAI-compatible)",
+        "operationId": "openAiEmbeddings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "{ model, input: string | string[] }"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OpenAI's embeddings answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
+          },
+          "404": {
+            "description": "MODEL_NOT_FOUND."
+          },
+          "429": {
+            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+          },
+          "502": {
+            "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."
+          },
+          "503": {
+            "description": "MODEL_NOT_CONNECTED: no provider for this model is set up yet."
+          },
+          "504": {
+            "description": "PROVIDER_TIMEOUT."
+          }
+        }
+      }
+    },
     "/api/v1/aiot/crops/{workspaceId}/{productKey}/library": {
       "get": {
         "tags": [
@@ -6809,6 +7173,125 @@
   },
   "components": {
     "schemas": {
+      "AiModel": {
+        "type": "object",
+        "description": "One model in the AI Inference catalogue. id is what a call puts in \"model\". The provider that serves it is not part of the answer and can change.",
+        "required": [
+          "id",
+          "name",
+          "publisher",
+          "task",
+          "capabilities",
+          "contextTokens",
+          "description",
+          "connected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "gpt-4.1-mini"
+          },
+          "name": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "code",
+              "embedding"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tools",
+                "json",
+                "streaming"
+              ]
+            }
+          },
+          "contextTokens": {
+            "type": "integer"
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "nullable": true
+          },
+          "inputPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "Per 1M input tokens in the billing currency. Null while not priced."
+          },
+          "outputPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "Per 1M output tokens. Null for an embedding model or while not priced."
+          },
+          "dimensions": {
+            "type": "integer",
+            "nullable": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "releasedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "knowledgeCutoff": {
+            "type": "string",
+            "nullable": true
+          },
+          "connected": {
+            "type": "boolean",
+            "description": "False while no provider that serves it is connected. Calls then answer 503 MODEL_NOT_CONNECTED."
+          }
+        }
+      },
+      "AiModelStats": {
+        "type": "object",
+        "description": "Measured from calls made through the gateway in the window, across all workspaces. Each figure is null until there is a call to measure.",
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "calls": {
+            "type": "integer"
+          },
+          "successRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "latencyP50Ms": {
+            "type": "number",
+            "nullable": true
+          },
+          "latencyP90Ms": {
+            "type": "number",
+            "nullable": true
+          },
+          "ttftP50Ms": {
+            "type": "number",
+            "nullable": true
+          },
+          "throughputP50": {
+            "type": "number",
+            "nullable": true,
+            "description": "Output tokens per second, median."
+          }
+        }
+      },
       "CropTarget": {
         "type": "object",
         "properties": {

@@ -3,7 +3,8 @@ import { toast } from "@/shared/lib/toast";
 import { Activity, ArrowRight, Copy, Key, Layers, Plus, TestTube } from "lucide-react";
 import { Button } from "@/features/factory/components/ui/button";
 import { AI_INFERENCE_BASE, centralApiKeysPath } from "@/shell/nav/aiInferenceNav";
-import { getUsage, listAvailableModels, PROPOSED_BASE_URL } from "../lib/catalog";
+import { getUsage, PROPOSED_BASE_URL } from "../lib/catalog";
+import { useCatalog } from "../lib/models";
 import { useListApiKeysQuery } from "@paapeli/api";
 import { useActiveWorkspaceId } from "@paapeli/brand/workspace";
 import { AI_INFERENCE_PRODUCT_KEY } from "@/shared/lib/productNames";
@@ -24,7 +25,7 @@ export default function Overview() {
   const navigate = useNavigate();
 
   const usage = getUsage();
-  const models = listAvailableModels();
+  const { connected: models } = useCatalog();
   const firstChat = models.find((m) => m.task !== "embedding");
   /* The real count: the workspace's keys in Cloud Management that are
      active and granted AI Inference. There is no list of this product's own. */
@@ -38,7 +39,7 @@ export default function Overview() {
   -H "Authorization: Bearer $PAAPELI_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "model": "${firstChat?.modelId ?? "model-id"}",
+    "model": "${firstChat?.id ?? "model-id"}",
     "messages": [{"role": "user", "content": "Hello"}]
   }'`;
 

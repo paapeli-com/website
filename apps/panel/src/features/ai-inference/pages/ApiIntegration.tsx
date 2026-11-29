@@ -4,7 +4,8 @@ import { toast } from "@/shared/lib/toast";
 import { Copy, Info, Key, Plus, Shield } from "lucide-react";
 import { Button } from "@/features/factory/components/ui/button";
 import { centralApiKeysPath } from "@/shell/nav/aiInferenceNav";
-import { listAvailableModels, PROPOSED_BASE_URL } from "../lib/catalog";
+import { PROPOSED_BASE_URL } from "../lib/catalog";
+import { useCatalog } from "../lib/models";
 import { useT } from "../i18n";
 import { Badge, DetailRow, Page, PageHead, SectionCard, useNum } from "../ui";
 
@@ -22,8 +23,9 @@ export default function ApiIntegration() {
   const num = useNum();
   const navigate = useNavigate();
 
-  const models = listAvailableModels().filter((m) => m.task !== "embedding");
-  const [modelId, setModelId] = useState(models[0]?.modelId ?? "");
+  const models = useCatalog().connected.filter((m) => m.task !== "embedding");
+  const [picked, setModelId] = useState("");
+  const modelId = picked || models[0]?.id || "model-id";
   const [lang, setLang] = useState<Lang>("python");
 
   const snippets: Record<Lang, string> = {
@@ -120,7 +122,7 @@ console.log(response.choices[0].message.content);`,
               className="h-10 rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary"
             >
               {models.map((m) => (
-                <option key={m.id} value={m.modelId}>
+                <option key={m.id} value={m.id}>
                   {m.name}
                 </option>
               ))}

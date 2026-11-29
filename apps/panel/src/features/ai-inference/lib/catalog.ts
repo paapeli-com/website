@@ -1,6 +1,6 @@
 import { PAAPELI_API_BASE_URL } from "@/shared/config";
 import type {
-  InferenceModel,
+  PreviewModel,
   InferenceProject,
   InferenceRequest,
   ModelRateLimit,
@@ -24,7 +24,7 @@ import type {
  * never watches "live" data reshuffle itself.
  */
 
-const LAUNCH_MODELS: InferenceModel[] = [
+const LAUNCH_MODELS: PreviewModel[] = [
   {
     id: "qwen3-8b",
     modelId: "Qwen/Qwen3-8B",
@@ -98,7 +98,7 @@ const LAUNCH_MODELS: InferenceModel[] = [
 /* The catalogue has to stay usable as it grows, so the pages are exercised
    against more than the launch four. These carry an obviously provisional
    name: they demonstrate paging and filtering, they are not a roadmap. */
-const PREVIEW_PLACEHOLDERS: InferenceModel[] = Array.from({ length: 16 }, (_, i) => {
+const PREVIEW_PLACEHOLDERS: PreviewModel[] = Array.from({ length: 16 }, (_, i) => {
   const n = i + 5;
   const cycle = i % 3;
   const task = cycle === 0 ? "chat" : cycle === 1 ? "code" : "embedding";
@@ -122,16 +122,16 @@ const PREVIEW_PLACEHOLDERS: InferenceModel[] = Array.from({ length: 16 }, (_, i)
 });
 
 /** Every model the catalogue offers, launch set first. */
-export function listModels(includePlaceholders = true): InferenceModel[] {
+export function listModels(includePlaceholders = true): PreviewModel[] {
   return includePlaceholders ? [...LAUNCH_MODELS, ...PREVIEW_PLACEHOLDERS] : [...LAUNCH_MODELS];
 }
 
-export function getModel(id: string): InferenceModel | undefined {
+export function getModel(id: string): PreviewModel | undefined {
   return listModels().find((m) => m.id === id);
 }
 
 /** The models a project can actually call today. */
-export function listAvailableModels(): InferenceModel[] {
+export function listAvailableModels(): PreviewModel[] {
   return LAUNCH_MODELS.filter((m) => m.available);
 }
 
@@ -208,3 +208,6 @@ export function getBudget(): ProjectBudget {
 
 /** The gateway origin plus /ai/v1, the path the inference API is served under. */
 export const PROPOSED_BASE_URL = `${PAAPELI_API_BASE_URL}/ai/v1`;
+
+/** The same address under the name the live pages use: the API is served there now. */
+export const AI_API_BASE_URL = PROPOSED_BASE_URL;

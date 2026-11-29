@@ -12,13 +12,17 @@
 
 export type ModelTask = "chat" | "code" | "embedding";
 
+/** A model in the live catalogue, from the gateway. */
+export type { AiModel as InferenceModel } from "@paapeli/api";
+
 export type ModelCapability =
   | "tools"
   | "json"
   | "streaming"
   | "vision";
 
-export interface InferenceModel {
+/** The sample catalogue the Usage, Requests and Limits pages still read. */
+export interface PreviewModel {
   /** Stable id used in the API and in the URL. */
   id: string;
   /** The id a request carries, e.g. "Qwen/Qwen3-8B". */
