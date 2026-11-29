@@ -26,6 +26,9 @@ This setup enables **code sharing**, **consistent tooling**, and **fast builds**
 ---
 
 ## 📁 Repository Structure
+
+**AI Inference integration:** [The shared client](packages/paapeli-api/src/api/aiInference/aiInference.ts) and [Playground](apps/panel/src/features/ai-inference/pages/Playground.tsx) already call model APIs; models and Playground are not a mock-only feature. SDK examples use `/ai/v1`; the signed-in client uses workspace-scoped routes for execution. `aiInference` is the authorization product key, not a public URL slug. Preserve both entry points when agreeing the standalone MaaS route. The 29 Nov package proposal still needs live usage, request and limit data; key management, wallet funding and package purchase belong in Cloud Management. Reuse existing screens and obtain approval before changing visible content.
+
 ```
 .
 ├── apps/
