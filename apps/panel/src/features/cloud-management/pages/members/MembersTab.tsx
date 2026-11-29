@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, RefreshCw, SearchX, UserPlus } from "lucide-react";
-import { useListWorkspaceMembersQuery, useListWorkspaceProductsQuery, type WorkspaceMember } from "@paapeli/api";
+import { useListWorkspaceMembersQuery, useListWorkspaceProductsQuery, workspacesService, type WorkspaceMember } from "@paapeli/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Switch } from "@/features/factory/components/ui/switch";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
 import { Button } from "@/features/factory/components/ui/button";
 import { ListToolbar, type FilterField, type SortOption, type ViewMode } from "@/features/factory/components/panel/ListToolbar";
@@ -36,12 +38,34 @@ const joinedMatches = (joined: string, createdAt: string) => {
   if (joined === "older") return age > 90 * DAY_MS;
   return age <= JOINED_DAYS[joined] * DAY_MS;
 };
+function BillingReadSwitch({ workspaceId, member }: { workspaceId: string; member: WorkspaceMember }) {
+  const tr = useTr();
+  const client = useQueryClient();
+  const write = useMutation({
+    mutationFn: (granted: boolean) => workspacesService.setBillingRead(workspaceId, member.workspaceMembershipId, granted),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["workspaceMembers", workspaceId] }),
+  });
+  return <>
+    <label className="mt-2 flex items-center gap-2 text-sm">
+      <Switch aria-label={`${tr("canViewBilling")}: ${member.displayName || member.email || member.userId}`}
+        checked={member.billingReadGranted} disabled={write.isPending} onCheckedChange={granted => write.mutate(granted)} />
+      {tr("canViewBilling")}
+    </label>
+    {write.isError && <div role="alert" className="text-destructive">
+      {apiErrorMessage(write.error, tr("billingWriteFailed"))}
+      <Button variant="outline" size="sm" onClick={() => write.mutate(write.variables)}>{tr("retry")}</Button>
+    </div>}
+  </>;
+}
+
 export default function MembersTab({
   workspaceId,
+  isOwner,
   canInvite,
   onInvite,
 }: {
   workspaceId?: string;
+  isOwner: boolean;
   canInvite: boolean;
   onInvite: () => void;
 }) {
@@ -190,18 +214,30 @@ export default function MembersTab({
               <TableCell colSpan={6} className="p-0">{placeholder}</TableCell>
             </TableRow>
           ) : (
-            rows.map((m) => (
+            rows.map((m) => {
+              const roleLabel = tr(`role${m.role.charAt(0)}${m.role.slice(1).toLowerCase()}`);
+              return (
               <TableRow key={m.workspaceMembershipId}>
                 <TableCell className="font-medium text-foreground">{m.displayName || "—"}</TableCell>
                 <TableCell className="text-muted-foreground" dir="ltr">{m.email || "—"}</TableCell>
-                <TableCell className="text-muted-foreground">{tr(`role${m.role.charAt(0)}${m.role.slice(1).toLowerCase()}`)}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {isOwner && workspaceId && m.status === "ACTIVE" && (m.role === "MEMBER" || m.role === "VIEWER") ? (
+                    <details>
+                      <summary className="cursor-pointer" aria-label={`${roleLabel}: ${m.displayName || m.email || m.userId}, ${tr("canViewBilling")}`}>
+                        {roleLabel}
+                      </summary>
+                      <BillingReadSwitch workspaceId={workspaceId} member={m} />
+                    </details>
+                  ) : roleLabel}
+                </TableCell>
                 <TableCell className="hidden lg:table-cell text-muted-foreground">—</TableCell>
                 <TableCell><StatusBadge statusKey={STATUS_KEY[m.status] ?? "statusExpired"} /></TableCell>
                 <TableCell className="hidden md:table-cell text-muted-foreground">
                   {m.createdAt ? new Date(m.createdAt).toLocaleDateString() : "—"}
                 </TableCell>
               </TableRow>
-            ))
+              );
+            })
           )}
         </TableBody>
       </TableShell>
