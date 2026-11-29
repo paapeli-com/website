@@ -171,7 +171,7 @@
           "AI Inference"
         ],
         "summary": "Playground: chat completion",
-        "description": "Signed in. OpenAI's chat completions body with one of our model ids. Output is capped for the Playground. Every call is logged and counts toward the workspace's daily limit.",
+        "description": "Signed in. OpenAI's chat completions body with one of our model ids. Needs OPERATE on aiInference and a workspace approved for the closed alpha. Output is capped for the Playground. Every call is logged and counts toward the workspace's daily quota.",
         "operationId": "playgroundChat",
         "parameters": [
           {
@@ -226,11 +226,14 @@
           "400": {
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
+          "403": {
+            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+          },
           "404": {
             "description": "MODEL_NOT_FOUND."
           },
           "429": {
-            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+            "description": "DAILY_LIMIT_REACHED (calls) or DAILY_TOKEN_LIMIT_REACHED (input plus output tokens) for the workspace today, or PROVIDER_BUSY."
           },
           "502": {
             "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."
@@ -299,11 +302,14 @@
           "400": {
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
+          "403": {
+            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+          },
           "404": {
             "description": "MODEL_NOT_FOUND."
           },
           "429": {
-            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+            "description": "DAILY_LIMIT_REACHED (calls) or DAILY_TOKEN_LIMIT_REACHED (input plus output tokens) for the workspace today, or PROVIDER_BUSY."
           },
           "502": {
             "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."
@@ -323,7 +329,7 @@
           "AI Inference API (OpenAI-compatible)"
         ],
         "summary": "List models (OpenAI shape)",
-        "description": "Authorization: Bearer <Paapeli API key granted aiInference>. The key names the workspace.",
+        "description": "Authorization: Bearer <Paapeli API key granted aiInference>. READ is enough to list the models. The key names the workspace.",
         "operationId": "openAiListModels",
         "responses": {
           "200": {
@@ -338,7 +344,7 @@
           "AI Inference API (OpenAI-compatible)"
         ],
         "summary": "Chat completion (OpenAI-compatible)",
-        "description": "Base URL /ai/v1 with a Paapeli API key. Works with OpenAI's SDKs. The gateway picks the provider and falls back to the next one in order when it cannot answer.",
+        "description": "Base URL /ai/v1 with a Paapeli API key granted OPERATE on aiInference, in a workspace approved for the closed alpha. Works with OpenAI's SDKs. Output is capped while the alpha is free. The gateway picks the provider and falls back to the next one in order when it cannot answer.",
         "operationId": "openAiChat",
         "requestBody": {
           "required": true,
@@ -371,11 +377,14 @@
           "400": {
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
+          "403": {
+            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+          },
           "404": {
             "description": "MODEL_NOT_FOUND."
           },
           "429": {
-            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+            "description": "DAILY_LIMIT_REACHED (calls) or DAILY_TOKEN_LIMIT_REACHED (input plus output tokens) for the workspace today, or PROVIDER_BUSY."
           },
           "502": {
             "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."
@@ -422,11 +431,14 @@
           "400": {
             "description": "The request was rejected (REQUEST_REJECTED, MODEL_REQUIRED, WRONG_OPERATION)."
           },
+          "403": {
+            "description": "WORKSPACE_NOT_APPROVED: the workspace is not in the closed alpha. Without a code: the caller or key lacks OPERATE on aiInference."
+          },
           "404": {
             "description": "MODEL_NOT_FOUND."
           },
           "429": {
-            "description": "DAILY_LIMIT_REACHED for the workspace, or PROVIDER_BUSY."
+            "description": "DAILY_LIMIT_REACHED (calls) or DAILY_TOKEN_LIMIT_REACHED (input plus output tokens) for the workspace today, or PROVIDER_BUSY."
           },
           "502": {
             "description": "PROVIDER_UNAVAILABLE: no provider that serves the model could answer."

@@ -367,7 +367,7 @@ const response = await client.chat.completions.create({
         </pre>
         <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
           <Info className="mt-0.5 size-3.5 shrink-0" />
-          {t("Use an API key from Cloud Management with the AI Inference product granted.")}
+          {t("Use an API key from Cloud Management with Operate access to AI Inference.")}
         </p>
       </SectionCard>
     );

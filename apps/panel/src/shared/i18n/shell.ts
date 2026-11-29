@@ -744,6 +744,11 @@ const fa: Record<string, string> = {
   "SSH Keys": "کلیدهای SSH",
   Monitoring: "مانیتورینگ",
   "Resource Monitoring": "مانیتورینگ منابع",
+  // AI Inference key levels
+  "List the models. Cannot run them.": "فهرست مدل‌ها را می‌بیند اما نمی‌تواند آن‌ها را اجرا کند.",
+  "Also run models. Each call counts toward the workspace's daily quota.": "مدل‌ها را اجرا هم می‌کند. هر فراخوانی از سهمیهٔ روزانهٔ فضای کاری کم می‌شود.",
+  "Everything Operate can do. AI Inference has nothing more to administer yet.": "همهٔ کارهای سطح «عملیات». مدل‌های هوش مصنوعی فعلاً تنظیمات مدیریتی دیگری ندارد.",
+
 };
 
 const ar: Record<string, string> = {
@@ -1482,6 +1487,11 @@ const ar: Record<string, string> = {
   "SSH Keys": "مفاتيح SSH",
   Monitoring: "المراقبة",
   "Resource Monitoring": "مراقبة الموارد",
+  // AI Inference key levels
+  "List the models. Cannot run them.": "يعرض قائمة النماذج دون أن يشغّلها.",
+  "Also run models. Each call counts toward the workspace's daily quota.": "يشغّل النماذج أيضاً. يُحتسب كل استدعاء من الحصة اليومية لمساحة العمل.",
+  "Everything Operate can do. AI Inference has nothing more to administer yet.": "كل ما يتيحه مستوى «التشغيل». لا توجد في نماذج الذكاء الاصطناعي إعدادات إدارية أخرى بعد.",
+
 };
 
 const dictionaries: Record<AppLanguage, Record<string, string>> = { en: {}, fa, ar };

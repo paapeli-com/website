@@ -345,6 +345,12 @@ const fa: Record<string, string> = {
   "Review code": "بازبینی کد",
   "Write SQL": "نوشتن SQL",
 
+  // Closed alpha
+  "This workspace has used today's token quota. It resets at midnight.": "این فضای کاری سهمیهٔ توکن امروز را مصرف کرده است. سهمیه در نیمه‌شب تازه می‌شود.",
+  "AI Inference is in a closed alpha and this workspace is not part of it yet.": "مدل‌های هوش مصنوعی در مرحلهٔ آلفای بسته است و این فضای کاری هنوز عضو آن نیست.",
+  "Running a model needs Operate access to AI Inference. Ask a workspace owner or admin.": "اجرای مدل به دسترسی «عملیات» در مدل‌های هوش مصنوعی نیاز دارد. از مالک یا مدیر فضای کاری درخواست کنید.",
+  "Use an API key from Cloud Management with Operate access to AI Inference.": "از یک کلید API در مدیریت ابری استفاده کنید که دسترسی «عملیات» به مدل‌های هوش مصنوعی دارد.",
+
 };
 
 const ar: Record<string, string> = {
@@ -663,6 +669,12 @@ const ar: Record<string, string> = {
   "Explain": "شرح",
   "Review code": "مراجعة الشيفرة",
   "Write SQL": "كتابة SQL",
+
+  // Closed alpha
+  "This workspace has used today's token quota. It resets at midnight.": "استهلكت مساحة العمل هذه حصة الرموز لهذا اليوم. تتجدد الحصة عند منتصف الليل.",
+  "AI Inference is in a closed alpha and this workspace is not part of it yet.": "نماذج الذكاء الاصطناعي في مرحلة ألفا مغلقة، ومساحة العمل هذه ليست مشمولة بها بعد.",
+  "Running a model needs Operate access to AI Inference. Ask a workspace owner or admin.": "يتطلب تشغيل النموذج صلاحية «التشغيل» في نماذج الذكاء الاصطناعي. اطلبها من مالك مساحة العمل أو مديرها.",
+  "Use an API key from Cloud Management with Operate access to AI Inference.": "استخدم مفتاح API من الإدارة السحابية يملك صلاحية «التشغيل» في نماذج الذكاء الاصطناعي.",
 
 };
 

@@ -694,6 +694,9 @@ export default function Playground() {
     if (error instanceof AiInferenceError) {
       if (error.code === "MODEL_NOT_CONNECTED") return t("The service that runs this model is not connected yet.");
       if (error.code === "DAILY_LIMIT_REACHED") return t("This workspace has reached today's limit of model calls.");
+      if (error.code === "DAILY_TOKEN_LIMIT_REACHED") return t("This workspace has used today's token quota. It resets at midnight.");
+      if (error.code === "WORKSPACE_NOT_APPROVED") return t("AI Inference is in a closed alpha and this workspace is not part of it yet.");
+      if (error.status === 403) return t("Running a model needs Operate access to AI Inference. Ask a workspace owner or admin.");
       if (error.code === "PROVIDER_BUSY") return t("The model is busy. Try again shortly.");
       if (error.code === "PROVIDER_UNAVAILABLE" || error.code === "PROVIDER_TIMEOUT") return t("The model could not answer. Try again shortly.");
       return error.message;

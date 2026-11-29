@@ -77,6 +77,16 @@ const ACCESS_LEVELS: { value: ApiKeyAccess; label: string; description: string }
   { value: "ADMINISTER", label: "Administer", description: "Also delete and configure, as a product admin can." },
 ];
 
+/* AI Inference has no devices: its levels read in terms of models. Running
+   a model needs Operate, so a key for it starts there when the role allows. */
+const AI_INFERENCE_LEVEL_TEXT: Record<ApiKeyAccess, string> = {
+  READ: "List the models. Cannot run them.",
+  OPERATE: "Also run models. Each call counts toward the workspace's daily quota.",
+  ADMINISTER: "Everything Operate can do. AI Inference has nothing more to administer yet.",
+};
+const levelText = (productKey: string, level: ApiKeyAccess) =>
+  productKey === "aiInference" ? AI_INFERENCE_LEVEL_TEXT[level] : ACCESS_LEVELS.find((l) => l.value === level)!.description;
+
 /* The highest level each workspace role can hand to a key — no more than the
    role itself reaches in a product, which the gateway enforces too. */
 const ROLE_CEILING: Record<string, ApiKeyAccess> = {
@@ -784,16 +794,19 @@ function CreateKeyDialog({
   const [name, setName] = useState("");
   const [expiry, setExpiry] = useState("90");
   /* Nothing is granted until it is chosen, and each product starts at Read:
-     the least a key can do there. */
+     the least a key can do there. AI Inference starts at Operate, the least
+     that runs a model, when the role may grant it. */
+  const startLevel = (productKey: string): ApiKeyAccess =>
+    productKey === "aiInference" && withinCeiling("OPERATE", role) ? "OPERATE" : "READ";
   const [grants, setGrants] = useState<Record<string, ApiKeyAccess>>(() =>
-    defaultProductKey && products.includes(defaultProductKey) ? { [defaultProductKey]: "READ" } : {},
+    defaultProductKey && products.includes(defaultProductKey) ? { [defaultProductKey]: startLevel(defaultProductKey) } : {},
   );
 
   const toggleProduct = (productKey: string) =>
     setGrants((prev) => {
       const next = { ...prev };
       if (next[productKey]) delete next[productKey];
-      else next[productKey] = "READ";
+      else next[productKey] = startLevel(productKey);
       return next;
     });
 
@@ -906,7 +919,7 @@ function CreateKeyDialog({
                           })}
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          {t(ACCESS_LEVELS.find((l) => l.value === access)!.description)}
+                          {t(levelText(productKey, access))}
                         </p>
                       </div>
                     )}
