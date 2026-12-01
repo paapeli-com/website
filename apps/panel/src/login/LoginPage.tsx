@@ -260,7 +260,7 @@ export default function LoginPage() {
   const [signupError, setSignupError] = useState("");
 
   /* The reset is two calls, so the form is two steps: ask for a code, then
-     spend it on a new password. `resetNotice` carries the deliberately vague
+     spend it on a new password. `resetCodeSent` marks the deliberately vague
      confirmation from step one — see handleRequestReset. */
   const [resetStep, setResetStep] = useState<"request" | "confirm">("request");
   const [resetEmail, setResetEmail] = useState("");
@@ -268,7 +268,8 @@ export default function LoginPage() {
   const [newPassword, setNewPassword] = useState("");
   const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
   const [resetError, setResetError] = useState("");
-  const [resetNotice, setResetNotice] = useState("");
+  // A flag, not the text: the notice follows the language if it changes after sending.
+  const [resetCodeSent, setResetCodeSent] = useState(false);
 
   /* The fields left empty on the last submit. The message names only those,
      and each is outlined in red until something is typed into it. */
@@ -314,7 +315,7 @@ export default function LoginPage() {
     setResetCode("");
     setNewPassword("");
     setNewPasswordConfirm("");
-    setResetNotice("");
+    setResetCodeSent(false);
     show("reset");
   };
 
@@ -444,7 +445,7 @@ export default function LoginPage() {
       /* The endpoint answers the same way whether or not the account exists,
          and whether or not the request was throttled — so say only what is
          true for every one of those cases and move on to the code step. */
-      setResetNotice(copy.okResetCodeSent);
+      setResetCodeSent(true);
       setResetStep("confirm");
       setResendAt(Date.now() + 90_000);
       setNow(Date.now());
@@ -769,7 +770,7 @@ export default function LoginPage() {
               </p>
 
               {resetError && <Notice tone="error">{resetError}</Notice>}
-              {!resetError && resetNotice && <Notice tone="success">{resetNotice}</Notice>}
+              {!resetError && resetCodeSent && <Notice tone="success">{copy.okResetCodeSent}</Notice>}
 
               {resetStep === "request" ? (
                 <div className="mb-4">
@@ -849,7 +850,7 @@ export default function LoginPage() {
                     className="font-medium text-primary hover:underline"
                     onClick={() => {
                       setResetError("");
-                      setResetNotice("");
+                      setResetCodeSent(false);
                       setResetStep("request");
                     }}
                   >

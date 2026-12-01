@@ -57,7 +57,7 @@ const COPY = {
 
     errCredentialsRequired: "Email and password are required.",
     errMissingFields: "Please enter your {fields}.",
-    resendIn: "No code yet? You can request another in {s} seconds.",
+    resendIn: "No code yet? Check your spam folder too. You can request another in {s} seconds.",
     errInvalidCredentials: "Invalid email or password.",
     errSignInFailed: "Sign in failed. Please try again.",
     errSignupFieldsRequired: "Email, password, and confirm password are required.",
@@ -134,7 +134,7 @@ const COPY = {
 
     errCredentialsRequired: "البريد الإلكتروني وكلمة المرور مطلوبان.",
     errMissingFields: "يرجى إدخال {fields}.",
-    resendIn: "لم يصل الرمز؟ يمكنك طلب رمز آخر بعد {s} ثانية.",
+    resendIn: "لم يصل الرمز؟ تحقّق من مجلد الرسائل غير المرغوب فيها (Spam) أيضاً. يمكنك طلب رمز آخر بعد {s} ثانية.",
     errInvalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     errSignInFailed: "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
     errSignupFieldsRequired: "البريد الإلكتروني وكلمة المرور وتأكيدها مطلوبة.",
@@ -211,7 +211,7 @@ const COPY = {
 
     errCredentialsRequired: "ایمیل و رمز عبور الزامی است.",
     errMissingFields: "لطفاً {fields} را وارد کنید.",
-    resendIn: "کد نرسید؟ تا {s} ثانیهٔ دیگر می‌توانید دوباره درخواست کنید.",
+    resendIn: "کد نرسید؟ پوشهٔ هرزنامه (Spam) را هم بررسی کنید. تا {s} ثانیهٔ دیگر می‌توانید دوباره درخواست کنید.",
     errInvalidCredentials: "ایمیل یا رمز عبور نادرست است.",
     errSignInFailed: "ورود ناموفق بود. لطفاً دوباره تلاش کنید.",
     errSignupFieldsRequired: "ایمیل، رمز عبور و تأیید آن الزامی است.",
