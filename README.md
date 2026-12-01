@@ -1,22 +1,21 @@
 ## 📚 Table of Contents
 
-  - [🧩 Monorepo](#-monorepo)
-  - [📁 Repository Structure](#-repository-structure)
-  - [🚀 Technologies](#-technologies)
-  - [⚙️ Getting Started](#️-getting-started)
-    - [Install dependencies](#1-install-dependencies-in-all-apps)
-    - [Run all apps](#2-run-all-apps-in-development)
-    - [Run a specific app](#3-run-a-specific-app)
-  - [📦 Shared Packages](#-shared-packages)
-  - [Testing](#testing)
-  - [Adding a New App or Package](#adding-a-new-app-or-package)
-    - [Adding a New App](#adding-a-new-app)
-    - [Adding a New Package](#adding-a-new-package)
-  - [🧱 Apps vs Packages](#-apps-vs-packages)
-    - [📱 Apps](#-apps)
-    - [📦 Packages](#-packages)
-    - [🔗 Dependency Rules](#-dependency-rules)
-
+- [🧩 Monorepo](#-monorepo)
+- [📁 Repository Structure](#-repository-structure)
+- [🚀 Technologies](#-technologies)
+- [⚙️ Getting Started](#️-getting-started)
+  - [Install dependencies](#1-install-dependencies-in-all-apps)
+  - [Run all apps](#2-run-all-apps-in-development)
+  - [Run a specific app](#3-run-a-specific-app)
+- [📦 Shared Packages](#-shared-packages)
+- [Testing](#testing)
+- [Adding a New App or Package](#adding-a-new-app-or-package)
+  - [Adding a New App](#adding-a-new-app)
+  - [Adding a New Package](#adding-a-new-package)
+- [🧱 Apps vs Packages](#-apps-vs-packages)
+  - [📱 Apps](#-apps)
+  - [📦 Packages](#-packages)
+  - [🔗 Dependency Rules](#-dependency-rules)
 
 # 🧩 Monorepo
 
@@ -113,18 +112,21 @@ pnpm install
 ```
 
 ### 2. Run all apps in development
+
 ```bash
 pnpm run dev
 ```
+
 ### 3. Run a specific app
+
 ```bash
 pnpm --filter web dev
 pnpm --filter mobile dev
 pnpm --filter desktop dev
 ```
 
-
 # 📦 Shared Packages
+
 Packages inside `/packages` are framework-agnostic when possible and can be consumed by any app.
 
 ```ts
@@ -133,32 +135,45 @@ import { formatDate } from "@repo/utils";
 ```
 
 # Testing
+
 Run all tests.
 
 ```bash
 pnpm run test
 ```
+
 # Adding a New App or Package
+
 ## Adding a New App
+
 Create a new directory under apps:
+
 ```bash
 apps/new-app/
 ```
+
 Each app should include:
+
 - package.json
 - dev and build scripts
 - Workspace references to shared packages
+
 ## Adding a New Package
+
 Create a new directory under apps:
+
 ```bash
 packages/new-package/
 ```
+
 - Exports a clear public API
 - Uses workspace dependencies
 - Is platform-agnostic when possible
 
 # 🧱 Apps vs Packages
+
 ## 📱 Apps
+
 Apps are end-user–facing applications.
 They represent complete, runnable products and live under the apps/ directory.
 
@@ -171,11 +186,13 @@ Characteristics:
 - Never imported by other apps
 
 Examples:
+
 ```
 apps/web        # Web application
 apps/mobile     # Mobile application
 apps/desktop    # Desktop application
 ```
+
 - Typical responsibilities:
 - Application bootstrap
 - Platform-specific configuration
@@ -198,6 +215,7 @@ Characteristics:
 - Contain no platform-specific code unless explicitly required
 
 Examples:
+
 ```
 packages/ui       # Shared UI components
 packages/utils    # Shared utility functions
@@ -206,6 +224,7 @@ packages/config   # Shared tooling & configuration
 ```
 
 Typical responsibilities:
+
 - Reusable UI components
 - Business logic
 - Utilities & helpers
@@ -215,12 +234,14 @@ Typical responsibilities:
 ## 🔗 Dependency Rules
 
 To keep the monorepo healthy and scalable, follow these rules:
+
 ```
 ✅ Apps can import Packages
 ✅ Packages can import other Packages
 ❌ Apps must NOT import other Apps
 ❌ Packages must NOT depend on Apps
 ```
+
 ---
 
 # 🚢 CI/CD and deployment
@@ -230,7 +251,7 @@ Three apps, one monorepo, one pipeline. The rule is the same as the gateway's:
 human commit deploys.
 
 | You do | CI does | Result |
-|---|---|---|
+| --- | --- | --- |
 | push to `dev` | build + push `web`, `docs`, `panel` as `:latest`, redeploy on tb-mini | staging updated, Kubernetes untouched |
 | push a tag `v1.2.3` | build + push all three as `:v1.2.3`, then stop | images published, nothing deployed |
 | edit `deployment/helm/values.yaml` on `dev` | nothing | Argo CD deploys within ~3 min |
@@ -243,6 +264,11 @@ Only `dev` and tags run a pipeline at all — feature branches (`eric`,
 enforces.
 
 ## Staging (tb-mini)
+
+**Merging to `dev` can publish the live marketing site.** Vercel builds
+`apps/web` from `dev` and publishes it to [paapeli.com](https://paapeli.com),
+typically within about two minutes. Review marketing changes as a production
+release before asking reviewer to merge the staging request.
 
 Each app has its own `deploy-*` job gated on `needs:` for its own build, so a
 failed `panel` build cannot ship a stale `panel` alongside a fresh `web`.
@@ -264,7 +290,7 @@ the Dockerfiles: `web` 3000 (Next.js standalone), `panel` 8080 (node server),
 ### Three apps, two environments
 
 | App | tb-mini (staging) | Kubernetes (production) |
-|---|---|---|
+| --- | --- | --- |
 | `web` | yes | yes — `paapeli.me` |
 | `panel` | yes | yes — `panel.paapeli.me` |
 | `docs` (UI kit) | yes — `uikit-mini.paapeli.me` | **no** |
@@ -315,7 +341,7 @@ runner lacks queues forever as "no matching runners", which does not read as a
 tag problem.
 
 | Job | Tags | Runner |
-|---|---|---|
+| --- | --- | --- |
 | `build-web` / `build-docs` / `build-panel` | `ci`, `docker` | git01 (`ci, docker, build`) |
 | `deploy-web` / `deploy-docs` / `deploy-panel` | `cd`, `mini` | tb-mini01 (`cd, stage, deploy, mini`) |
 
