@@ -20,8 +20,9 @@ import { cn } from "@/shared/lib/utils";
  * then .../confirm). Only a verified number is ever texted an alarm, so the
  * rules the gateway holds a code to are spelled out under the field.
  *
- * `stored` is the number as saved; `typed` is what the field holds now. A
- * number not yet saved cannot be verified: the code goes to the saved one. */
+ * `stored` is the number as saved; `typed` is what the field holds now. The
+ * code goes to the saved number, so a changed one is saved first (onSave)
+ * when "Verify by SMS" is pressed: one step for the person, not two. */
 
 const fill = (text: string, values: Record<string, string>) =>
   Object.entries(values).reduce((acc, [key, value]) => acc.replace(`{${key}}`, value), text);
@@ -30,7 +31,16 @@ const fill = (text: string, values: Record<string, string>) =>
 const secondsUntil = (iso: string | undefined, now: number) =>
   iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - now) / 1000)) : 0;
 
-export function PhoneVerification({ stored, typed }: { stored: UserPhoneResponse | undefined; typed: string }) {
+export function PhoneVerification({
+  stored,
+  typed,
+  onSave,
+}: {
+  stored: UserPhoneResponse | undefined;
+  typed: string;
+  /** Saves the typed number when it differs from the stored one; false when it could not. */
+  onSave: () => Promise<boolean>;
+}) {
   const t = useShellT();
   const language = useAppLanguage();
   const sendCode = useSendPhoneVerificationMutation();
@@ -80,13 +90,14 @@ export function PhoneVerification({ stored, typed }: { stored: UserPhoneResponse
       case "UNSUPPORTED_NUMBER":
         return t("Text messages only go to Iranian mobile numbers (+989...).");
       case "PHONE_NOT_SET":
-        return t("Save the number first.");
+        return t("Enter a mobile number, for example 9121234567.");
       default:
         return t("Text messages are not available right now. Try again later.");
     }
   };
 
   const requestCode = async () => {
+    if (unsaved && !(await onSave())) return;
     try {
       const sent = await sendCode.mutateAsync();
       setPending(sent);
@@ -139,7 +150,7 @@ export function PhoneVerification({ stored, typed }: { stored: UserPhoneResponse
               size="sm"
               className="gap-2"
               onClick={requestCode}
-              disabled={unsaved || !iranian || sendCode.isPending}
+              disabled={!iranian || sendCode.isPending}
             >
               {sendCode.isPending ? <Loader2 className="size-4 animate-spin" /> : <MessageSquare className="size-4" />}
               {t("Verify by SMS")}
@@ -148,10 +159,7 @@ export function PhoneVerification({ stored, typed }: { stored: UserPhoneResponse
 
         </div>
       )}
-      {typed !== "" && !verified && unsaved && (
-        <span className="text-xs text-muted-foreground">{t("Save the number first.")}</span>
-      )}
-      {typed !== "" && !verified && !unsaved && !iranian && (
+      {typed !== "" && !verified && !iranian && (
         <span className="text-xs text-muted-foreground">
           {t("Text messages only go to Iranian mobile numbers (+989...).")}
         </span>

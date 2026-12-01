@@ -43,6 +43,7 @@ export function LoadFailed({ onRetry, className }: { onRetry: () => void; classN
   return (
     <div
       role="alert"
+      data-uniform-type
       className={cn("flex min-h-[60vh] flex-col items-center justify-center gap-3 p-8 text-center", className)}
     >
       {/* The Paapeli logo, crying. Decorative — the text below says what happened. */}
@@ -69,7 +70,7 @@ export function LoadFailed({ onRetry, className }: { onRetry: () => void; classN
       ) : (
         <>
           <p className="text-sm font-medium text-foreground">{t("Couldn't load this page")}</p>
-          <p className="max-w-sm text-[13px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground sm:whitespace-nowrap">
             {t("Something went wrong or it took too long. Please try again.")}
           </p>
         </>

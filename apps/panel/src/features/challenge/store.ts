@@ -53,6 +53,8 @@ export interface RewardView {
   status: RewardStatus;
   /** ISO date; set once a code is issued. */
   expiresAt: string | null;
+  /** The discount code, once issued. Shown in full so it can be copied. */
+  code: string | null;
   needsPhone: boolean;
 }
 
@@ -146,11 +148,24 @@ const DONE: Record<Preview, { count: number; virtual: boolean }> = {
   p120: { count: 5, virtual: false },
 };
 
-/* AI Inference packages go on sale 25 to 28 Dey 1405; until then a 120 code
-   is held, not usable. */
-const AI_INFERENCE_ON_SALE = false;
+/* The 120 reward is issued like the 60 one: a code that lasts 3 months from
+   the day it is issued. */
+const AI_INFERENCE_ON_SALE = true;
 
-function build(saved: Saved): ChallengeView {
+/* A stable sample code per workspace and reward. The campaign service will
+   return the real one in the same field. */
+function sampleCode(prefix: string, seed: string): string {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < 6; i++) {
+    out += alphabet[(h >>> (i * 5)) & 31];
+  }
+  return `${prefix}-${out}`;
+}
+
+function build(saved: Saved, ws: string): ChallengeView {
   const { preview, claimed } = saved;
   const { count, virtual } = DONE[preview];
   const steps: StepView[] = STEPS.map((def, i) => {
@@ -163,7 +178,8 @@ function build(saved: Saved): ChallengeView {
     const expiresAt = issuedAt ? new Date(Date.parse(issuedAt) + days * 864e5).toISOString() : null;
     const status: RewardStatus =
       points < threshold ? "locked" : !issuedAt ? "claimable" : onSale ? "issued" : "waiting_sale";
-    return { key, threshold, percent, status, expiresAt: onSale ? expiresAt : null, needsPhone: true };
+    const code = issuedAt ? sampleCode(key === "aiot_basic_80" ? "AIOT80" : "AI50", `${ws}:${key}`) : null;
+    return { key, threshold, percent, status, expiresAt: onSale ? expiresAt : null, code, needsPhone: true };
   };
   return {
     key: CHALLENGE_KEY,
@@ -182,7 +198,7 @@ function build(saved: Saved): ChallengeView {
 export function useChallenge() {
   const ws = useActiveWorkspaceId() ?? "";
   const saved = useSyncExternalStore(subscribe, () => read(ws));
-  const view = build(saved);
+  const view = build(saved, ws);
   return {
     enabled: CHALLENGE_ENABLED && !!ws,
     workspaceId: ws,

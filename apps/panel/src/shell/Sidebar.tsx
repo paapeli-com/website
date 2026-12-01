@@ -204,7 +204,8 @@ function Group({ item, onNavigate, collapsed, onExpand, activePath }: RowProps &
   const isGroupActive =
     item.children!.some((c) => c.path && location.pathname.startsWith(c.path)) ||
     (!!item.path && normalizePath(location.pathname) === normalizePath(item.path));
-  const [open, setOpen] = useState(isGroupActive || !!item.defaultOpen);
+  // Groups start open, so every page of a product is in view; defaultOpen: false keeps one folded.
+  const [open, setOpen] = useState(isGroupActive || item.defaultOpen !== false);
   const Icon = item.icon;
   const t = useShellT();
 

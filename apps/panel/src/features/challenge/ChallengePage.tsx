@@ -40,7 +40,7 @@ export default function ChallengePage() {
   const [r60, r120] = view.rewards;
   const complete = view.enrolled && view.points >= MAX_POINTS;
   // Account settings opens with the phone field lit, so it is plain where the number goes.
-  const verifyPhone = () => navigate("/Home/account-settings?focus=phone");
+  const verifyPhone = () => navigate("/Home/account-settings?focus=phone&from=challenge");
   const addRealDevice = `${solutionPath("SmartFactory")}/devices/new`;
 
   return (
@@ -129,8 +129,9 @@ export default function ChallengePage() {
           <section className="grid gap-3 md:grid-cols-2">
             <RewardCard
               reward={r60}
+              stage={t("{points}-point stage", { points: d(60) })}
               title={t("80% off the AIoT Basic package")}
-              text={t("At 60 points. Your first purchase, usable for 14 days.")}
+              text={t("Reach 60 points and buy your first AIoT Basic package at 80% off. The code is yours for 14 days.")}
               congrats={t("Congratulations! You have won 80% off the AIoT product's Basic package.")}
               enrolled={view.enrolled}
               phoneVerified={phoneVerified}
@@ -142,8 +143,9 @@ export default function ChallengePage() {
             <RewardCard
               reward={r120}
               teal
+              stage={t("{points}-point stage", { points: d(120) })}
               title={t("50% off AI Inference for 3 months")}
-              text={t("At 120 points. Every AI Inference purchase for 3 months, no cap on winners.")}
+              text={t("Finish all five steps with a real device and every AI Inference package you buy for three months is half price.")}
               congrats={t("Congratulations! You have won 50% off AI Inference for 3 months.")}
               enrolled={view.enrolled}
               phoneVerified={phoneVerified}
@@ -232,6 +234,7 @@ function PathCard({ icon: Icon, title, text }: { icon: typeof Cpu; title: string
 
 function RewardCard({
   reward,
+  stage,
   title,
   text,
   congrats,
@@ -244,6 +247,7 @@ function RewardCard({
   date,
 }: {
   reward: RewardView;
+  stage: string;
   title: string;
   text: string;
   congrats: string;
@@ -264,8 +268,14 @@ function RewardCard({
   const btn = "h-9 w-fit rounded-xl px-4 text-sm font-semibold hover:opacity-90";
   const solid = teal ? "bg-teal-600 text-white" : "bg-primary text-primary-foreground";
   return (
-    <div className={cn("flex flex-col gap-2 rounded-2xl border-2 p-5", tone, reward.status === "locked" && "opacity-90")}>
-      <span className={cn("text-2xl font-extrabold", big)}>{d(`${reward.percent}%`)}</span>
+    <div
+      className={cn(
+        "flex flex-col gap-2 rounded-2xl border-2 p-5 transition-opacity",
+        tone,
+        reward.status === "locked" && "border-border bg-muted/40 opacity-60 saturate-50",
+      )}
+    >
+      <span className={cn("text-sm font-bold", reward.status === "locked" ? "text-muted-foreground" : big)}>{stage}</span>
       <span className="text-base font-bold text-foreground">{title}</span>
       <span className="text-sm text-muted-foreground">{text}</span>
       {enrolled && reward.status === "locked" && (
@@ -286,19 +296,33 @@ function RewardCard({
             <button type="button" onClick={onVerify} className={cn(btn, solid)}>{t("Verify your phone number")}</button>
           </>
         ))}
-      {reward.status === "issued" && (
+      {reward.status === "issued" && reward.code && (
         <>
-          <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-            {t("Code received")}
-            {reward.expiresAt ? ` · ${t("Valid until {date}", { date: date(reward.expiresAt) })}` : ""}
-          </span>
-          {action && <button type="button" onClick={action.onClick} className={cn(btn, solid)}>{action.label}</button>}
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-current/30 bg-card px-3 py-2">
+            <span className="text-xs text-muted-foreground">{t("Your discount code")}</span>
+            <span dir="ltr" className="font-mono text-base font-bold tracking-wider text-foreground">{reward.code}</span>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(reward.code!).then(
+                  () => toast.success(t("Code copied.")),
+                  () => toast.error(t("Copy it by hand: the browser did not allow copying.")),
+                );
+              }}
+              className="ms-auto rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+            >
+              {t("Copy")}
+            </button>
+          </div>
+          {reward.expiresAt && (
+            <span className="text-xs text-muted-foreground">{t("Valid until {date}", { date: date(reward.expiresAt) })}</span>
+          )}
+          {action && (
+            <button type="button" onClick={action.onClick} className={cn(btn, solid, "outline-none focus-visible:ring-2 focus-visible:ring-primary/50")}>
+              {action.label}
+            </button>
+          )}
         </>
-      )}
-      {reward.status === "waiting_sale" && (
-        <span className="text-sm text-muted-foreground">
-          {t("Your code is saved. It becomes usable when AI Inference packages go on sale, and lasts 3 months from then.")}
-        </span>
       )}
     </div>
   );

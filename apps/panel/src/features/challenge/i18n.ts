@@ -87,6 +87,15 @@ const fa: Record<string, string> = {
   "Add a real device": "افزودن دستگاه واقعی",
   "+{points} more with a real device": "+{points} امتیاز بیشتر با دستگاه واقعی",
 
+  // Reward stages and codes
+  "{points}-point stage": "مرحلهٔ {points} امتیازی",
+  "Reach 60 points and buy your first AIoT Basic package at 80% off. The code is yours for 14 days.": "به ۶۰ امتیاز برسید و اولین بستهٔ پایهٔ AIoT را با ۸۰٪ تخفیف بخرید. کد تا ۱۴ روز برای شماست.",
+  "Finish all five steps with a real device and every AI Inference package you buy for three months is half price.": "هر پنج مرحله را با دستگاه واقعی کامل کنید تا هر بستهٔ AI Inference که سه ماه آینده می‌خرید نصف قیمت باشد.",
+  "Your discount code": "کد تخفیف شما",
+  "Copy": "کپی",
+  "Code copied.": "کد کپی شد.",
+  "Copy it by hand: the browser did not allow copying.": "مرورگر اجازهٔ کپی نداد. کد را دستی کپی کنید.",
+
 };
 
 const ar: Record<string, string> = {
@@ -172,6 +181,15 @@ const ar: Record<string, string> = {
   "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "أُنجزت الخطوات الخمس بجهاز افتراضي وبنصف النقاط. أضف جهازاً حقيقياً وكرّر الخطوات به: كل خطوة تكرّرها تحصل على نقاطها كاملة، حتى ١٢٠.",
   "Add a real device": "إضافة جهاز حقيقي",
   "+{points} more with a real device": "+{points} نقطة إضافية بجهاز حقيقي",
+
+  // Reward stages and codes
+  "{points}-point stage": "مرحلة {points} نقطة",
+  "Reach 60 points and buy your first AIoT Basic package at 80% off. The code is yours for 14 days.": "اجمع ٦٠ نقطة واشترِ أول باقة أساسية من AIoT بخصم ٨٠٪. الرمز لك لمدة ١٤ يوماً.",
+  "Finish all five steps with a real device and every AI Inference package you buy for three months is half price.": "أكمل الخطوات الخمس بجهاز حقيقي لتشتري كل باقات AI Inference بنصف السعر طوال ثلاثة أشهر.",
+  "Your discount code": "رمز الخصم",
+  "Copy": "نسخ",
+  "Code copied.": "تم نسخ الرمز.",
+  "Copy it by hand: the browser did not allow copying.": "لم يسمح المتصفح بالنسخ. انسخ الرمز يدوياً.",
 
 };
 

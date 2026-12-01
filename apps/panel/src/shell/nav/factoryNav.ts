@@ -29,7 +29,6 @@ const p = (path: string) => `${base}${path}`;
    the feature renders page content only. */
 const items = [
   { title: "Overview", icon: PieChart, path: p("/") },
-  { title: "Dashboards", icon: LayoutDashboard, path: p("/dashboard") },
   {
     title: "Assets",
     icon: Package,
@@ -38,6 +37,7 @@ const items = [
       { title: "Gateways", icon: Router, path: p("/devices/gateways") },
     ],
   },
+  { title: "Dashboards", icon: LayoutDashboard, path: p("/dashboard") },
   { title: "Location", icon: MapPin, path: p("/locations") },
   { title: "Alarm", icon: Bell, path: p("/alarms") },
   {

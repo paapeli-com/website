@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "@/shared/lib/toast";
 import {
   Check, ChevronRight, Loader2, LogOut, Mail, Monitor, Paintbrush,
@@ -43,6 +43,21 @@ import { AccountSecurity } from "@/features/home/AccountSecurity";
  * /auth/sessions, each one signed out with DELETE), signing out, and signing
  * out everywhere. Nothing here is kept in the browser alone: there is no
  * profile picture until the account can store one. */
+
+/* The phone field holds the national number; +98 sits beside it, fixed. A
+   leading 0 and Persian or Arabic digits are fine. A number typed with its own
+   "+" (another country) is taken as it stands. */
+const toLatinDigits = (value: string) =>
+  value.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+function phoneToE164(input: string): string {
+  const cleaned = toLatinDigits(input).replace(/[\s()-]/g, "");
+  if (!cleaned) return "";
+  if (cleaned.startsWith("+")) return cleaned;
+  if (cleaned.startsWith("0098")) return "+" + cleaned.slice(2);
+  if (cleaned.startsWith("98") && cleaned.length === 12) return "+" + cleaned;
+  return "+98" + cleaned.replace(/^0+/, "");
+}
+const phoneToNational = (e164: string) => (e164.startsWith("+98") ? e164.slice(3) : e164);
 
 /** "Chrome", "Windows": enough to tell one's own devices apart, no more. */
 function describeAgent(agent: string | null): { browser: string | null; os: string | null; mobile: boolean } {
@@ -129,6 +144,7 @@ export default function AccountSettings() {
      scrolled to and pulses for a few seconds, so it is plain where the number goes. */
   const [searchParams] = useSearchParams();
   const [phoneFlash, setPhoneFlash] = useState(false);
+  const fromChallenge = searchParams.get("from") === "challenge";
   useEffect(() => {
     if (searchParams.get("focus") !== "phone") return;
     const field = document.getElementById("account-phone");
@@ -178,10 +194,10 @@ export default function AccountSettings() {
   const [phoneSeeded, setPhoneSeeded] = useState(false);
   useEffect(() => {
     if (phoneSeeded || phoneQuery.isPending) return;
-    setPhoneInput(phoneQuery.data?.phone ?? "");
+    setPhoneInput(phoneToNational(phoneQuery.data?.phone ?? ""));
     setPhoneSeeded(true);
   }, [phoneQuery.isPending, phoneQuery.data, phoneSeeded]);
-  const phoneTrimmed = phoneInput.replace(/[\s-]/g, "");
+  const phoneTrimmed = phoneToE164(phoneInput);
   const phoneInvalid = phoneTrimmed !== "" && !E164_PHONE_PATTERN.test(phoneTrimmed);
 
   const save = async () => {
@@ -199,14 +215,14 @@ export default function AccountSettings() {
       if (!phoneTrimmed) {
         // The API has no delete for the phone contact, so an empty field
         // cannot be saved; the stored number stands.
-        setPhoneInput(stored);
+        setPhoneInput(phoneToNational(stored));
       } else if (phoneInvalid) {
         toast.error(t("Enter the number in international format, starting with +."));
         return;
       } else {
         try {
           const saved = await setPhone.mutateAsync({ phone: phoneTrimmed });
-          setPhoneInput(saved.phone);
+          setPhoneInput(phoneToNational(saved.phone));
         } catch (err) {
           const status = (err as { response?: { status?: number } })?.response?.status;
           toast.error(
@@ -219,6 +235,24 @@ export default function AccountSettings() {
       }
     }
     toast.success(t("Your profile has been updated."));
+  };
+
+  /* "Verify by SMS" saves a changed number on its own first, so there is no
+     separate save step to remember. True when the number now stored is the one typed. */
+  const savePhoneForVerification = async (): Promise<boolean> => {
+    if (phoneTrimmed === (phoneQuery.data?.phone ?? "")) return true;
+    if (phoneInvalid || !phoneTrimmed) {
+      toast.error(t("Enter a mobile number, for example 9121234567."));
+      return false;
+    }
+    try {
+      const saved = await setPhone.mutateAsync({ phone: phoneTrimmed });
+      setPhoneInput(phoneToNational(saved.phone));
+      return true;
+    } catch {
+      toast.error(t("Enter a mobile number, for example 9121234567."));
+      return false;
+    }
   };
 
   const signOutHere = async () => {
@@ -259,6 +293,15 @@ export default function AccountSettings() {
         <ChevronRight className={cn("size-3.5", isRTL && "rotate-180")} />
         <span className="font-semibold text-primary">{t("Account settings")}</span>
       </nav>
+
+      {fromChallenge && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5">
+          <span className="flex-1 text-sm text-foreground">{t("Verify your mobile number below, then go back to the challenge for your code.")}</span>
+          <Link to="/Home/challenge" className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
+            {t("Back to the challenge")}
+          </Link>
+        </div>
+      )}
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -323,19 +366,30 @@ export default function AccountSettings() {
           <div className="flex flex-col gap-2">
             <Field
               icon={Phone}
-              label={t("Phone")}
-              hint={t("International format with the country code, for example +989121234567.")}
+              label={t("Mobile number")}
+              hint={t("Your mobile number, for example 9121234567.")}
             >
-              <Input
-                id="account-phone"
-                value={phoneInput}
-                dir="ltr"
-                onChange={(e) => setPhoneInput(e.target.value)}
-                placeholder="+989121234567"
-                className={cn(phoneInvalid && "border-destructive", phoneFlash && "animate-pulse ring-2 ring-primary ring-offset-2")}
-              />
+              {/* +98 is fixed at the start of the number, in every language. */}
+              <div dir="ltr" className="flex">
+                <span className="flex items-center rounded-s-md border border-e-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                  +98
+                </span>
+                <Input
+                  id="account-phone"
+                  value={phoneInput}
+                  dir="ltr"
+                  inputMode="tel"
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="9121234567"
+                  className={cn(
+                    "rounded-s-none",
+                    phoneInvalid && "border-destructive",
+                    phoneFlash && "animate-pulse ring-2 ring-primary ring-offset-2",
+                  )}
+                />
+              </div>
             </Field>
-            <PhoneVerification stored={phoneQuery.data} typed={phoneTrimmed} />
+            <PhoneVerification stored={phoneQuery.data} typed={phoneTrimmed} onSave={savePhoneForVerification} />
           </div>
           <PhoneSmsNote className="sm:col-span-2 lg:col-span-3" />
         </div>

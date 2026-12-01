@@ -33,7 +33,6 @@ const p = (path: string) => `${base}${path}`;
    nowhere. */
 const items = [
   { title: "Greenhouses", icon: Warehouse, path: p("/greenhouses") },
-  { title: "Dashboards", icon: LayoutDashboard, path: p("/dashboard") },
   {
     title: "Devices",
     icon: HardDrive,
@@ -42,6 +41,7 @@ const items = [
       { title: "Gateways", icon: Router, path: p("/devices/gateways") },
     ],
   },
+  { title: "Dashboards", icon: LayoutDashboard, path: p("/dashboard") },
   { title: "Alarm", icon: Bell, path: p("/alarms") },
   {
     title: "AI & Analytics",

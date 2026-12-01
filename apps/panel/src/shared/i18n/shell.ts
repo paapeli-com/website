@@ -782,6 +782,13 @@ const fa: Record<string, string> = {
   "Thanks. The team has your idea.": "سپاس. ایدهٔ شما به تیم رسید.",
   "You have sent a lot in the last hour. Please try again later.": "در یک ساعت گذشته پیام‌های زیادی فرستاده‌اید. لطفاً کمی بعد دوباره تلاش کنید.",
 
+  // Account settings: phone
+  "Mobile number": "شماره موبایل",
+  "Your mobile number, for example 9121234567.": "شماره موبایل خود را بنویسید، برای نمونه ۹۱۲۱۲۳۴۵۶۷.",
+  "Enter a mobile number, for example 9121234567.": "یک شماره موبایل درست وارد کنید، برای نمونه ۹۱۲۱۲۳۴۵۶۷.",
+  "Verify your mobile number below, then go back to the challenge for your code.": "شماره موبایل خود را در پایین تأیید کنید و برای دریافت کد به صفحهٔ چالش برگردید.",
+  "Back to the challenge": "بازگشت به چالش",
+
 };
 
 const ar: Record<string, string> = {
@@ -1557,6 +1564,13 @@ const ar: Record<string, string> = {
   "Thanks. The team has your report.": "شكراً. وصل بلاغك إلى الفريق.",
   "Thanks. The team has your idea.": "شكراً. وصلت فكرتك إلى الفريق.",
   "You have sent a lot in the last hour. Please try again later.": "أرسلت الكثير خلال الساعة الماضية. يُرجى المحاولة لاحقاً.",
+
+  // Account settings: phone
+  "Mobile number": "رقم الجوال",
+  "Your mobile number, for example 9121234567.": "اكتب رقم جوالك، مثلاً ٩١٢١٢٣٤٥٦٧.",
+  "Enter a mobile number, for example 9121234567.": "أدخل رقم جوال صحيحاً، مثلاً ٩١٢١٢٣٤٥٦٧.",
+  "Verify your mobile number below, then go back to the challenge for your code.": "أكّد رقم جوالك أدناه، ثم عُد إلى التحدي للحصول على رمزك.",
+  "Back to the challenge": "العودة إلى التحدي",
 
 };
 
