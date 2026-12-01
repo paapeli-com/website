@@ -4451,6 +4451,9 @@
               }
             }
           },
+          "429": {
+            "description": "Ten wrong passwords for this email: password sign-in is paused for 15 minutes from the last failure"
+          },
           "401": {
             "description": "Email or password is incorrect",
             "content": {

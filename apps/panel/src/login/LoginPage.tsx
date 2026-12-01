@@ -28,11 +28,44 @@ import { useAppLanguage } from "@/shared/i18n/appLanguage";
    one product: which product to open is the first thing Home asks. */
 const DEFAULT_REDIRECT = "/Home";
 
-/** Where to land after signing in — never back onto this page. */
+/** Shape only (something@domain.tld); the gateway still decides whether it is valid. */
+const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+/* The last reset code request, so coming back to the reset step within the wait
+   shows the countdown instead of letting the same address ask again. In this
+   browser only, and the page works without it. */
+const RESET_COOLDOWN_KEY = "paapeli.resetCooldown";
+function readResetCooldown(): { email: string; until: number } | null {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(RESET_COOLDOWN_KEY) ?? "null");
+    return saved && typeof saved.email === "string" && saved.until > Date.now() ? saved : null;
+  } catch {
+    return null;
+  }
+}
+function saveResetCooldown(email: string, until: number) {
+  try {
+    window.localStorage.setItem(RESET_COOLDOWN_KEY, JSON.stringify({ email, until }));
+  } catch {
+    /* Storage blocked: the countdown still runs while the page stays open. */
+  }
+}
+
+/** Where to land after signing in: a path on this site only, never back onto this page.
+    Anything else (another site, "//host", "javascript:") would turn a sign-in link into
+    a redirect to a lookalike page, or run script here with the fresh session. */
 function redirectTarget(): string {
   const target = new URLSearchParams(window.location.search).get("redirect");
-  if (!target || target.startsWith("/login")) return DEFAULT_REDIRECT;
-  return target;
+  if (!target || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) {
+    return DEFAULT_REDIRECT;
+  }
+  try {
+    const url = new URL(target, window.location.origin);
+    if (url.origin !== window.location.origin || url.pathname.startsWith("/login")) return DEFAULT_REDIRECT;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return DEFAULT_REDIRECT;
+  }
 }
 
 const Mark = () => (
@@ -310,12 +343,19 @@ export default function LoginPage() {
 
   /** Opens the reset flow at step one, seeded with whatever was typed above. */
   const startReset = () => {
-    setResetEmail(email.trim());
-    setResetStep("request");
+    const cooldown = readResetCooldown();
+    const typed = email.trim().toLowerCase();
+    const waiting = cooldown && (!typed || typed === cooldown.email);
+    setResetEmail(waiting ? cooldown.email : email.trim());
+    setResetStep(waiting ? "confirm" : "request");
     setResetCode("");
     setNewPassword("");
     setNewPasswordConfirm("");
-    setResetCodeSent(false);
+    setResetCodeSent(!!waiting);
+    if (waiting) {
+      setResendAt(cooldown.until);
+      setNow(Date.now());
+    }
     show("reset");
   };
 
@@ -337,7 +377,11 @@ export default function LoginPage() {
       window.location.href = redirectTarget();
     } catch (err) {
       const status = (err as { response?: { status?: number } })?.response?.status;
-      setError(status === 401 ? copy.errInvalidCredentials : copy.errSignInFailed);
+      setError(
+        status === 401 ? copy.errInvalidCredentials
+          : status === 429 ? copy.errTooManySignIns
+          : copy.errSignInFailed,
+      );
     } finally {
       setBusy(false);
     }
@@ -389,6 +433,11 @@ export default function LoginPage() {
         setSignupError,
       )
     ) return;
+    if (!looksLikeEmail(signupEmail)) {
+      setMissing(new Set(["signup-email"]));
+      setSignupError(copy.errBadEmail);
+      return;
+    }
     if (signupPassword !== confirmPassword) {
       setSignupError(copy.errPasswordsDontMatch);
       return;
@@ -428,8 +477,12 @@ export default function LoginPage() {
       if (response?.status === 409 || data?.code === "ENTITY_ALREADY_EXISTS") {
         setEmail(signupEmail.trim());
         setSignupError(copy.errEmailTaken);
+      } else if (response?.status === 400 && !looksLikeEmail(signupEmail)) {
+        setMissing(new Set(["signup-email"]));
+        setSignupError(copy.errBadEmail);
       } else {
-        setSignupError(data?.message || data?.detail || copy.errSignUpFailed);
+        // The gateway's own text is English and technical: say it in the reader's language.
+        setSignupError(copy.errSignUpFailed);
       }
     } finally {
       setBusy(false);
@@ -439,6 +492,22 @@ export default function LoginPage() {
   const handleRequestReset = async (e: FormEvent) => {
     e.preventDefault();
     if (!requireFields([["reset-email", resetEmail, copy.email]], setResetError)) return;
+    if (!looksLikeEmail(resetEmail)) {
+      setMissing(new Set(["reset-email"]));
+      setResetError(copy.errBadEmail);
+      return;
+    }
+    const normalized = resetEmail.trim().toLowerCase();
+    const cooldown = readResetCooldown();
+    if (cooldown && cooldown.email === normalized) {
+      // A code went to this address moments ago: wait it out rather than ask again.
+      setResetError("");
+      setResetCodeSent(true);
+      setResetStep("confirm");
+      setResendAt(cooldown.until);
+      setNow(Date.now());
+      return;
+    }
     setResetError("");
     setBusy(true);
     try {
@@ -446,9 +515,11 @@ export default function LoginPage() {
       /* The endpoint answers the same way whether or not the account exists,
          and whether or not the request was throttled — so say only what is
          true for every one of those cases and move on to the code step. */
+      const until = Date.now() + 90_000;
+      saveResetCooldown(normalized, until);
       setResetCodeSent(true);
       setResetStep("confirm");
-      setResendAt(Date.now() + 90_000);
+      setResendAt(until);
       setNow(Date.now());
     } catch (err) {
       const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
@@ -566,7 +637,11 @@ export default function LoginPage() {
     <div className="min-h-screen bg-muted/40">
       <SiteNav />
       <main className="flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[420px] rounded-2xl border border-border bg-card p-8 shadow-xl">
+        {/* data-uniform-type: one type scale for sign-in, sign-up, reset and two-factor in every
+            language. Without it the Persian and Arabic marketing rules in index.css set each <p>
+            at 1rem and each <div> at 0.945rem over text-sm, so the steps written in paragraphs
+            (reset above all) read a size larger than sign-in. */}
+        <div data-uniform-type className="w-full max-w-[420px] rounded-2xl border border-border bg-card p-8 shadow-xl">
           <div className="mb-5 flex justify-center">
             <Mark />
           </div>
