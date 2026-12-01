@@ -6,6 +6,7 @@ import { topUps, type TopUpAmounts, type UserWorkspace } from "@paapeli/api/work
 import { getCurrentUserId } from "@paapeli/brand/session";
 import { localizeDigits, useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useShellT } from "@/shared/i18n/shell";
+import { STAGING_WALLET_CHECKOUT, WALLET_PROVIDER_LABEL } from "@/shared/config";
 import { apiProblem } from "@/shared/lib/apiError";
 import { currencyName } from "@/shared/lib/billingCurrency";
 import { useWorkspaceSelection } from "../contexts/WorkspaceContext";
@@ -90,7 +91,10 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
       const path = `/CloudManagement/wallet/${id}/payments/${payment.paymentId}`;
       if (payment.checkout) {
         const target = new URL(payment.checkout.action);
-        if (target.protocol !== "https:" || !["127.0.0.1", "[::1]"].includes(target.hostname)) throw new Error("Invalid dev provider");
+        const validTarget = STAGING_WALLET_CHECKOUT
+          ? target.href === "https://ikc.shaparak.ir/iuiv3/IPG/Index/"
+          : target.protocol === "https:" && ["127.0.0.1", "[::1]"].includes(target.hostname);
+        if (!validTarget) throw new Error("Unexpected payment provider");
         const form = document.createElement("form");
         form.method = "post";
         form.action = target.href;
@@ -138,7 +142,7 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
               <p className="text-xs text-muted-foreground">{money(options.data.minimumCreditToman)} – {money(options.data.maximumCreditToman)}</p>
             </>}
             <div className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3 text-sm font-semibold">
-              <CreditCard aria-hidden="true" />{t(review ? "Iran Kish (test provider)" : "Direct payment")}
+              <CreditCard aria-hidden="true" />{t(review ? WALLET_PROVIDER_LABEL : "Direct payment")}
             </div>
             {!review && <Button disabled={!valid || busy} onClick={proceed}>{t("Continue to payment")}</Button>}
           </>}

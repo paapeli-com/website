@@ -53,6 +53,10 @@ export const MAPIR_API_KEY = import.meta.env.PAAPELI_MAPIR_API_KEY?.trim() || ""
    that forgets the flag hides the unreleased products instead of shipping
    them. */
 const stage = import.meta.env.PAAPELI_STAGE?.trim().toLowerCase();
+export const STAGING_WALLET_CHECKOUT = import.meta.env.PROD && import.meta.env.PAAPELI_STAGE === "staging"
+  && import.meta.env.PAAPELI_STAGING_WALLET === "true" && import.meta.env.PAAPELI_API_BASE_URL === "https://api.paapeli.me";
+export const WALLET_CHECKOUT = DEV_WALLET_CHECKOUT || STAGING_WALLET_CHECKOUT;
+export const WALLET_PROVIDER_LABEL = STAGING_WALLET_CHECKOUT ? "Iran Kish (PSP)" : "Iran Kish (test provider)";
 
 export const IS_STAGING = stage ? stage === "staging" : import.meta.env.DEV;
 

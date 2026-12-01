@@ -61,6 +61,9 @@ default:
       if [ -n "$PAAPELI_STAGE" ]; then
         BUILD_ARGS="$BUILD_ARGS --build-arg PAAPELI_STAGE=$PAAPELI_STAGE"
       fi
+      if [ "$APP" = panel ] && [ "$PAAPELI_STAGE" = staging ] && [ "${PAAPELI_STAGING_WALLET:-}" = true ]; then
+        BUILD_ARGS="$BUILD_ARGS --build-arg PAAPELI_STAGING_WALLET=true"
+      fi
       docker build --platform "$DOCKER_PLATFORM" $BUILD_ARGS -f "ci/docker/${APP}/Dockerfile" -t "${IMAGE}:${TAG}" .
       docker push "${IMAGE}:${TAG}"
   after_script:

@@ -8,7 +8,7 @@ import { useShellT } from "@/shared/i18n/shell";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { apiProblem } from "@/shared/lib/apiError";
 import { currencyName } from "@/shared/lib/billingCurrency";
-import { DEV_WALLET_CHECKOUT } from "@/shared/config";
+import { WALLET_CHECKOUT } from "@/shared/config";
 import { WalletCheckout } from "./WalletCheckout";
 
 function accountErrorMessage(error: unknown) {
@@ -33,11 +33,11 @@ export default function Wallet() {
   if (isError) {
     message = "Workspaces are unavailable.";
     retry = retryWorkspaces;
-  } else if (isLoading || (account.isFetching && (!DEV_WALLET_CHECKOUT || !account.data))) {
+  } else if (isLoading || (account.isFetching && (!WALLET_CHECKOUT || !account.data))) {
     message = "Checking billing access…";
   } else if (!selected) {
     message = "Select a workspace to view your wallet.";
-  } else if ((account.isError || !account.data) && !(DEV_WALLET_CHECKOUT && apiProblem(account.error).status === 403)) {
+  } else if ((account.isError || !account.data) && !(WALLET_CHECKOUT && apiProblem(account.error).status === 403)) {
     message = accountErrorMessage(account.error);
     retry = () => void account.refetch();
   }
@@ -84,7 +84,7 @@ export default function Wallet() {
           <p role="status" className="text-sm text-muted-foreground">{message && t(message)}</p>
           {retry && <Button onClick={retry}>{t("Retry")}</Button>}
         </Card>
-      ) : DEV_WALLET_CHECKOUT ? (
+      ) : WALLET_CHECKOUT ? (
         <WalletCheckout key={selected.workspaceId} workspace={selected} balance={balance} history={history} />
       ) : (
         <>
