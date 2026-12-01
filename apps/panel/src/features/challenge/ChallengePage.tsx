@@ -1,7 +1,7 @@
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { CheckCircle2, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
-import { useGetMyPhoneQuery, useListActiveWorkspacesQuery } from "@paapeli/api";
-import { setActiveWorkspaceId } from "@paapeli/brand/workspace";
+import { useGetMyPhoneQuery } from "@paapeli/api";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/factory/components/ui/select";
 import { solutionPath } from "@paapeli/brand/config";
 import { toast } from "@/shared/lib/toast";
 import { formatDate } from "@/shared/lib/formatDate";
@@ -24,12 +24,11 @@ const PREVIEW_LABEL: Record<Preview, string> = {
 /* /Home/challenge: the challenge for the active workspace. It sits under
    Home because it spans every AIoT product, so no product's sidebar holds it. */
 export default function ChallengePage() {
-  const { enabled, workspaceId, view, preview, setPreview, enroll, claim } = useChallenge();
+  const { enabled, view, preview, setPreview, enroll, claim } = useChallenge();
   const t = useChallengeT();
   const d = useDigits();
   const lang = useAppLanguage();
   const navigate = useNavigate();
-  const { data: workspaces } = useListActiveWorkspacesQuery(enabled);
   const phone = useGetMyPhoneQuery(enabled && view.enrolled);
   const phoneVerified = !!phone.data?.verified;
 
@@ -38,30 +37,20 @@ export default function ChallengePage() {
   const soon = () => toast.info(t("Coming soon."));
   const [r60, r120] = view.rewards;
   const complete = view.enrolled && view.points >= MAX_POINTS;
+  // Account settings opens with the phone field lit, so it is plain where the number goes.
+  const verifyPhone = () => navigate("/Home/account-settings?focus=phone");
+  const addRealDevice = `${solutionPath("SmartFactory")}/devices/new`;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 lg:p-8">
+    <div data-uniform-type className="mx-auto flex max-w-5xl flex-col gap-5 p-4 lg:p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <span className="flex items-center gap-2 text-sm font-semibold text-primary">
             <Trophy className="size-4" />
             {t("Paapeli challenge")}
           </span>
-          <h1 className="text-2xl font-bold text-foreground">{t("From sensor to dashboard")}</h1>
+          <h1 className="text-lg font-bold text-foreground">{t("From sensor to dashboard")}</h1>
         </div>
-        {workspaces && workspaces.length > 0 && (
-          <select
-            value={workspaceId}
-            onChange={(e) => setActiveWorkspaceId(e.target.value)}
-            className="h-10 rounded-xl border border-border bg-card px-3 text-sm"
-          >
-            {workspaces.map((w) => (
-              <option key={w.workspaceId} value={w.workspaceId}>
-                {t("Workspace: {name}", { name: w.workspaceName })}
-              </option>
-            ))}
-          </select>
-        )}
       </header>
 
       {/* Mock data: the campaign service is not connected. Staging only, like the page itself. */}
@@ -69,11 +58,16 @@ export default function ChallengePage() {
         <FlaskConical className="size-4" />
         <span className="font-semibold">{t("Preview data")}</span>
         <span className="hidden md:inline">{t("Staging only: the campaign service isn't connected yet. Pick a state to preview.")}</span>
-        <select value={preview} onChange={(e) => setPreview(e.target.value as Preview)} className="h-8 rounded-lg border border-border bg-card px-2 ms-auto">
-          {PREVIEWS.map((p) => (
-            <option key={p} value={p}>{t(PREVIEW_LABEL[p])}</option>
-          ))}
-        </select>
+        <Select value={preview} onValueChange={(v) => setPreview(v as Preview)}>
+          <SelectTrigger className="ms-auto h-8 w-auto min-w-[160px] gap-2 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PREVIEWS.map((p) => (
+              <SelectItem key={p} value={p} className="text-xs">{t(PREVIEW_LABEL[p])}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {!view.invited ? (
@@ -99,13 +93,18 @@ export default function ChallengePage() {
           ) : view.enrolled ? (
             <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
               <div className="flex items-baseline justify-between">
-                <span className="text-lg font-bold text-primary">{t("{points} of {max} points", { points: d(view.points), max: d(MAX_POINTS) })}</span>
+                <span className="text-base font-bold text-primary">{t("{points} of {max} points", { points: d(view.points), max: d(MAX_POINTS) })}</span>
               </div>
               <PointsBar points={view.points} className="h-3" />
               {view.virtualOnly && (
-                <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">
-                  {t("With a virtual device you can reach 60 points. Connect a real device to reach 120; steps you redo with it are upgraded.")}
-                </p>
+                <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted px-3 py-2">
+                  <p className="min-w-[220px] flex-1 text-sm text-muted-foreground">
+                    {t("All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.")}
+                  </p>
+                  <Link to={addRealDevice} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
+                    {t("Add a real device")}
+                  </Link>
+                </div>
               )}
             </section>
           ) : (
@@ -126,10 +125,11 @@ export default function ChallengePage() {
               reward={r60}
               title={t("80% off the AIoT Basic package")}
               text={t("At 60 points. Your first purchase, usable for 14 days.")}
+              congrats={t("Congratulations! You have won 80% off the AIoT product's Basic package.")}
               enrolled={view.enrolled}
               phoneVerified={phoneVerified}
               onClaim={() => claim("aiot_basic_80")}
-              onVerify={() => navigate("/Home/account-settings")}
+              onVerify={verifyPhone}
               action={{ label: t("Buy the Basic package"), onClick: soon }}
               date={(iso) => formatDate(iso, lang)}
             />
@@ -138,10 +138,11 @@ export default function ChallengePage() {
               teal
               title={t("50% off AI Inference for 3 months")}
               text={t("At 120 points. Every AI Inference purchase for 3 months, no cap on winners.")}
+              congrats={t("Congratulations! You have won 50% off AI Inference for 3 months.")}
               enrolled={view.enrolled}
               phoneVerified={phoneVerified}
               onClaim={() => claim("ai_inference_50")}
-              onVerify={() => navigate("/Home/account-settings")}
+              onVerify={verifyPhone}
               date={(iso) => formatDate(iso, lang)}
             />
           </section>
@@ -172,6 +173,11 @@ export default function ChallengePage() {
                           : `${t("Done")} · +${d(step.earned)}`
                         : `+${d(step.pointsReal)} · ${t("{points} with a virtual device", { points: d(step.pointsVirtual) })}`}
                     </span>
+                    {step.done && step.viaVirtual && (
+                      <span className="text-xs text-muted-foreground">
+                        {t("+{points} more with a real device", { points: d(step.pointsReal - step.pointsVirtual) })}
+                      </span>
+                    )}
                     {isNext &&
                       (step.path ? (
                         <Link to={step.path} className="rounded-lg bg-primary px-3 py-1.5 text-center text-xs font-semibold text-primary-foreground hover:opacity-90">
@@ -221,6 +227,7 @@ function RewardCard({
   reward,
   title,
   text,
+  congrats,
   teal,
   enrolled,
   phoneVerified,
@@ -232,6 +239,7 @@ function RewardCard({
   reward: RewardView;
   title: string;
   text: string;
+  congrats: string;
   teal?: boolean;
   enrolled: boolean;
   phoneVerified: boolean;
@@ -250,7 +258,7 @@ function RewardCard({
   const solid = teal ? "bg-teal-600 text-white" : "bg-primary text-primary-foreground";
   return (
     <div className={cn("flex flex-col gap-2 rounded-2xl border-2 p-5", tone, reward.status === "locked" && "opacity-90")}>
-      <span className={cn("text-3xl font-extrabold", big)}>{d(`${reward.percent}%`)}</span>
+      <span className={cn("text-2xl font-extrabold", big)}>{d(`${reward.percent}%`)}</span>
       <span className="text-base font-bold text-foreground">{title}</span>
       <span className="text-sm text-muted-foreground">{text}</span>
       {enrolled && reward.status === "locked" && (
@@ -259,12 +267,15 @@ function RewardCard({
           {t("Reach {points} points", { points: d(reward.threshold) })}
         </span>
       )}
+      {reward.status !== "locked" && (
+        <span className="text-sm font-semibold text-foreground">{congrats}</span>
+      )}
       {reward.status === "claimable" &&
         (phoneVerified ? (
           <button type="button" onClick={onClaim} className={cn(btn, solid)}>{t("Get the code")}</button>
         ) : (
           <>
-            <span className="text-xs text-muted-foreground">{t("A verified phone number is needed for the code. One code per phone number.")}</span>
+            <span className="text-xs text-muted-foreground">{t("Verify your mobile number to receive the code.")}</span>
             <button type="button" onClick={onVerify} className={cn(btn, solid)}>{t("Verify your phone number")}</button>
           </>
         ))}

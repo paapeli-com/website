@@ -84,7 +84,7 @@ export function ChallengeHeaderPill() {
   );
 }
 
-export function ChallengeHomeCard({ workspaceName }: { workspaceName?: string }) {
+export function ChallengeHomeCard() {
   const { enabled, view } = useChallenge();
   const t = useChallengeT();
   const d = useDigits();
@@ -97,7 +97,6 @@ export function ChallengeHomeCard({ workspaceName }: { workspaceName?: string })
         <Trophy className="size-5 text-primary" />
         <h2 className="text-sm font-bold text-foreground">{t("From sensor to dashboard")}</h2>
       </div>
-      {workspaceName && <p className="-mt-2 text-xs text-muted-foreground">{t("Workspace: {name}", { name: workspaceName })}</p>}
       {view.enrolled ? (
         <>
           <PointsBar points={view.points} />
@@ -109,8 +108,8 @@ export function ChallengeHomeCard({ workspaceName }: { workspaceName?: string })
         </p>
       )}
       <div className="grid grid-cols-2 gap-2">
-        <RewardChip label={t("80% off the AIoT Basic package")} reached={r60.status !== "locked"} threshold={d(60)} />
-        <RewardChip label={t("50% off AI Inference for 3 months")} reached={r120.status !== "locked"} threshold={d(120)} teal />
+        <RewardChip label={t("80% off the AIoT Basic package")} reached={r60.status !== "locked"} threshold={t("{points} points", { points: d(60) })} />
+        <RewardChip label={t("50% off AI Inference for 3 months")} reached={r120.status !== "locked"} threshold={t("{points} points", { points: d(120) })} teal />
       </div>
       {view.enrolled && view.next && (
         <p className="text-xs text-muted-foreground">{t("Next step: {step}", { step: t(STEP_TITLE[view.next.key]) })}</p>

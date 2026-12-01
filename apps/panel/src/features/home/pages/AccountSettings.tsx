@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "@/shared/lib/toast";
 import {
   Check, ChevronRight, Loader2, LogOut, Mail, Monitor, Paintbrush,
@@ -125,6 +125,19 @@ export default function AccountSettings() {
   const { accent, setAccent, accentColor } = useBrand();
   const logoutAll = useLogoutAllMutation();
   const [confirmSignOutAll, setConfirmSignOutAll] = useState(false);
+  /* Arriving from "verify your phone number" (the challenge): the phone field is
+     scrolled to and pulses for a few seconds, so it is plain where the number goes. */
+  const [searchParams] = useSearchParams();
+  const [phoneFlash, setPhoneFlash] = useState(false);
+  useEffect(() => {
+    if (searchParams.get("focus") !== "phone") return;
+    const field = document.getElementById("account-phone");
+    field?.scrollIntoView({ behavior: "smooth", block: "center" });
+    field?.focus({ preventScroll: true });
+    setPhoneFlash(true);
+    const timer = window.setTimeout(() => setPhoneFlash(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [searchParams]);
   const sessionsQuery = useSessionsQuery();
   const revokeSession = useRevokeSessionMutation();
   const locale = language === "fa" ? "fa-IR" : language === "ar" ? "ar" : "en-GB";
@@ -314,11 +327,12 @@ export default function AccountSettings() {
               hint={t("International format with the country code, for example +989121234567.")}
             >
               <Input
+                id="account-phone"
                 value={phoneInput}
                 dir="ltr"
                 onChange={(e) => setPhoneInput(e.target.value)}
                 placeholder="+989121234567"
-                className={cn(phoneInvalid && "border-destructive")}
+                className={cn(phoneInvalid && "border-destructive", phoneFlash && "animate-pulse ring-2 ring-primary ring-offset-2")}
               />
             </Field>
             <PhoneVerification stored={phoneQuery.data} typed={phoneTrimmed} />

@@ -460,7 +460,7 @@ export default function Home({ category }: { category?: HomeCategory } = {}) {
 
           {!category && (
           <aside className="flex flex-col gap-4">
-            <ChallengeHomeCard workspaceName={activeWorkspaceName} />
+            <ChallengeHomeCard />
             <Card className="flex flex-col gap-3">
               <h2 className="text-sm font-bold text-foreground">{t("Recently visited")}</h2>
               {recent.length === 0 ? (

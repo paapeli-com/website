@@ -757,7 +757,6 @@ const fa: Record<string, string> = {
   "Everything Operate can do. AI Inference has nothing more to administer yet.": "همهٔ کارهای سطح «عملیات». مدل‌های هوش مصنوعی فعلاً تنظیمات مدیریتی دیگری ندارد.",
 
   // Account settings: active sessions
-  "Retry": "تلاش دوباره",
   "Could not load your sessions.": "بارگذاری نشست‌ها انجام نشد.",
   "Could not sign out that session.": "خروج از این نشست انجام نشد.",
   "{browser} on {os}": "{browser} روی {os}",
@@ -1517,7 +1516,6 @@ const ar: Record<string, string> = {
   "Everything Operate can do. AI Inference has nothing more to administer yet.": "كل ما يتيحه مستوى «التشغيل». لا توجد في نماذج الذكاء الاصطناعي إعدادات إدارية أخرى بعد.",
 
   // Account settings: active sessions
-  "Retry": "إعادة المحاولة",
   "Could not load your sessions.": "تعذّر تحميل جلساتك.",
   "Could not sign out that session.": "تعذّر تسجيل الخروج من هذه الجلسة.",
   "{browser} on {os}": "{browser} على {os}",
