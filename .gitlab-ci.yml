@@ -69,23 +69,40 @@ default:
 
 build-web:
   extends: .build-push
-  # A release tag ships the panel only: web deploys from dev (Vercel) and docs
-  # from paapeli-docs, so neither is built or redeployed for a panel release.
+  # A release tag ships the panel only, so web and docs are never built or
+  # redeployed for one. On dev they run only when their own files (or the
+  # shared packages they use) changed: a panel change does not rebuild them.
   rules:
     - if: '$CI_COMMIT_TAG'
       when: never
-    - when: on_success
+    - changes:
+        - apps/web/**/*
+        - packages/ui-kit/**/*
+        - packages/ui/**/*
+        - packages/brand/**/*
+        - packages/paapeli-font/**/*
+        - pnpm-lock.yaml
+        - ci/docker/web/**/*
   variables:
     APP: web
 
 build-docs:
   extends: .build-push
-  # A release tag ships the panel only: web deploys from dev (Vercel) and docs
-  # from paapeli-docs, so neither is built or redeployed for a panel release.
+  # A release tag ships the panel only, so web and docs are never built or
+  # redeployed for one. On dev they run only when their own files (or the
+  # shared packages they use) changed: a panel change does not rebuild them.
   rules:
     - if: '$CI_COMMIT_TAG'
       when: never
-    - when: on_success
+    - changes:
+        - apps/docs/**/*
+        - apps/web/src/assets/**/*
+        - packages/ui-kit/**/*
+        - packages/ui/**/*
+        - packages/brand/**/*
+        - packages/paapeli-font/**/*
+        - pnpm-lock.yaml
+        - ci/docker/docs/**/*
   variables:
     APP: docs
 
@@ -144,24 +161,41 @@ build-panel:
 
 deploy-web:
   extends: .deploy
-  # A release tag ships the panel only: web deploys from dev (Vercel) and docs
-  # from paapeli-docs, so neither is built or redeployed for a panel release.
+  # A release tag ships the panel only, so web and docs are never built or
+  # redeployed for one. On dev they run only when their own files (or the
+  # shared packages they use) changed: a panel change does not rebuild them.
   rules:
     - if: '$CI_COMMIT_TAG'
       when: never
-    - when: on_success
+    - changes:
+        - apps/web/**/*
+        - packages/ui-kit/**/*
+        - packages/ui/**/*
+        - packages/brand/**/*
+        - packages/paapeli-font/**/*
+        - pnpm-lock.yaml
+        - ci/docker/web/**/*
   needs: [build-web]
   script:
     - /var/opt/tb-mini/scripts/tb-mini-clients-redeploy web
 
 deploy-docs:
   extends: .deploy
-  # A release tag ships the panel only: web deploys from dev (Vercel) and docs
-  # from paapeli-docs, so neither is built or redeployed for a panel release.
+  # A release tag ships the panel only, so web and docs are never built or
+  # redeployed for one. On dev they run only when their own files (or the
+  # shared packages they use) changed: a panel change does not rebuild them.
   rules:
     - if: '$CI_COMMIT_TAG'
       when: never
-    - when: on_success
+    - changes:
+        - apps/docs/**/*
+        - apps/web/src/assets/**/*
+        - packages/ui-kit/**/*
+        - packages/ui/**/*
+        - packages/brand/**/*
+        - packages/paapeli-font/**/*
+        - pnpm-lock.yaml
+        - ci/docker/docs/**/*
   needs: [build-docs]
   script:
     - /var/opt/tb-mini/scripts/tb-mini-clients-redeploy docs

@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "@/shared/lib/toast";
 import { Loader2, X } from "lucide-react";
 import { getCurrentUser } from "@paapeli/brand/session";
-import { isEmailAddress, sendContactRequest } from "@/shared/lib/contactForm";
+import { feedbackService } from "@paapeli/api";
 import { useShellT } from "@/shared/i18n/shell";
+import { useAppLanguage } from "@/shared/i18n/appLanguage";
+
+/** Good enough to catch a typo before it costs someone their reply. */
+const isEmailAddress = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 /* "Join waitlist" on a product that isn't shipped yet. One field: where to
-   reach them. The message goes to the same inbox as the website's contact
-   form (see src/shared/lib/contactForm.ts), with the product in the subject
-   so the mail says what it is about before anyone opens it.
+   reach them. POST /feedback (kind waitlist) emails the team from the
+   gateway, with the product in the subject so the mail says what it is about
+   before anyone opens it. It used to post to Web3Forms from the browser,
+   which a connection from inside Iran never reached.
 
    `product` is the English product name, not the translated one: the subject
    line has to be legible to whoever reads the inbox, whatever language the
@@ -23,6 +28,7 @@ export function WaitlistDialog({
   onClose: () => void;
 }) {
   const t = useShellT();
+  const language = useAppLanguage();
   const user = getCurrentUser();
   const [email, setEmail] = useState(user?.email ?? "");
   const [sending, setSending] = useState(false);
@@ -48,15 +54,13 @@ export function WaitlistDialog({
 
     setSending(true);
     try {
-      await sendContactRequest({
-        subject: `Waitlist request: ${product} (Paapeli panel)`,
-        fields: {
-          Product: product,
-          Email: email.trim(),
-          "Signed in as": user?.email,
-          Workspace: workspaceName,
-          Request: `Add this address to the ${product} waitlist and get in touch.`,
-        },
+      await feedbackService.send({
+        kind: "waitlist",
+        product,
+        contactEmail: email.trim(),
+        workspaceName,
+        page: window.location.pathname,
+        language,
       });
       toast.success(t("Thanks. We will get in touch."));
       onClose();

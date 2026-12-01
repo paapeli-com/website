@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { FeedbackDialog, type FeedbackKind } from "@/shell/FeedbackDialog";
 import { CheckCircle2, ChevronDown, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
 import { useGetMyPhoneQuery } from "@paapeli/api";
 import { solutionPath } from "@paapeli/brand/config";
@@ -30,6 +32,7 @@ export default function ChallengePage() {
   const navigate = useNavigate();
   const phone = useGetMyPhoneQuery(enabled && view.enrolled);
   const phoneVerified = !!phone.data?.verified;
+  const [feedback, setFeedback] = useState<FeedbackKind | null>(null);
 
   if (!enabled) return <Navigate to="/Home" replace />;
 
@@ -199,15 +202,16 @@ export default function ChallengePage() {
           )}
 
           <footer className="flex flex-wrap gap-2">
-            <button type="button" onClick={soon} className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-sm hover:bg-muted">
+            <button type="button" onClick={() => setFeedback("bug")} className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-sm hover:bg-muted">
               <MessageSquareWarning className="size-4" />
               {t("Report a problem")}
             </button>
-            <button type="button" onClick={soon} className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-sm hover:bg-muted">
+            <button type="button" onClick={() => setFeedback("feature")} className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-sm hover:bg-muted">
               <Lightbulb className="size-4" />
               {t("Request a feature")}
             </button>
           </footer>
+          {feedback && <FeedbackDialog kind={feedback} onClose={() => setFeedback(null)} />}
         </>
       )}
     </div>

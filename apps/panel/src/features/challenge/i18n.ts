@@ -18,7 +18,7 @@ const fa: Record<string, string> = {
     "داده دستگاهت را بفرست، داشبورد خودت را بساز و چالش AIoT را مرحله‌به‌مرحله کامل کن.",
   "Your rewards": "جایزه‌هایت",
   "80% off the AIoT Basic package": "٪۸۰ تخفیف بسته پایه AIoT",
-  "50% off AI Inference for 3 months": "٪۵۰ تخفیف سه‌ماهه AI Inference",
+  "50% off AI Inference for 3 months": "٪۵۰ تخفیف سه‌ماههٔ محصول AI Inference",
   "At 60 points. Your first purchase, usable for 14 days.": "در ۶۰ امتیاز. روی اولین خرید، با ۱۴ روز مهلت.",
   "At 120 points. Every AI Inference purchase for 3 months, no cap on winners.":
     "در ۱۲۰ امتیاز. همه خریدهای AI Inference تا ۳ ماه، بدون سقف تعداد برنده.",
@@ -81,7 +81,7 @@ const fa: Record<string, string> = {
   // Rewards reached, virtual upgrade, points labels
   "{points} points": "{points} امتیاز",
   "Congratulations! You have won 80% off the AIoT product's Basic package.": "تبریک! شما برندهٔ ٪۸۰ تخفیف روی بستهٔ پایهٔ محصول AIoT شدید.",
-  "Congratulations! You have won 50% off AI Inference for 3 months.": "تبریک! شما برندهٔ ٪۵۰ تخفیف AI Inference به مدت ۳ ماه شدید.",
+  "Congratulations! You have won 50% off AI Inference for 3 months.": "تبریک! شما برندهٔ ٪۵۰ تخفیف سه‌ماههٔ محصول AI Inference شدید.",
   "Verify your mobile number to receive the code.": "برای دریافت کد، شماره موبایل خود را تأیید کنید.",
   "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "هر پنج قدم با دستگاه مجازی و با نیمی از امتیاز انجام شده‌اند. یک دستگاه واقعی اضافه کنید و قدم‌ها را با آن تکرار کنید: هر قدمی که تکرار کنید امتیاز کامل می‌گیرد، تا ۱۲۰.",
   "Add a real device": "افزودن دستگاه واقعی",
@@ -104,7 +104,7 @@ const ar: Record<string, string> = {
     "أرسل بيانات جهازك، وابنِ لوحة معلوماتك، وأكمل تحدي AIoT خطوة بخطوة.",
   "Your rewards": "جوائزك",
   "80% off the AIoT Basic package": "خصم ٨٠٪ على باقة AIoT الأساسية",
-  "50% off AI Inference for 3 months": "خصم ٥٠٪ على AI Inference لمدة ٣ أشهر",
+  "50% off AI Inference for 3 months": "خصم ٥٠٪ على منتج AI Inference لمدة ٣ أشهر",
   "At 60 points. Your first purchase, usable for 14 days.": "عند ٦٠ نقطة. على أول شراء، صالح لمدة ١٤ يوماً.",
   "At 120 points. Every AI Inference purchase for 3 months, no cap on winners.":
     "عند ١٢٠ نقطة. كل مشتريات AI Inference لمدة ٣ أشهر، دون حد لعدد الفائزين.",

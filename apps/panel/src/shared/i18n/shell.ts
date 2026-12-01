@@ -765,6 +765,23 @@ const fa: Record<string, string> = {
   "Signed in": "ورود:",
   "Last active": "آخرین فعالیت:",
 
+  // Feedback dialog
+  "Report a problem": "گزارش مشکل",
+  "Request a feature": "درخواست قابلیت",
+  "Tell us what happened and what you expected. The page you are on is sent with it.": "بنویسید چه اتفاقی افتاد و انتظار چه چیزی را داشتید. نشانی صفحه‌ای که در آن هستید هم همراه آن ارسال می‌شود.",
+  "Tell us what you would like Paapeli to do, and what it would help you with.": "بنویسید دوست دارید پاپلی چه کاری انجام دهد و این قابلیت چه کمکی به شما می‌کند.",
+  "What went wrong?": "چه مشکلی پیش آمد؟",
+  "Your idea": "ایدهٔ شما",
+  "Attach a screenshot (optional)": "پیوست تصویر صفحه (اختیاری)",
+  "Change screenshot": "تغییر تصویر",
+  "Attach a PNG, JPEG, WebP or GIF image.": "یک تصویر PNG، JPEG، WebP یا GIF پیوست کنید.",
+  "The screenshot is over 5 MB.": "حجم تصویر بیش از ۵ مگابایت است.",
+  "Attach a PNG, JPEG, WebP or GIF image of up to 5 MB.": "یک تصویر PNG، JPEG، WebP یا GIF تا ۵ مگابایت پیوست کنید.",
+  "Write a few words first.": "ابتدا چند کلمه بنویسید.",
+  "Thanks. The team has your report.": "سپاس. گزارش شما به تیم رسید.",
+  "Thanks. The team has your idea.": "سپاس. ایدهٔ شما به تیم رسید.",
+  "You have sent a lot in the last hour. Please try again later.": "در یک ساعت گذشته پیام‌های زیادی فرستاده‌اید. لطفاً کمی بعد دوباره تلاش کنید.",
+
 };
 
 const ar: Record<string, string> = {
@@ -1523,6 +1540,23 @@ const ar: Record<string, string> = {
   "This device": "هذا الجهاز",
   "Signed in": "تسجيل الدخول:",
   "Last active": "آخر نشاط:",
+
+  // Feedback dialog
+  "Report a problem": "الإبلاغ عن مشكلة",
+  "Request a feature": "طلب ميزة",
+  "Tell us what happened and what you expected. The page you are on is sent with it.": "أخبرنا بما حدث وما كنت تتوقعه. يُرسَل عنوان الصفحة التي أنت فيها معه.",
+  "Tell us what you would like Paapeli to do, and what it would help you with.": "أخبرنا بما تودّ أن تقوم به بابلي، وكيف سيساعدك ذلك.",
+  "What went wrong?": "ما المشكلة؟",
+  "Your idea": "فكرتك",
+  "Attach a screenshot (optional)": "إرفاق لقطة شاشة (اختياري)",
+  "Change screenshot": "تغيير الصورة",
+  "Attach a PNG, JPEG, WebP or GIF image.": "أرفق صورة PNG أو JPEG أو WebP أو GIF.",
+  "The screenshot is over 5 MB.": "حجم الصورة أكبر من ٥ ميغابايت.",
+  "Attach a PNG, JPEG, WebP or GIF image of up to 5 MB.": "أرفق صورة PNG أو JPEG أو WebP أو GIF حتى ٥ ميغابايت.",
+  "Write a few words first.": "اكتب بضع كلمات أولاً.",
+  "Thanks. The team has your report.": "شكراً. وصل بلاغك إلى الفريق.",
+  "Thanks. The team has your idea.": "شكراً. وصلت فكرتك إلى الفريق.",
+  "You have sent a lot in the last hour. Please try again later.": "أرسلت الكثير خلال الساعة الماضية. يُرجى المحاولة لاحقاً.",
 
 };
 

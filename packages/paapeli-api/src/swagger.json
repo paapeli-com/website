@@ -76,6 +76,92 @@
     }
   ],
   "paths": {
+    "/api/v1/aiot/feedback": {
+      "post": {
+        "tags": [
+          "Feedback"
+        ],
+        "summary": "Send a problem report, a feature request or a waitlist request",
+        "description": "Signed in. Emailed to the team inbox (FEEDBACK_EMAIL_TO, support@paapeli.com by default) from the signed-in account, Reply-To that account or the waitlist's contact email. At most 10 an hour per account.",
+        "operationId": "sendFeedback",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "bug",
+                      "feature",
+                      "waitlist"
+                    ]
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "description": "Required for bug and feature."
+                  },
+                  "product": {
+                    "type": "string",
+                    "description": "For waitlist: the product's English name."
+                  },
+                  "contactEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "For waitlist."
+                  },
+                  "page": {
+                    "type": "string"
+                  },
+                  "workspaceName": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "fa",
+                      "en",
+                      "ar"
+                    ]
+                  },
+                  "screenshot": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PNG, JPEG, WebP or GIF, up to 5 MB."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Sent."
+          },
+          "400": {
+            "description": "No message, unknown kind or no product."
+          },
+          "413": {
+            "description": "Screenshot over 5 MB."
+          },
+          "415": {
+            "description": "Screenshot is not an image."
+          },
+          "429": {
+            "description": "More than 10 in an hour."
+          },
+          "502": {
+            "description": "The mail server did not take it."
+          }
+        }
+      }
+    },
     "/api/v1/aiot/auth/sessions": {
       "get": {
         "tags": [

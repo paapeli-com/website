@@ -22,5 +22,6 @@ export * from './api/products';
 export * from './api/workspaces';
 export * from './api/apiKeys';
 export * from './api/users';
+export * from './api/feedback';
 export * from './api/search';
 export * from './api/aiInference';
