@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Badge, Button, Card, NoData, NoDataValue, PageHeader, Table, Toggle, useComingSoon } from "@/features/cloud-management/ui";
 import { cn } from "@/shared/lib/utils";
 import { useShellT } from "@/shared/i18n/shell";
+import { DEV_WALLET_CHECKOUT } from "@/shared/config";
 
 /* @paapeli/api has no payments module yet.
 
@@ -74,7 +75,7 @@ export default function PaymentMethods() {
             {/* Said once, where a method is added, rather than left to be
                 discovered at the payment step. */}
             <p className="text-xs text-muted-foreground">
-              {t("Payments are in Toman through the TAP gateway for now.")}
+              {DEV_WALLET_CHECKOUT ? t("Iran Kish (test provider)") : t("Payments are in Toman through the TAP gateway for now.")}
             </p>
             {CARDS.length === 0 && (
               <Card>

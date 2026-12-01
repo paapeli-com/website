@@ -28,7 +28,8 @@ import { PRODUCTS, type Product } from "@paapeli/brand/config";
    "call yourself". */
 const configured = import.meta.env.PAAPELI_API_BASE_URL?.trim();
 
-export const PAAPELI_API_BASE_URL = configured || "https://api.paapeli.com";
+export const DEV_WALLET_CHECKOUT = import.meta.env.DEV && import.meta.env.PAAPELI_DEV_WALLET === "true";
+export const PAAPELI_API_BASE_URL = DEV_WALLET_CHECKOUT ? window.location.origin : configured || "https://api.paapeli.com";
 
 /* Google Identity Services client ID for the sign-in button on /login.
    A public value by design — it is sent to Google in the browser and is not a
