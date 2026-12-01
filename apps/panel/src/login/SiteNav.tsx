@@ -18,102 +18,185 @@ import { useCopy, type LoginCopy } from "./copy";
    solid) and the locale-prefixed internal routes (every destination is
    absolute, on another origin).
 
-   Nav labels and the language control are translated; the mega-menu entries
-   are not. Those are marketing copy for English pages on another origin —
-   translating the link text while the page it opens stays English would be a
-   worse lie than leaving it. */
+   Everything is translated, mega menus included, with the same copy as the
+   site's LandingNavbar. Each entry opens the site page in the reader's
+   language: the site keeps Persian at the bare path and prefixes English and
+   Arabic, the docs host keeps English bare and prefixes the others. */
 
 const SITE = "https://paapeli.com";
+const DOCS = "https://docs.paapeli.com";
 const PANEL_URL = "/";
 
-type MenuItem = { href: string; title: string; description: string; isNew?: boolean };
+type Lang = "en" | "fa" | "ar";
+type MenuItem = { id: string; href: string; isNew?: boolean };
 type MenuKey = "Products" | "Solution" | "Ecosystem" | "Resources";
 
+/* Site routes start with "/"; anything else is a full URL. */
 const MENUS: Record<MenuKey, MenuItem[][]> = {
   Products: [
     [
-      { href: `${SITE}/aiot-platform`, title: "AIoT Platform", description: "AI-powered IoT cloud platform" },
-      { href: `${SITE}/edge-computing`, title: "Edge Computing", description: "Process data at the edge for faster insights" },
-      { href: `${SITE}/features/ota-updates`, title: "OTA", description: "Over-the-air firmware updates" },
+      { id: "aiotPlatform", href: "/aiot-platform" },
+      { id: "edgeComputing", href: "/edge-computing" },
+      { id: "ota", href: "/features/ota-updates" },
     ],
     [
-      { href: `${SITE}/ddos-protection`, title: "DDoS Protection", description: "Secure your infrastructure from DDoS attacks" },
-      { href: `${SITE}/intelligence-insight`, title: "Intelligence Insight", description: "AI-powered analytics and insights" },
+      { id: "ddosProtection", href: "/ddos-protection" },
+      { id: "intelligenceInsight", href: "/intelligence-insight" },
     ],
   ],
   Solution: [
     [
-      { href: `${SITE}/smart-manufacturing`, title: "Smart Manufacturing", description: "Connect machines, monitor production, and improve industrial performance." },
-      { href: `${SITE}/smart-buildings`, title: "Smart Buildings", description: "Connect building systems and monitor energy, environment, and equipment." },
-      { href: `${SITE}/fleet-tracking`, title: "Asset & Fleet Tracking", description: "Track vehicles, equipment, and mobile assets with real-time location and alerts." },
+      { id: "smartManufacturing", href: "/smart-manufacturing" },
+      { id: "smartBuildings", href: "/smart-buildings" },
+      { id: "assetFleetTracking", href: "/fleet-tracking" },
     ],
     [
-      { href: `${SITE}/oil-gas`, title: "Oil & Gas Monitoring", description: "Monitor distributed assets, operational conditions, and critical equipment." },
-      { href: `${SITE}/smart-agriculture`, title: "Smart Agriculture", description: "Monitor environmental conditions, irrigation, and connected agricultural assets." },
-      { href: `${SITE}/energy-monitoring`, title: "Energy Monitoring", description: "Measure consumption, detect anomalies, and improve energy efficiency." },
+      { id: "oilGasMonitoring", href: "/oil-gas" },
+      { id: "smartAgriculture", href: "/smart-agriculture" },
+      { id: "energyMonitoring", href: "/energy-monitoring" },
     ],
   ],
   Ecosystem: [
     [
-      { href: "https://api.paapeli.com/swagger-ui/index.html", title: "Developer APIs", description: "Build industrial applications and integrations on top of the Paapeli platform." },
-      { href: "https://docs.paapeli.com/docs/category/sdks", title: "SDKs", description: "Access SDKs and integration tools for connecting devices, systems, and external services." },
-      { href: `${SITE}/contact`, title: "Partners", description: "Collaborate with Paapeli as a technology partner, system integrator, or hardware provider." },
+      { id: "developers", href: "https://api.paapeli.com/swagger-ui/index.html" },
+      { id: "sdkApis", href: `${DOCS}/docs/category/sdks` },
+      { id: "partners", href: "/contact?from=partners" },
     ],
     [
-      { href: `${SITE}/contact`, title: "White-Label Platform", description: "Launch your own branded industrial platform powered by Paapeli infrastructure." },
-      { href: "https://github.com/paapeli-com", title: "GitHub", description: "Explore open-source components, code examples, and developer resources." },
+      { id: "whiteLabel", href: "/contact?from=white-label" },
+      { id: "github", href: "https://github.com/paapeli-com" },
     ],
   ],
   Resources: [
     [
-      { href: `${SITE}/AI-Readiness-Assessment`, title: "AI Readiness Assessment", description: "Measure how ready your organisation is to create real value with AI across seven dimensions, free, in about 10 minutes.", isNew: true },
-      { href: "https://docs.paapeli.com/", title: "Documentation", description: "Technical docs and implementation guides." },
-      { href: `${SITE}/AI-Readiness-Assessment/report`, title: "Reports & Insights", description: "Industry reports and data-driven insights." },
+      { id: "aiReadiness", href: "/AI-Readiness-Assessment", isNew: true },
+      { id: "docs", href: `${DOCS}/` },
     ],
     [
-      { href: `${SITE}/blog`, title: "Blog", description: "Industry insights and platform updates." },
-      { href: "https://docs.paapeli.com/docs/category/getting-started", title: "Guide", description: "Step-by-step guides to get you started." },
+      { id: "blog", href: `${DOCS}/blog` },
+      { id: "guides", href: `${DOCS}/docs/category/getting-started` },
     ],
   ],
 };
 
-const PROMO: Record<MenuKey, { title: string; description: string; cta: string; href: string; icon: LucideIcon }> = {
-  Products: {
-    title: "Build Intelligent Operations at Scale",
-    description: "Connect devices, manage infrastructure, and turn operational data into AI-powered decisions.",
-    cta: "Explore Platform",
-    href: `${SITE}/aiot-platform`,
-    icon: Boxes,
+const MENU_COPY: Record<Lang, Record<string, { title: string; description: string }>> = {
+  en: {
+    aiotPlatform: { title: "AIoT Platform", description: "AI-powered IoT cloud platform" },
+    edgeComputing: { title: "Edge Computing", description: "Process data at the edge for faster insights" },
+    ota: { title: "OTA", description: "Over-the-air firmware updates" },
+    ddosProtection: { title: "DDoS Protection", description: "Secure your infrastructure from DDoS attacks" },
+    intelligenceInsight: { title: "Intelligence Insight", description: "AI-powered analytics and insights" },
+    smartManufacturing: { title: "Smart Manufacturing", description: "Connect machines, monitor production, and improve industrial performance." },
+    oilGasMonitoring: { title: "Oil & Gas Monitoring", description: "Monitor distributed assets, operational conditions, and critical equipment." },
+    smartBuildings: { title: "Smart Buildings", description: "Connect building systems and monitor energy, environment, and equipment." },
+    smartAgriculture: { title: "Smart Agriculture", description: "Monitor environmental conditions, irrigation, and connected agricultural assets." },
+    assetFleetTracking: { title: "Asset & Fleet Tracking", description: "Track vehicles, equipment, and mobile assets with real-time location and alerts." },
+    energyMonitoring: { title: "Energy Monitoring", description: "Measure consumption, detect anomalies, and improve energy efficiency." },
+    developers: { title: "Developer APIs", description: "Build industrial applications and integrations on top of the Paapeli platform." },
+    sdkApis: { title: "SDKs", description: "Access SDKs and integration tools for connecting devices, systems, and external services." },
+    partners: { title: "Partners", description: "Collaborate with Paapeli as a technology partner, system integrator, or hardware provider." },
+    whiteLabel: { title: "White-Label Platform", description: "Launch your own branded industrial platform powered by Paapeli infrastructure." },
+    github: { title: "GitHub", description: "Explore open-source components, code examples, and developer resources." },
+    aiReadiness: { title: "AI Readiness Assessment", description: "Measure how ready your organisation is to create real value with AI across seven dimensions, free, in about 10 minutes." },
+    docs: { title: "Documentation", description: "Technical docs and implementation guides." },
+    blog: { title: "Blog", description: "Industry insights and platform updates." },
+    guides: { title: "Guide", description: "Step-by-step guides to get you started." },
   },
-  Solution: {
-    title: "One platform, six industries",
-    description: "Manufacturing, oil & gas, energy, buildings, fleet and agriculture, each with a solution template that is ready on day one.",
-    cta: "See the templates",
-    href: `${SITE}/features/solution-templates`,
-    icon: LayoutTemplate,
+  fa: {
+    aiotPlatform: { title: "پلتفرم AIoT", description: "پلتفرم ابری اینترنت اشیا مبتنی بر هوش مصنوعی" },
+    edgeComputing: { title: "رایانش لبه", description: "داده را در لبه پردازش کنید تا زودتر به بینش برسید" },
+    ota: { title: "به‌روزرسانی OTA", description: "به‌روزرسانی فرم‌ور از راه دور" },
+    ddosProtection: { title: "حفاظت در برابر DDoS", description: "زیرساخت خود را از حملات DDoS ایمن کنید" },
+    intelligenceInsight: { title: "بینش هوشمند", description: "تحلیل و بینش مبتنی بر هوش مصنوعی" },
+    smartManufacturing: { title: "تولید هوشمند", description: "ماشین‌ها را متصل کنید، تولید را پایش کنید و عملکرد صنعتی را بهبود دهید" },
+    oilGasMonitoring: { title: "پایش نفت و گاز", description: "دارایی‌های پراکنده، شرایط عملیاتی و تجهیزات حیاتی را پایش کنید" },
+    smartBuildings: { title: "ساختمان‌های هوشمند", description: "سامانه‌های ساختمان را متصل کنید و انرژی، محیط و تجهیزات را پایش کنید" },
+    smartAgriculture: { title: "کشاورزی هوشمند", description: "شرایط محیطی، آبیاری و تجهیزات کشاورزی متصل را پایش کنید" },
+    assetFleetTracking: { title: "ردیابی ناوگان و دارایی‌ها", description: "خودروها، تجهیزات و دارایی‌های متحرک را با موقعیت لحظه‌ای و هشدار ردیابی کنید" },
+    energyMonitoring: { title: "پایش انرژی", description: "مصرف را اندازه بگیرید، ناهنجاری‌ها را تشخیص دهید و بهره‌وری انرژی را بالا ببرید" },
+    developers: { title: "API برای توسعه‌دهندگان", description: "ساخت اپلیکیشن‌ها و یکپارچه‌سازی‌های صنعتی روی پلتفرم پاپلی" },
+    sdkApis: { title: "SDK ها", description: "دسترسی به SDKها و ابزارهای یکپارچه‌سازی برای اتصال دستگاه‌ها، سامانه‌ها و سرویس‌های بیرونی" },
+    partners: { title: "شرکا", description: "همکاری با پاپلی به‌عنوان شریک فناوری، مجری سامانه یا تأمین‌کنندهٔ سخت‌افزار" },
+    whiteLabel: { title: "پلتفرم وایت‌لیبل", description: "راه‌اندازی پلتفرم صنعتی با برند خودتان، بر بستر زیرساخت پاپلی" },
+    github: { title: "گیت‌هاب", description: "کاوش در کامپوننت‌های متن‌باز، نمونه‌کدها و منابع توسعه‌دهندگان" },
+    aiReadiness: { title: "ارزیابی آمادگی هوش مصنوعی", description: "بسنجید سازمان شما تا چه اندازه برای خلق ارزش واقعی با هوش مصنوعی آماده است، در هفت بُعد، رایگان و حدود ۱۰ دقیقه" },
+    docs: { title: "مستندات", description: "مستندات فنی و راهنمای پیاده‌سازی" },
+    blog: { title: "بلاگ", description: "تحلیل‌های صنعتی و به‌روزرسانی‌های پلتفرم" },
+    guides: { title: "راهنما", description: "راهنماهای گام‌به‌گام برای شروع کار" },
   },
-  Ecosystem: {
-    title: "Build on Paapeli",
-    description: "APIs, SDKs and a white-label platform for integrators who ship an industrial product under their own brand.",
-    cta: "Talk to Sales",
-    href: `${SITE}/contact`,
-    icon: Blocks,
-  },
-  Resources: {
-    title: "How ready are you for AI?",
-    description: "Seven dimensions, about 10 minutes, free. Get a score for your organisation and a plan for what to fix first.",
-    cta: "Start the assessment",
-    href: `${SITE}/AI-Readiness-Assessment`,
-    icon: Sparkles,
+  ar: {
+    aiotPlatform: { title: "منصة AIoT", description: "منصة سحابية لإنترنت الأشياء مدعومة بالذكاء الاصطناعي" },
+    edgeComputing: { title: "الحوسبة الطرفية", description: "عالج البيانات على الحافة للحصول على رؤى أسرع" },
+    ota: { title: "تحديثات OTA", description: "تحديثات البرامج الثابتة عن بُعد" },
+    ddosProtection: { title: "الحماية من DDoS", description: "أمّن بنيتك التحتية ضد هجمات DDoS" },
+    intelligenceInsight: { title: "رؤى ذكية", description: "تحليلات ورؤى مدعومة بالذكاء الاصطناعي" },
+    smartManufacturing: { title: "التصنيع الذكي", description: "اربط الآلات وراقب الإنتاج وحسّن الأداء الصناعي" },
+    oilGasMonitoring: { title: "مراقبة النفط والغاز", description: "راقب الأصول الموزعة والظروف التشغيلية والمعدات الحرجة" },
+    smartBuildings: { title: "المباني الذكية", description: "اربط أنظمة المبنى وراقب الطاقة والبيئة والمعدات" },
+    smartAgriculture: { title: "الزراعة الذكية", description: "راقب الظروف البيئية والري والأصول الزراعية المتصلة" },
+    assetFleetTracking: { title: "تتبع الأصول والأساطيل", description: "تتبع المركبات والمعدات والأصول المتنقلة بموقع لحظي وتنبيهات" },
+    energyMonitoring: { title: "مراقبة الطاقة", description: "قِس الاستهلاك واكتشف الشذوذ وارفع كفاءة الطاقة" },
+    developers: { title: "واجهات API للمطورين", description: "بناء تطبيقات وتكاملات صناعية فوق منصة بابيلي" },
+    sdkApis: { title: "حِزم SDK", description: "الوصول إلى حِزم SDK وأدوات التكامل لربط الأجهزة والأنظمة والخدمات الخارجية" },
+    partners: { title: "الشركاء", description: "التعاون مع بابيلي كشريك تقني أو مُكامِل أنظمة أو مزوّد أجهزة" },
+    whiteLabel: { title: "منصة بعلامتك التجارية", description: "أطلق منصتك الصناعية بعلامتك التجارية اعتمادًا على بنية بابيلي" },
+    github: { title: "GitHub", description: "استكشف المكونات مفتوحة المصدر وأمثلة الشيفرة وموارد المطورين" },
+    aiReadiness: { title: "تقييم الجاهزية للذكاء الاصطناعي", description: "قِس مدى جاهزية مؤسستك لخلق قيمة حقيقية بالذكاء الاصطناعي عبر سبعة أبعاد، مجانًا وفي نحو 10 دقائق" },
+    docs: { title: "التوثيق", description: "وثائق تقنية وأدلة التنفيذ" },
+    blog: { title: "المدونة", description: "رؤى الصناعة وتحديثات المنصة" },
+    guides: { title: "الدليل", description: "أدلة خطوة بخطوة للبدء" },
   },
 };
+
+const PROMO: Record<MenuKey, { href: string; icon: LucideIcon }> = {
+  Products: { href: "/aiot-platform", icon: Boxes },
+  Solution: { href: "/features/solution-templates", icon: LayoutTemplate },
+  Ecosystem: { href: "/contact", icon: Blocks },
+  Resources: { href: "/AI-Readiness-Assessment", icon: Sparkles },
+};
+
+const PROMO_COPY: Record<Lang, Record<MenuKey, { title: string; description: string; cta: string }>> = {
+  en: {
+    Products: { title: "Build Intelligent Operations at Scale", description: "Connect devices, manage infrastructure, and turn operational data into AI-powered decisions.", cta: "Explore Platform" },
+    Solution: { title: "One platform, six industries", description: "Manufacturing, oil & gas, energy, buildings, fleet and agriculture, each with a solution template that is ready on day one.", cta: "See the templates" },
+    Ecosystem: { title: "Build on Paapeli", description: "APIs, SDKs and a white-label platform for integrators who ship an industrial product under their own brand.", cta: "Talk to Sales" },
+    Resources: { title: "How ready are you for AI?", description: "Seven dimensions, about 10 minutes, free. Get a score for your organisation and a plan for what to fix first.", cta: "Start the assessment" },
+  },
+  fa: {
+    Products: { title: "عملیات هوشمند را در مقیاس بسازید", description: "دستگاه‌ها را متصل کنید، زیرساخت را مدیریت کنید و دادهٔ عملیاتی را به تصمیم‌های مبتنی بر هوش مصنوعی تبدیل کنید.", cta: "کاوش در پلتفرم" },
+    Solution: { title: "یک پلتفرم، شش صنعت", description: "تولید، نفت و گاز، انرژی، ساختمان، ناوگان و کشاورزی، هر یک با یک قالب راهکار که از روز اول آماده است.", cta: "دیدن قالب‌ها" },
+    Ecosystem: { title: "روی پاپلی بسازید", description: "APIها، SDKها و پلتفرم وایت‌لیبل، برای مجریانی که محصول صنعتی را با برند خودشان عرضه می‌کنند.", cta: "تماس با فروش" },
+    Resources: { title: "چقدر برای هوش مصنوعی آماده‌اید؟", description: "هفت بُعد، حدود ۱۰ دقیقه، رایگان. امتیاز سازمان خود و برنامه‌ای برای اینکه از کجا شروع کنید بگیرید.", cta: "شروع ارزیابی" },
+  },
+  ar: {
+    Products: { title: "ابنِ عمليات ذكية على نطاق واسع", description: "اربط الأجهزة، وأدِر البنية التحتية، وحوّل البيانات التشغيلية إلى قرارات مدعومة بالذكاء الاصطناعي.", cta: "استكشف المنصة" },
+    Solution: { title: "منصة واحدة وست صناعات", description: "التصنيع والنفط والغاز والطاقة والمباني والأساطيل والزراعة، لكل منها قالب حل جاهز من اليوم الأول.", cta: "شاهد القوالب" },
+    Ecosystem: { title: "ابنِ على بابيلي", description: "واجهات API وحِزم SDK ومنصة بعلامتك التجارية، للمُكامِلين الذين يقدّمون منتجًا صناعيًا باسمهم.", cta: "تحدّث إلى المبيعات" },
+    Resources: { title: "ما مدى جاهزيتك للذكاء الاصطناعي؟", description: "سبعة أبعاد، نحو 10 دقائق، مجانًا. احصل على درجة مؤسستك وخطة لما يجب إصلاحه أولًا.", cta: "ابدأ التقييم" },
+  },
+};
+
+const NEW_BADGE: Record<Lang, string> = { en: "New", fa: "جدید", ar: "جديد" };
+
+/* The brand beside the mark: Persian readers see the Persian name, drawn out
+   with kashida as on the logotype. */
+const BRAND: Record<Lang, string> = { en: "Paapeli", fa: "پــــاپـــلـــی", ar: "Paapeli" };
+
+const asLang = (l: string): Lang => (l === "fa" || l === "ar" ? l : "en");
+
+/* Where an entry points in the reader's language. */
+function hrefFor(href: string, lang: Lang): string {
+  if (href.startsWith("/")) return `${SITE}${lang === "fa" ? "" : `/${lang}`}${href}`;
+  if (href.startsWith(DOCS) && lang !== "en") return href.replace(DOCS, `${DOCS}/${lang}`);
+  return href;
+}
 
 const NAV_ITEMS: Array<{ key: keyof LoginCopy; menu?: MenuKey; href?: string }> = [
   { key: "navProducts", menu: "Products" },
   { key: "navSolution", menu: "Solution" },
   { key: "navEcosystem", menu: "Ecosystem" },
   { key: "navResources", menu: "Resources" },
-  { key: "navPricing", href: `${SITE}/pricing` },
+  { key: "navPricing", href: "/pricing" },
 ];
 
 const PaapeliMark = () => (
@@ -124,30 +207,33 @@ const PaapeliMark = () => (
 );
 
 function MegaMenuItem({ item }: { item: MenuItem }) {
+  const lang = asLang(useAppLanguage());
+  const copy = MENU_COPY[lang][item.id] ?? MENU_COPY.en[item.id];
   return (
     <a
-      href={item.href}
+      href={hrefFor(item.href, lang)}
       target="_blank"
       rel="noopener noreferrer"
       className="group flex w-full flex-col gap-1 rounded-lg border border-transparent p-3 transition-colors hover:border-[#ffcda1] hover:bg-[#fff7f0]"
     >
       <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
-        {item.title}
-        <ChevronRight className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+        {copy.title}
+        <ChevronRight className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 rtl:rotate-180" />
         {item.isNew && (
           <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-medium leading-none text-primary">
-            New
+            {NEW_BADGE[lang]}
           </span>
         )}
       </p>
-      <p className="text-[13px] leading-snug text-muted-foreground">{item.description}</p>
+      <p className="text-[13px] leading-snug text-muted-foreground">{copy.description}</p>
     </a>
   );
 }
 
 function PromoCard({ menuKey }: { menuKey: MenuKey }) {
-  const copy = PROMO[menuKey];
-  const Icon = copy.icon;
+  const lang = asLang(useAppLanguage());
+  const copy = PROMO_COPY[lang][menuKey];
+  const { href, icon: Icon } = PROMO[menuKey];
   return (
     <aside className="hidden w-[280px] shrink-0 self-stretch xl:block">
       <div className="flex h-full flex-col items-start gap-4 rounded-xl border border-[#e5e7eb] bg-[#fbfcfd] p-6">
@@ -159,13 +245,13 @@ function PromoCard({ menuKey }: { menuKey: MenuKey }) {
           <p className="text-[13px] leading-snug text-muted-foreground">{copy.description}</p>
         </div>
         <a
-          href={copy.href}
+          href={hrefFor(href, lang)}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-primary px-4 text-[13px] font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {copy.cta}
-          <ChevronRight className="size-4" />
+          <ChevronRight className="size-4 rtl:rotate-180" />
         </a>
       </div>
     </aside>
@@ -205,7 +291,7 @@ function MegaMenuDropdown({ openMenu }: { openMenu: MenuKey | null }) {
               {MENUS[displayed].map((col, i) => (
                 <div key={i} className="flex flex-1 flex-col gap-3">
                   {col.map((item) => (
-                    <MegaMenuItem key={item.title} item={item} />
+                    <MegaMenuItem key={item.id} item={item} />
                   ))}
                 </div>
               ))}
@@ -256,6 +342,7 @@ function LanguageMenu() {
 
 export function SiteNav() {
   const copy = useCopy();
+  const lang = asLang(useAppLanguage());
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -265,9 +352,9 @@ export function SiteNav() {
       className="sticky top-0 z-50 w-full border-b border-[#e5e7eb] bg-white"
     >
       <div className="mx-auto flex w-full max-w-[1280px] items-center gap-8 px-6 py-3">
-        <a href={SITE} className="flex shrink-0 items-center gap-1.5">
+        <a href={hrefFor("/", lang)} className="flex shrink-0 items-center gap-1.5">
           <PaapeliMark />
-          <span className="text-xl font-semibold text-foreground">Paapeli</span>
+          <span className="text-xl font-semibold text-foreground">{BRAND[lang]}</span>
         </a>
 
         <nav className="hidden flex-1 items-center gap-6 lg:flex">
@@ -287,7 +374,7 @@ export function SiteNav() {
             ) : (
               <a
                 key={item.key}
-                href={item.href}
+                href={hrefFor(item.href!, lang)}
                 onMouseEnter={() => setOpenMenu(null)}
                 className="rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
@@ -332,7 +419,7 @@ export function SiteNav() {
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.key}
-                href={item.href ?? `${SITE}`}
+                href={hrefFor(item.href ?? "/", lang)}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-2 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[#f9fafb] hover:text-foreground"
               >

@@ -588,8 +588,15 @@ export const LandingNavbar = ({ overlay = false }: { overlay?: boolean }) => {
               )}
             />
           </span>
-          <span className={cn("font-poppins text-xl font-semibold transition-colors", solid ? "text-foreground" : "text-white")}>
-            Paapeli
+          {/* Persian readers see the Persian name, drawn out with kashida as on the logotype. */}
+          <span
+            className={cn(
+              "text-xl font-semibold transition-colors",
+              language === "fa" ? "font-vazirmatn" : "font-poppins",
+              solid ? "text-foreground" : "text-white",
+            )}
+          >
+            {language === "fa" ? "پــــاپـــلـــی" : "Paapeli"}
           </span>
         </Link>
 
