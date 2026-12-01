@@ -756,6 +756,16 @@ const fa: Record<string, string> = {
   "Also run models. Each call counts toward the workspace's daily quota.": "مدل‌ها را اجرا هم می‌کند. هر فراخوانی از سهمیهٔ روزانهٔ فضای کاری کم می‌شود.",
   "Everything Operate can do. AI Inference has nothing more to administer yet.": "همهٔ کارهای سطح «عملیات». مدل‌های هوش مصنوعی فعلاً تنظیمات مدیریتی دیگری ندارد.",
 
+  // Account settings: active sessions
+  "Retry": "تلاش دوباره",
+  "Could not load your sessions.": "بارگذاری نشست‌ها انجام نشد.",
+  "Could not sign out that session.": "خروج از این نشست انجام نشد.",
+  "{browser} on {os}": "{browser} روی {os}",
+  "Unknown browser": "مرورگر نامشخص",
+  "This device": "همین دستگاه",
+  "Signed in": "ورود:",
+  "Last active": "آخرین فعالیت:",
+
 };
 
 const ar: Record<string, string> = {
@@ -1505,6 +1515,16 @@ const ar: Record<string, string> = {
   "List the models. Cannot run them.": "يعرض قائمة النماذج دون أن يشغّلها.",
   "Also run models. Each call counts toward the workspace's daily quota.": "يشغّل النماذج أيضاً. يُحتسب كل استدعاء من الحصة اليومية لمساحة العمل.",
   "Everything Operate can do. AI Inference has nothing more to administer yet.": "كل ما يتيحه مستوى «التشغيل». لا توجد في نماذج الذكاء الاصطناعي إعدادات إدارية أخرى بعد.",
+
+  // Account settings: active sessions
+  "Retry": "إعادة المحاولة",
+  "Could not load your sessions.": "تعذّر تحميل جلساتك.",
+  "Could not sign out that session.": "تعذّر تسجيل الخروج من هذه الجلسة.",
+  "{browser} on {os}": "{browser} على {os}",
+  "Unknown browser": "متصفح غير معروف",
+  "This device": "هذا الجهاز",
+  "Signed in": "تسجيل الدخول:",
+  "Last active": "آخر نشاط:",
 
 };
 

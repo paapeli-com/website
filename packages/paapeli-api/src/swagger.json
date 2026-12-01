@@ -76,6 +76,59 @@
     }
   ],
   "paths": {
+    "/api/v1/aiot/auth/sessions": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "List this account's active sessions",
+        "operationId": "listSessions",
+        "description": "One entry per sign-in that can still refresh: the browser it came from, when it started and when it was last active, most recent first. Send the refresh cookie (withCredentials) so the session asking is marked current.",
+        "responses": {
+          "200": {
+            "description": "The sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aiot/auth/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Sign out one session",
+        "operationId": "revokeSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out. For the current session the refresh cookie is cleared too."
+          },
+          "404": {
+            "description": "Not this account's session, or already over."
+          }
+        }
+      }
+    },
     "/api/v1/aiot/ai-inference/models": {
       "get": {
         "tags": [
@@ -7188,6 +7241,38 @@
   },
   "components": {
     "schemas": {
+      "SessionResponse": {
+        "type": "object",
+        "required": [
+          "sessionId",
+          "signedInAt",
+          "lastActiveAt",
+          "current"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true,
+            "description": "The browser's User-Agent at sign-in. Null for sessions older than this record."
+          },
+          "signedInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastActiveAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "True for the session making the request."
+          }
+        }
+      },
       "AiModel": {
         "type": "object",
         "description": "One model in the AI Inference catalogue. id is what a call puts in \"model\". The provider that serves it is not part of the answer and can change.",

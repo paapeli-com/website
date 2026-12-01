@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     authService,
     GoogleSignInRequest,
@@ -55,6 +55,22 @@ export function useLogoutMutation() {
     return useMutation({
         mutationKey: ['logout'],
         mutationFn: () => authService.logout(),
+    });
+}
+
+export function useSessionsQuery() {
+    return useQuery({
+        queryKey: ['accountSessions'],
+        queryFn: () => authService.listSessions(),
+    });
+}
+
+export function useRevokeSessionMutation() {
+    const client = useQueryClient();
+    return useMutation({
+        mutationKey: ['revokeSession'],
+        mutationFn: (sessionId: string) => authService.revokeSession(sessionId),
+        onSuccess: () => client.invalidateQueries({ queryKey: ['accountSessions'] }),
     });
 }
 

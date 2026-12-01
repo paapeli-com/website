@@ -41,6 +41,17 @@ export interface GoogleSignInRequest {
     language?: 'fa' | 'en' | 'ar';
 }
 
+/** One sign-in of the account: a browser on a device (GET /auth/sessions). */
+export interface AccountSession {
+    sessionId: string;
+    /** The browser's User-Agent at sign-in; null for sessions older than this record. */
+    userAgent: string | null;
+    signedInAt: string;
+    lastActiveAt: string;
+    /** True for the session asking. */
+    current: boolean;
+}
+
 export interface RequestPasswordResetRequest {
     email: string;
     /** The panel language the email is written in. Absent: Persian. */
@@ -113,6 +124,19 @@ export const authService = {
         });
     },
     /** Revokes every refresh-token family of the signed-in user (204). */
+    /** This account's sessions that can still refresh, most recent first. */
+    async listSessions(): Promise<AccountSession[]> {
+        const { data } = await napiHttpHandler.get<AccountSession[]>('/api/v1/aiot/auth/sessions', undefined, {
+            withCredentials: true,
+        });
+        return data;
+    },
+    /** Signs out one session; for the current one the server also clears its cookie. */
+    async revokeSession(sessionId: string): Promise<void> {
+        await napiHttpHandler.del(`/api/v1/aiot/auth/sessions/${encodeURIComponent(sessionId)}`, {
+            withCredentials: true,
+        });
+    },
     async logoutAll(): Promise<void> {
         await napiHttpHandler.post('/api/v1/aiot/auth/logout-all', undefined, {
             withCredentials: true,
