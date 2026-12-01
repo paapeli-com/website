@@ -271,17 +271,18 @@ export default function Home({ category }: { category?: HomeCategory } = {}) {
   return (
     /* data-uniform-type: keeps the designed type scale in Persian and Arabic —
        see the matching block in src/index.css for why it is needed. */
-    <div data-uniform-type className="relative mx-auto w-full max-w-[1340px] px-4 py-8 sm:px-6">
-      {/* Anchored to this container, not the viewport: Home has a sidebar
+    <div data-uniform-type className="relative min-h-full w-full">
+      {/* Anchored to this full-width layer, not the viewport: Home has a sidebar
           again, and a fixed z-0 layer paints over a static flex item, so a
-          viewport-anchored backdrop would lie across the sidebar. */}
+          viewport-anchored backdrop would lie across the sidebar. Full width so
+          the background reaches both edges; the content stays centred below. */}
       <TopoBackdrop anchor="container" />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-0 rounded-3xl bg-[radial-gradient(55%_45%_at_0%_0%,hsl(var(--primary)/0.13),transparent_70%),radial-gradient(50%_45%_at_100%_100%,rgba(99,102,241,0.10),transparent_70%),radial-gradient(40%_35%_at_100%_0%,rgba(14,165,233,0.06),transparent_70%)] dark:opacity-40"
+        className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(55%_45%_at_0%_0%,hsl(var(--primary)/0.13),transparent_70%),radial-gradient(50%_45%_at_100%_100%,rgba(99,102,241,0.10),transparent_70%),radial-gradient(40%_35%_at_100%_0%,rgba(14,165,233,0.06),transparent_70%)] dark:opacity-40"
       />
 
-      <div className="relative z-[1]">
+      <div className="relative z-[1] mx-auto w-full max-w-[1340px] px-4 py-8 sm:px-6">
         {category ? (
           <header className="flex flex-col gap-1.5">
             <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
