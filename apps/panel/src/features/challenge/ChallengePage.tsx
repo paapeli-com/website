@@ -12,16 +12,18 @@ import { useChallengeT } from "./i18n";
 import { PointsBar, STEP_HINT, STEP_TITLE, useDigits } from "./components";
 import { MAX_POINTS, PREVIEWS, useChallenge, type Preview, type RewardView, type StepKey } from "./store";
 
-/* Each step's section of the challenge guide on docs.paapeli.com, in the page's language. */
-const GUIDE_ANCHOR: Record<StepKey, string> = {
-  first_telemetry: "first-data",
-  dashboard_chart: "dashboard-chart",
-  other_day: "data-on-another-day",
-  second_metric: "second-metric",
-  alarm_raised: "test-alarm",
+/* Each step's help is the panel's own tutorial for that task on
+   docs.paapeli.com, in the page's language, so it stays useful after the
+   campaign. The anchors are explicit heading ids, the same in every language. */
+const GUIDE: Record<StepKey, string> = {
+  first_telemetry: "connect-first-device#create-the-device",
+  dashboard_chart: "dashboards#add-a-widget",
+  other_day: "connect-first-device#see-the-data",
+  second_metric: "dashboards#add-a-widget",
+  alarm_raised: "alarms-and-notifications#create-a-rule",
 };
 const guideUrl = (lang: string, step: StepKey) =>
-  `https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/aiot-challenge#${GUIDE_ANCHOR[step]}`;
+  `https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/${GUIDE[step]}`;
 
 const PREVIEW_LABEL: Record<Preview, string> = {
   not_started: "Not started",
@@ -134,7 +136,7 @@ export default function ChallengePage() {
               <button
                 type="button"
                 onClick={enroll}
-                className="mx-auto h-12 w-full max-w-sm rounded-xl bg-primary px-8 text-base font-bold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                className="mx-auto mt-3 h-11 w-full max-w-sm rounded-xl bg-primary px-8 text-base font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
               >
                 {t("Start the challenge")}
               </button>
@@ -189,22 +191,20 @@ export default function ChallengePage() {
                       {step.done && <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />}
                     </span>
                     <span className="text-xs text-muted-foreground">{t(STEP_HINT[step.key])}</span>
-                    <a
-                      href={guideUrl(lang, step.key)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex w-fit items-center gap-1 text-xs font-medium text-primary hover:underline"
-                    >
-                      <BookOpen className="size-3.5" />
-                      {t("Guide")}
-                    </a>
-                    <span className="mt-auto text-xs font-semibold text-primary">
-                      {step.done
-                        ? step.viaVirtual
+                    {step.done ? (
+                      <span className="mt-auto text-xs font-semibold text-primary">
+                        {step.viaVirtual
                           ? `${t("Done with a virtual device")} · +${d(step.earned)}`
-                          : `${t("Done")} · +${d(step.earned)}`
-                        : `+${d(step.pointsReal)} · ${t("{points} with a virtual device", { points: d(step.pointsVirtual) })}`}
-                    </span>
+                          : `${t("Done")} · +${d(step.earned)}`}
+                      </span>
+                    ) : (
+                      <span className="mt-auto flex flex-col text-xs font-semibold text-primary">
+                        <span>{t("{points} points with a real device", { points: d(step.pointsReal) })}</span>
+                        <span className="font-medium text-muted-foreground">
+                          {t("{points} points with a virtual device", { points: d(step.pointsVirtual) })}
+                        </span>
+                      </span>
+                    )}
                     {step.done && step.viaVirtual && (
                       <span className="text-xs text-muted-foreground">
                         {t("+{points} more with a real device", { points: d(step.pointsReal - step.pointsVirtual) })}
@@ -221,6 +221,16 @@ export default function ChallengePage() {
                           {t("Come back tomorrow")}
                         </span>
                       ))}
+                    {/* Help sits under the action, on every step. */}
+                    <a
+                      href={guideUrl(lang, step.key)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-fit items-center gap-1 self-center text-xs font-medium text-primary hover:underline"
+                    >
+                      <BookOpen className="size-3.5" />
+                      {t("Guide")}
+                    </a>
                   </div>
                 );
               })}

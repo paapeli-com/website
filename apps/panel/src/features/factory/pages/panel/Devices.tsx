@@ -880,168 +880,145 @@ const Devices = () => {
         </div>
       )}
 
-      {/* Device Credentials Dialog */}
+      {/* Device Credentials Dialog. Only what the chosen credential type
+          needs is shown, and only the protocols it works with (the documented
+          endpoints: MQTT on mqtt.paapeli.com, HTTP on api.paapeli.com). */}
       <Dialog open={credentialsDialogOpen} onOpenChange={setCredentialsDialogOpen}>
-        <DialogContent className="sm:max-w-[560px] max-h-[85vh] p-0 gap-0 flex flex-col overflow-hidden">
-          <DialogHeader className="px-6 pt-5 pb-3 border-b border-border shrink-0">
-            <DialogTitle className="text-base">{t("deviceCreatedSuccessfully")}</DialogTitle>
-            <DialogDescription className="text-sm pt-1">
+        <DialogContent data-uniform-type className="sm:max-w-[560px] max-h-[85vh] p-0 gap-0 flex flex-col overflow-hidden">
+          <DialogHeader className="px-5 pt-4 pb-3 border-b border-border shrink-0">
+            <DialogTitle className="text-base font-semibold">{t("deviceCreatedSuccessfully")}</DialogTitle>
+            <DialogDescription className="text-xs pt-1">
               {t("saveCredentialsWarning")}
             </DialogDescription>
           </DialogHeader>
 
-          {newDeviceCredentials && (
-            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">{t("deviceName")}</Label>
-                <Input value={newDeviceCredentials.name} readOnly className="font-medium h-9" />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">{t("deviceId")}</Label>
-                <div className="flex items-center gap-2">
-                  <Input value={newDeviceCredentials.deviceId} readOnly className="font-mono text-sm h-9" />
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9 shrink-0"
-                    onClick={() => copyToClipboard(newDeviceCredentials.deviceId, 'deviceId')}
-                  >
-                    {copiedField === 'deviceId' ? <CheckCheck className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-                  </Button>
-                </div>
-              </div>
-
-              {/* Only show the Access Token when that credentials type was selected. */}
-              {(newDeviceCredentials.authMethod || "accessToken") === "accessToken" && (
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">{t("accessTokenUsername")}</Label>
+          {newDeviceCredentials && (() => {
+            const c = newDeviceCredentials;
+            const auth = c.authMethod || "accessToken";
+            const field = (label: string, value: string | undefined, key: string) =>
+              value ? (
+                <div className="space-y-1" key={key}>
+                  <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
                   <div className="flex items-center gap-2">
-                    <Input value={newDeviceCredentials.apiKey} readOnly className="font-mono text-sm h-9" />
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-9 w-9 shrink-0"
-                      onClick={() => copyToClipboard(newDeviceCredentials.apiKey, 'apiKey')}
-                    >
-                      {copiedField === 'apiKey' ? <CheckCheck className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                    <Input value={value} readOnly dir="ltr" className="h-9 font-mono text-xs" />
+                    <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label={t("copyLabel")} onClick={() => copyToClipboard(value, key)}>
+                      {copiedField === key ? <CheckCheck className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
-              )}
+              ) : null;
 
-              {newDeviceCredentials.authMethod === "basic" && (
-                <>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold">{t("clientId")}</Label>
-                    <Input value={newDeviceCredentials.clientId || t('noData')} readOnly className="font-mono text-sm h-9" dir="ltr" />
-                  </div>
-                  {newDeviceCredentials.username ? (
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold">{t("username")}</Label>
-                      <Input value={newDeviceCredentials.username} readOnly className="font-mono text-sm h-9" dir="ltr" />
-                    </div>
-                  ) : null}
-                </>
-              )}
+            // Access token: MQTT and HTTP. MQTT Basic: MQTT only. X.509: MQTT over TLS only.
+            const protos = auth === "accessToken" ? ["MQTT", "HTTP"] : ["MQTT"];
+            const token = c.apiKey;
+            const mqttLines =
+              auth === "basic"
+                ? [
+                    `server    = "mqtt.paapeli.com"`,
+                    `port      = 8883   // TLS. 1883 without TLS`,
+                    ...(c.clientId ? [`client_id = "${c.clientId}"`] : []),
+                    ...(c.username ? [`username  = "${c.username}"`] : []),
+                    ...(c.password ? [`password  = "${c.password}"`] : []),
+                    `topic     = "v1/devices/me/telemetry"`,
+                    "",
+                    "# Test from a computer:",
+                    [
+                      "mosquitto_pub -h mqtt.paapeli.com -p 1883",
+                      c.clientId ? `-i "${c.clientId}"` : "",
+                      c.username ? `-u "${c.username}"` : "",
+                      c.password ? `-P "${c.password}"` : "",
+                      `-t "v1/devices/me/telemetry" -m '{"temperature":25}'`,
+                    ].filter(Boolean).join(" \\\n  "),
+                  ]
+                : auth === "ssl"
+                ? [
+                    `server    = "mqtt.paapeli.com"`,
+                    `port      = 8883   // TLS only`,
+                    `cert      = "client.pem"   // the certificate you registered`,
+                    `key       = "client.key"   // its private key, kept on the device`,
+                    `topic     = "v1/devices/me/telemetry"`,
+                    "",
+                    "# Test from a computer:",
+                    [
+                      "mosquitto_pub -h mqtt.paapeli.com -p 8883 --capath /etc/ssl/certs",
+                      "--cert client.pem --key client.key",
+                      `-t "v1/devices/me/telemetry" -m '{"temperature":25}'`,
+                    ].join(" \\\n  "),
+                  ]
+                : [
+                    `server    = "mqtt.paapeli.com"`,
+                    `port      = 8883   // TLS. 1883 without TLS`,
+                    `username  = "${token}"   // the access token`,
+                    `topic     = "v1/devices/me/telemetry"`,
+                    "",
+                    "# Test from a computer:",
+                    [
+                      "mosquitto_pub -h mqtt.paapeli.com -p 1883",
+                      `-u "${token}"`,
+                      `-t "v1/devices/me/telemetry" -m '{"temperature":25}'`,
+                    ].join(" \\\n  "),
+                  ];
+            const blocks: Record<string, string> = {
+              MQTT: mqttLines.join("\n"),
+              HTTP: [
+                `curl -X POST "https://api.paapeli.com:8443/api/v1/${token}/telemetry" \\`,
+                `  -H "Content-Type: application/json" \\`,
+                `  -d '{"temperature":25}'`,
+              ].join("\n"),
+            };
 
-              {newDeviceCredentials.authMethod === "ssl" && (
-                <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                  {t("sslCredHint")}
-                </div>
-              )}
+            return (
+              <div className="flex-1 overflow-y-auto px-5 py-3 space-y-3">
+                {field(t("deviceName"), c.name, "name")}
+                {field(t("deviceId"), c.deviceId, "deviceId")}
+                {auth === "accessToken" && field(t("accessTokenUsername"), token, "apiKey")}
+                {auth === "basic" && (
+                  <>
+                    {field(t("clientId"), c.clientId, "clientId")}
+                    {field(t("username"), c.username, "username")}
+                    {field(t("password"), c.password, "password")}
+                  </>
+                )}
+                {auth === "ssl" && (
+                  <p className="rounded-lg border border-border bg-muted/40 p-2.5 text-xs leading-5 text-muted-foreground">{t("sslCredHint")}</p>
+                )}
 
-              {(() => {
-                const auth = newDeviceCredentials.authMethod || "accessToken";
-                // Protocols available depend on the chosen credentials type (ThingsBoard-style):
-                // access token → HTTP/MQTT/CoAP, X.509 (SSL/TLS) → MQTT/CoAP, MQTT Basic → MQTT only.
-                const protos = auth === "basic" ? ["MQTT"] : auth === "ssl" ? ["MQTT", "CoAP"] : ["MQTT", "HTTP", "CoAP"];
-                const token = newDeviceCredentials.apiKey;
-                const did = newDeviceCredentials.deviceId;
-                const tls = !!newDeviceCredentials.useSsl || auth === "ssl";
-                const httpBase = tls ? "https://api.paapeli.com:8443" : "http://api.paapeli.com:8080";
-                const blocks: Record<string, string> = {
-                  HTTP: [
-                    `curl -v -X POST ${httpBase}/api/v1/${token}/telemetry \\`,
-                    `  --header "Content-Type:application/json" \\`,
-                    `  --data "{\\"temperature\\":25}"`,
-                  ].join("\n"),
-                  MQTT: (auth === "basic"
-                    ? [
-                        `mqtt_server = "mqtt.paapeli.com";`,
-                        `mqtt_port   = ${tls ? 8883 : 1883};`,
-                        `client_id   = "${newDeviceCredentials.clientId || did}";`,
-                        `username    = "${newDeviceCredentials.username || ""}";`,
-                        `password    = "${newDeviceCredentials.password || ""}";`,
-                        `topic       = "v1/devices/me/telemetry";`,
-                      ]
-                    : auth === "ssl"
-                    ? [
-                        `mqtt_server = "mqtt.paapeli.com";`,
-                        `mqtt_port   = 8883;`,
-                        `client_id   = "${did}";`,
-                        `ca_cert     = "ca-root.pem";`,
-                        `client_cert = "client.pem";`,
-                        `client_key  = "client.key";`,
-                        `topic       = "v1/devices/me/telemetry";`,
-                      ]
-                    : [
-                        `mqtt_server = "mqtt.paapeli.com";`,
-                        `mqtt_port   = ${tls ? 8883 : 1883};`,
-                        `client_id   = "${did}";`,
-                        `username    = "${token}";`,
-                        `password    = "";`,
-                        `topic       = "v1/devices/me/telemetry";`,
-                      ]).join("\n"),
-                  CoAP: (auth === "ssl"
-                    ? [
-                        `coap-client-openssl -m POST coaps://coap.paapeli.com/api/v1/telemetry \\`,
-                        `  -c client.pem -k client.key \\`,
-                        `  -t json -e "{\\"temperature\\":25}"`,
-                      ]
-                    : [
-                        `coap-client -m POST coap://coap.paapeli.com/api/v1/${token}/telemetry \\`,
-                        `  -t json -e "{\\"temperature\\":25}"`,
-                      ]).join("\n"),
-                };
-                return (
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold">{t("sendTelemetryInstructions")}</Label>
-                    <Tabs defaultValue={protos[0]}>
-                      <TabsList className="w-full">
-                        {protos.map((p) => (
-                          <TabsTrigger key={p} value={p} className="flex-1">{p}</TabsTrigger>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-muted-foreground">{t("sendTelemetryInstructions")}</Label>
+                  <Tabs defaultValue={protos[0]}>
+                    {protos.length > 1 && (
+                      <TabsList className="h-8 w-full">
+                        {protos.map((pr) => (
+                          <TabsTrigger key={pr} value={pr} className="flex-1 text-xs">{pr}</TabsTrigger>
                         ))}
                       </TabsList>
-                      {protos.map((p) => (
-                        <TabsContent key={p} value={p} className="mt-2">
-                          <div className="relative">
-                            <pre dir="ltr" className="bg-muted rounded-lg p-3 pe-10 font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre text-left">{blocks[p]}</pre>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 absolute top-2 end-2"
-                              onClick={() => copyToClipboard(blocks[p], `cmd-${p}`)}
-                            >
-                              {copiedField === `cmd-${p}` ? <CheckCheck className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                    )}
+                    {protos.map((pr) => (
+                      <TabsContent key={pr} value={pr} className="mt-2">
+                        <div className="overflow-hidden rounded-lg border border-border bg-muted">
+                          {/* The copy button sits in its own bar, so it never covers the code. */}
+                          <div dir="ltr" className="flex items-center justify-between border-b border-border px-3 py-1">
+                            <span className="font-mono text-[11px] text-muted-foreground">{pr}</span>
+                            <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs" onClick={() => copyToClipboard(blocks[pr], `cmd-${pr}`)}>
+                              {copiedField === `cmd-${pr}` ? <CheckCheck className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                              {t("copyLabel")}
                             </Button>
                           </div>
-                        </TabsContent>
-                      ))}
-                    </Tabs>
-                  </div>
-                );
-              })()}
+                          <pre dir="ltr" className="overflow-x-auto whitespace-pre p-3 text-left font-mono text-[11px] leading-relaxed">{blocks[pr]}</pre>
+                        </div>
+                      </TabsContent>
+                    ))}
+                  </Tabs>
+                </div>
 
-              <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-lg p-3">
-                <p className="text-xs text-amber-800 dark:text-amber-200">
-                  ⚠️ {t("apiKeyWarning")}
+                <p className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs leading-5 text-amber-800 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200">
+                  {t("apiKeyWarning")}
                 </p>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
-          <div className="px-6 py-3 border-t border-border bg-background shrink-0 flex justify-end">
+          <div className="px-5 py-3 border-t border-border bg-background shrink-0 flex justify-end">
             <Button
               onClick={() => {
                 setCredentialsDialogOpen(false);
@@ -1054,8 +1031,6 @@ const Devices = () => {
           </div>
         </DialogContent>
       </Dialog>
-
-
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

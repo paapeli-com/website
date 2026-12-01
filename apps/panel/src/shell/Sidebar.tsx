@@ -21,6 +21,8 @@ interface RowProps {
   collapsed?: boolean;
   /** The one menu path that is active for the current URL (see activeNavPath). */
   activePath?: string;
+  /** A main menu row (not inside a group): set in bold, like the group rows. */
+  top?: boolean;
 }
 
 const normalizePath = (path: string) => path.toLowerCase().replace(/\/+$/, "") || "/";
@@ -113,7 +115,7 @@ function ComingSoonLeaf({ item, collapsed }: RowProps) {
   );
 }
 
-function Leaf({ item, onNavigate, collapsed, activePath }: RowProps) {
+function Leaf({ item, onNavigate, collapsed, activePath, top }: RowProps) {
   const { title, icon: Icon, path, href, comingSoon, chevron, external, subtitle, activeOnPrefix } = item;
   const t = useShellT();
   const location = useLocation();
@@ -160,6 +162,8 @@ function Leaf({ item, onNavigate, collapsed, activePath }: RowProps) {
         isActive
           ? "bg-primary/10 font-semibold text-primary"
           : "text-foreground/80 hover:bg-muted hover:text-foreground",
+        top && "font-bold",
+        top && !isActive && "text-foreground",
       )}
     >
       {(
@@ -263,7 +267,7 @@ function Group({ item, onNavigate, collapsed, onExpand, activePath }: RowProps &
         <Icon className="h-4 w-4 shrink-0" />
         {!collapsed && (
           <>
-            <NavLabel text={t(item.title)} className={cn("flex-1 text-start", open && "font-bold")} />
+            <NavLabel text={t(item.title)} className="flex-1 text-start font-bold" />
             <ChevronRight
               className={cn(
                 "size-3.5 shrink-0 text-muted-foreground transition-transform",
@@ -326,7 +330,7 @@ export function SidebarContent({ section, onNavigate, collapsed, onExpand }: Sid
           item.children ? (
             <Group key={item.title} item={item} onNavigate={onNavigate} collapsed={collapsed} onExpand={onExpand} activePath={activePath} />
           ) : (
-            <Leaf key={item.title} item={item} onNavigate={onNavigate} collapsed={collapsed} activePath={activePath} />
+            <Leaf key={item.title} item={item} onNavigate={onNavigate} collapsed={collapsed} activePath={activePath} top />
           ),
         )}
       </nav>

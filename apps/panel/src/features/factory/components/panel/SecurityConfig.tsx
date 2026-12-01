@@ -37,7 +37,7 @@ const METHOD_META: Record<AuthMethod, { icon: any; labelKey: string; descKey: st
 };
 
 const FieldLabel = ({ children }: { children: React.ReactNode }) => (
-  <Label className="text-sm font-medium text-foreground inline-flex items-center gap-1.5 mb-1.5">{children}</Label>
+  <Label className="text-xs font-medium text-foreground inline-flex items-center gap-1.5 mb-1.5">{children}</Label>
 );
 
 const genUsername = () => "dev-" + generateAccessToken().slice(0, 8).toLowerCase();
@@ -62,12 +62,12 @@ const GenField = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         type={type}
-        className="h-11 min-w-0 font-mono text-xs"
+        className="h-10 min-w-0 font-mono text-xs placeholder:font-sans placeholder:text-xs"
         disabled={readOnly}
         dir="ltr"
       />
       {!readOnly && (
-        <Button type="button" variant="outline" className="h-11 w-11 shrink-0 p-0" onClick={onGenerate} title={placeholder}>
+        <Button type="button" variant="outline" className="h-10 w-10 shrink-0 p-0" onClick={onGenerate} title={placeholder}>
           <RefreshCw className="h-4 w-4" />
         </Button>
       )}
@@ -95,7 +95,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Method selector — all three shown; only the selected one is active. */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {AUTH_METHODS.map((m) => {
@@ -108,7 +108,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
               type="button"
               disabled={readOnly}
               onClick={() => !readOnly && patch({ method: m })}
-              className={`flex items-start gap-2.5 p-3 rounded-lg border-2 text-start transition-colors disabled:cursor-default ${
+              className={`flex items-start gap-2 p-2.5 rounded-lg border-2 text-start transition-colors disabled:cursor-default ${
                 active
                   ? "border-primary bg-primary/5"
                   : `border-border ${readOnly ? "opacity-50" : "hover:border-primary/40"}`
@@ -125,20 +125,9 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
       </div>
 
       {/* Config for the active method only */}
-      <div className="rounded-lg border border-border p-4 bg-muted/30">
+      <div className="rounded-lg border border-border p-3 bg-muted/30">
         {value.method === "accessToken" && (
-          <div>
-            <FieldLabel>{t("authAccessToken")}</FieldLabel>
-            <div className="flex gap-2">
-              <Input value={value.accessToken} readOnly className="h-11 font-mono text-xs" dir="ltr" />
-              {!readOnly && (
-                <Button type="button" variant="outline" className="h-11 shrink-0" onClick={() => patch({ accessToken: generateAccessToken() })}>
-                  <RefreshCw className="h-4 w-4 me-2" /> {t("regenerate")}
-                </Button>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1.5">{t("authAccessTokenHint")}</p>
-          </div>
+          <p className="text-xs leading-5 text-muted-foreground">{t("authAccessTokenHint")}</p>
         )}
 
         {value.method === "basic" && (
@@ -168,6 +157,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
               type={readOnly ? "password" : undefined}
               readOnly={readOnly}
             />
+            {!readOnly && <p className="md:col-span-3 text-xs leading-5 text-muted-foreground">{t("authBasicHint")}</p>}
           </div>
         )}
 
@@ -188,7 +178,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
               value={value.sslCert}
               onChange={(e) => patch({ sslCert: e.target.value })}
               placeholder={"-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"}
-              className="font-mono text-xs min-h-[140px]"
+              className="font-mono text-xs min-h-[120px] placeholder:text-xs"
               dir="ltr"
               disabled={readOnly}
             />

@@ -329,10 +329,10 @@ export const aiService = {
         );
         return data;
     },
-    /* Temporary, for testing: virtual devices (a temperature sensor, a gas
-       sensor, a GPS tracker) whose telemetry the gateway sends
-       (/virtual-devices/{ws}/{pk}). One of each kind when
-       none are named. Remove with the panel's secret trigger. */
+    /* Virtual devices (a temperature sensor, a gas sensor, a GPS tracker)
+       whose telemetry the gateway sends (/virtual-devices/{ws}/{pk}). The
+       device form offers them as a device type. One of each kind when none
+       are named. */
     async createVirtualDevices(
         workspaceId: string,
         productKey: string,

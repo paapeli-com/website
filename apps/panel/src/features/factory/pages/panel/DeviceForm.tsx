@@ -43,7 +43,9 @@ import {
   X as XIcon,
   Sparkles,
   LayoutGrid,
+  FlaskConical,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ShareWithUsers } from "@/features/factory/components/panel/ShareWithUsers";
 import { SecurityConfig, emptySecurity, type SecurityValue } from "@/features/factory/components/panel/SecurityConfig";
 import { SensorPicker } from "@/features/factory/components/panel/SensorPicker";
@@ -54,7 +56,9 @@ import {
   useCreateDeviceMutation,
   useGetProductDeviceTypesQuery,
   deviceCredentialsService,
+  aiService,
   type DeviceCredentialType,
+  type AiVirtualDeviceKind,
 } from "@paapeli/api";
 import { currentProductKey } from "@/features/factory/lib/product";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
@@ -69,8 +73,26 @@ const PROTOCOLS = [
   { value: "CoAP", icon: MessageSquare },
 ];
 
-// Blank devices have no profile of their own — the API's catch-all type.
+// Blank devices have no profile of their own: the API's catch-all type.
 const BLANK_DEVICE_TYPE = "default";
+
+/* A virtual device is not a catalog type: the gateway creates it and sends its
+   readings (POST /virtual-devices/{ws}/{pk}), so it needs no credentials. */
+const VIRTUAL = "virtual";
+const VIRTUAL_KINDS: { kind: AiVirtualDeviceKind; key: string }[] = [
+  { kind: "TEMPERATURE", key: "virtualTemperature" },
+  { kind: "GAS", key: "virtualGas" },
+  { kind: "GPS", key: "virtualGps" },
+];
+
+/* For now the form offers the general type and one GPS tracker model only.
+   The catalog lists the same tracker more than once, and the virtual types
+   are offered through VIRTUAL instead. */
+const offeredTypes = <T extends { deviceType: string; label?: string }>(types: T[]): T[] => {
+  const general = types.find((dt) => dt.deviceType === BLANK_DEVICE_TYPE);
+  const tracker = types.find((dt) => /zx909/i.test(`${dt.deviceType} ${dt.label ?? ""}`));
+  return [general, tracker].filter((dt): dt is T => !!dt);
+};
 
 // The form's auth methods map onto the API credential types. ACCESS_TOKEN is
 // generated server-side, so it carries no value.
@@ -81,10 +103,11 @@ const credentialsFor = (
     case "basic":
       return {
         credentialType: "MQTT_BASIC",
+        // Blank fields are left out rather than sent empty.
         credentialValue: JSON.stringify({
-          clientId: s.clientId,
-          userName: s.username,
-          password: s.password,
+          clientId: s.clientId.trim() || undefined,
+          userName: s.username.trim() || undefined,
+          password: s.password || undefined,
         }),
       };
     case "ssl":
@@ -98,7 +121,7 @@ const hasPersianText = (value: string) => /[\u0600-\u06FF]/.test(value);
 const persianTextClass = (value: string) => hasPersianText(value) ? "font-vazirmatn" : "";
 
 const StepBadge = ({ n }: { n: number }) => (
-  <span className="h-6 w-6 rounded-full border-2 border-primary text-primary text-xs font-semibold flex items-center justify-center shrink-0">
+  <span className="h-5 w-5 rounded-full border-2 border-primary text-primary text-[11px] font-semibold flex items-center justify-center shrink-0">
     {n}
   </span>
 );
@@ -116,11 +139,11 @@ const SectionCard = ({
   right?: React.ReactNode;
   children: React.ReactNode;
 }) => (
-  <Card className="p-5">
-    <div className="flex items-center justify-between mb-5">
-      <div className="flex items-center gap-2.5">
+  <Card className="p-4">
+    <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center gap-2">
         <StepBadge n={step} />
-        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         {optional && <OptionalNote />}
       </div>
       {right}
@@ -177,9 +200,17 @@ const DeviceForm = () => {
      exactly what the create-device call sends as `type`. */
   const { data: catalogTypes, isLoading: deviceTypesLoading } = useGetProductDeviceTypesQuery(currentProductKey());
   const deviceTypeOptions = useMemo(
-    () => (catalogTypes ?? []).filter((dt) => dt.enabled),
+    () => offeredTypes((catalogTypes ?? []).filter((dt) => dt.enabled)),
     [catalogTypes],
   );
+  const queryClient = useQueryClient();
+  const [virtualKind, setVirtualKind] = useState<AiVirtualDeviceKind>("TEMPERATURE");
+  const [creatingVirtual, setCreatingVirtual] = useState(false);
+  // The catalog's general type is labelled in English only; it reads in the page's language here.
+  const typeLabel = (dt: { deviceType: string; label?: string }) =>
+    dt.deviceType === BLANK_DEVICE_TYPE ? t("generalDevice") : deviceTypeLabel(dt.label, dt.deviceType, language);
+  const typeDesc = (dt: { deviceType: string; description?: string }) =>
+    dt.deviceType === BLANK_DEVICE_TYPE ? t("generalDeviceDesc") : dt.description || "";
 
   /* Holds a catalog key ("zx909") or one of the two picker modes below.
      Empty until the catalog resolves — the first type is selected then. */
@@ -253,7 +284,32 @@ const DeviceForm = () => {
      this shape: type "gateway", isGateway true, MQTT_BASIC credentials. */
   const isGateway = deviceType === "templates" && selectedTemplate === "gateway";
 
+  const isVirtual = deviceType === VIRTUAL;
+
+  const createVirtual = async () => {
+    if (!assetId) {
+      toast({ title: t("error"), description: t("locationRequired"), variant: "destructive" });
+      return;
+    }
+    if (!workspaceId) {
+      toast({ title: t("error"), description: t("noWorkspaceSelected"), variant: "destructive" });
+      return;
+    }
+    setCreatingVirtual(true);
+    try {
+      await aiService.createVirtualDevices(workspaceId, currentProductKey(), assetId, [virtualKind]);
+      await queryClient.invalidateQueries();
+      toast({ title: t("success"), description: t("virtualCreated") });
+      navigate(lp("/devices"));
+    } catch (error) {
+      toast({ title: t("error"), description: apiErrorMessage(error, t("failedToAddDevice")), variant: "destructive" });
+    } finally {
+      setCreatingVirtual(false);
+    }
+  };
+
   const handleSubmit = async () => {
+    if (isVirtual) return createVirtual();
     if (!deviceName.trim()) {
       toast({ title: t("error"), description: t("deviceNameRequired"), variant: "destructive" });
       return;
@@ -264,6 +320,15 @@ const DeviceForm = () => {
     }
     if (!workspaceId) {
       toast({ title: t("error"), description: t("noWorkspaceSelected"), variant: "destructive" });
+      return;
+    }
+    // The platform accepts MQTT Basic with a client ID or a username, and X.509 with a certificate.
+    if (security.method === "basic" && !security.clientId.trim() && !security.username.trim()) {
+      toast({ title: t("error"), description: t("authBasicMissing"), variant: "destructive" });
+      return;
+    }
+    if (security.method === "ssl" && !security.sslCert.includes("BEGIN CERTIFICATE")) {
+      toast({ title: t("error"), description: t("certificateMissing"), variant: "destructive" });
       return;
     }
     try {
@@ -356,68 +421,77 @@ const DeviceForm = () => {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">{t("createNewDevice")}</h1>
-        <p className="text-sm text-muted-foreground mt-1">{t("deviceFormSubtitle")}</p>
+      <div data-uniform-type>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-bold text-foreground">{t("createNewDevice")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t("deviceFormSubtitle")}</p>
+        </div>
+        <a
+          href={`https://docs.paapeli.com/${language === "en" ? "" : `${language}/`}docs/Tutorials/connect-first-device${isVirtual ? "#virtual-device" : "#create-the-device"}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          {t("deviceHelp")}
+        </a>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {/* 1. Device Type */}
         <SectionCard step={1} title={t("deviceTypeSection")}>
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
             <div>
               <FieldLabel required>{t("deviceTypeSection")}</FieldLabel>
-              <Select
-                value={deviceType}
-                onValueChange={(v) => { setDeviceType(v); if (v !== "popular") setSelectedSensors([]); if (v !== "templates") setSelectedTemplate(""); }}
-              >
-                <SelectTrigger className="h-11">
+              <Select value={deviceType} onValueChange={setDeviceType}>
+                <SelectTrigger className="h-10">
                   <SelectValue placeholder={deviceTypesLoading ? t("loading") : t("deviceTypeSection")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {/* The product's own device types. */}
                   {deviceTypesLoading && (
                     <div className="px-2 py-1.5 text-xs text-muted-foreground">{t("loading")}</div>
                   )}
                   {deviceTypeOptions.map((dt) => (
                     <SelectItem key={dt.deviceType} value={dt.deviceType}>
-                      <div className="flex items-center gap-2"><Cpu className="h-4 w-4" /> {deviceTypeLabel(dt.label, dt.deviceType, language)}</div>
+                      <div className="flex items-center gap-2 text-sm"><Cpu className="h-4 w-4" /> {typeLabel(dt)}</div>
                     </SelectItem>
                   ))}
-                  {/* Not wired to the API yet — selectable again once they are. */}
-                  <SelectItem value="popular" disabled>
-                    <div className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> {t("popularSensors")}</div>
-                  </SelectItem>
-                  <SelectItem value="templates" disabled>
-                    <div className="flex items-center gap-2"><LayoutGrid className="h-4 w-4" /> {t("deviceTemplates")}</div>
+                  <SelectItem value={VIRTUAL}>
+                    <div className="flex items-center gap-2 text-sm"><FlaskConical className="h-4 w-4" /> {t("virtualDevice")}</div>
                   </SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground mt-2">
-                {selectedCatalogType ? deviceTypeLabel(selectedCatalogType.description || selectedCatalogType.label, "", language)
-                  : deviceType === "popular" ? t("popularSensorsHint")
-                  : deviceType === "templates" ? t("deviceTemplatesHint")
-                  : ""}
-              </p>
+              {isVirtual && (
+                <div className="mt-3">
+                  <FieldLabel required>{t("virtualKind")}</FieldLabel>
+                  <div className="grid grid-cols-3 gap-2">
+                    {VIRTUAL_KINDS.map((v) => (
+                      <button
+                        key={v.kind}
+                        type="button"
+                        onClick={() => setVirtualKind(v.kind)}
+                        className={`h-9 rounded-md border text-xs font-medium transition-colors ${
+                          virtualKind === v.kind ? "border-primary bg-primary/5 text-primary" : "border-border hover:border-primary/40"
+                        }`}
+                      >
+                        {t(v.key as any)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 flex gap-3 items-start">
-              <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center shrink-0">
-                {deviceType === "popular" ? <Sparkles className="h-5 w-5 text-primary-foreground" />
-                  : deviceType === "templates" ? <LayoutGrid className="h-5 w-5 text-primary-foreground" />
-                  : <Cpu className="h-5 w-5 text-primary-foreground" />}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 flex gap-3 items-start">
+              <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center shrink-0">
+                {isVirtual ? <FlaskConical className="h-4 w-4 text-primary-foreground" /> : <Cpu className="h-4 w-4 text-primary-foreground" />}
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-foreground">
-                  {selectedCatalogType ? deviceTypeLabel(selectedCatalogType.label, selectedCatalogType.deviceType, language)
-                    : deviceType === "popular" ? t("popularSensors")
-                    : deviceType === "templates" ? t("deviceTemplates")
-                    : ""}
+                  {isVirtual ? t("virtualDevice") : selectedCatalogType ? typeLabel(selectedCatalogType) : ""}
                 </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {selectedCatalogType ? deviceTypeLabel(selectedCatalogType.description, selectedCatalogType.deviceType, language)
-                    : deviceType === "popular" ? t("popularSensorsDesc")
-                    : deviceType === "templates" ? t("deviceTemplatesDesc")
-                    : ""}
+                <p className="text-xs leading-5 text-muted-foreground mt-0.5">
+                  {isVirtual ? t("virtualDeviceDesc") : selectedCatalogType ? typeDesc(selectedCatalogType) : ""}
                 </p>
               </div>
             </div>
@@ -430,22 +504,29 @@ const DeviceForm = () => {
 
         {/* 2. Basic Information */}
         <SectionCard step={2} title={t("basicInformation")}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <FieldLabel required htmlFor="device-name">{t("name")}</FieldLabel>
-              <Input
-                id="device-name"
-                value={deviceName}
-                onChange={(e) => setDeviceName(e.target.value)}
-                placeholder={t("enterDeviceName")}
-                className={`h-11 ${persianTextClass(deviceName)}`}
-                autoFocus
-              />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {isVirtual ? (
+              <div>
+                <FieldLabel>{t("name")}</FieldLabel>
+                <p className="text-xs leading-5 text-muted-foreground">{t("virtualNameNote")}</p>
+              </div>
+            ) : (
+              <div>
+                <FieldLabel required htmlFor="device-name">{t("name")}</FieldLabel>
+                <Input
+                  id="device-name"
+                  value={deviceName}
+                  onChange={(e) => setDeviceName(e.target.value)}
+                  placeholder={t("enterDeviceName")}
+                  className={`h-10 ${persianTextClass(deviceName)}`}
+                  autoFocus
+                />
+              </div>
+            )}
             <div>
               <FieldLabel required>{t("location")}</FieldLabel>
               <Select value={assetId} onValueChange={setAssetId} disabled={locationsLoading || locationOptions.length === 0}>
-                <SelectTrigger className="h-11">
+                <SelectTrigger className="h-10">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder={locationsLoading ? t("loading") : t("selectLocation")} />
                 </SelectTrigger>
@@ -458,10 +539,11 @@ const DeviceForm = () => {
               )}
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+          {!isVirtual && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <div>
               <FieldLabel optional>{t("tagsLabel")}</FieldLabel>
-              <div className="min-h-11 rounded-md border border-input bg-background px-2 py-1.5 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring focus-within:border-transparent">
+              <div className="min-h-10 rounded-md border border-input bg-background px-2 py-1.5 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring focus-within:border-transparent">
                 {tags.map((tag) => (
                   <span
                     key={tag}
@@ -515,48 +597,54 @@ const DeviceForm = () => {
               />
             </div>
           </div>
+          )}
         </SectionCard>
 
-        {/* 3. Credentials / Security */}
-        <SectionCard step={3} title={t("credentialsSecurity")}>
-          <SecurityConfig value={security} onChange={setSecurity} />
-        </SectionCard>
+        {/* 3. Credentials. A virtual device has none: the gateway sends for it. */}
+        {!isVirtual && (
+          <SectionCard step={3} title={t("credentialsSecurity")}>
+            <SecurityConfig value={security} onChange={setSecurity} />
+          </SectionCard>
+        )}
 
-        {/* 4. Advanced (collapsible) — includes Share With Users */}
+        {/* 4. Advanced (collapsible), with Share With Users */}
+        {!isVirtual && (
         <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-          <Card className="p-5">
+          <Card className="p-4">
             <CollapsibleTrigger asChild>
               <button type="button" className="w-full flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <StepBadge n={4} />
-                  <h3 className="text-base font-semibold text-foreground">{t("advancedSettings")}</h3>
+                  <h3 className="text-sm font-semibold text-foreground">{t("advancedSettings")}</h3>
                 </div>
-                <ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform ${advancedOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${advancedOpen ? "rotate-180" : ""}`} />
               </button>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="mt-5">
+              <div className="mt-4">
                 <FieldLabel optional>{t("shareWithUsers")}</FieldLabel>
                 <ShareWithUsers value={sharedUsers} onChange={setSharedUsers} />
               </div>
             </CollapsibleContent>
           </Card>
         </Collapsible>
+        )}
       </div>
 
-      <div className="sticky bottom-0 -mx-4 lg:-mx-6 mt-6 bg-background/95 backdrop-blur border-t border-border z-20 px-4 lg:px-6 py-3">
+      <div className="sticky bottom-0 -mx-4 lg:-mx-6 mt-4 bg-background/95 backdrop-blur border-t border-border z-20 px-4 lg:px-6 py-3">
         <div className={`flex items-center justify-end gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
-          <Button variant="outline" onClick={() => navigate(lp("/devices"))} disabled={createDevice.isPending}>
+          <Button variant="outline" onClick={() => navigate(lp("/devices"))} disabled={createDevice.isPending || creatingVirtual}>
             {t("cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={createDevice.isPending || !assetId}
+            disabled={createDevice.isPending || creatingVirtual || !assetId}
             className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            {createDevice.isPending ? t("adding") : t("createDeviceCta")}
+            {createDevice.isPending || creatingVirtual ? t("adding") : t("createDeviceCta")}
           </Button>
         </div>
+      </div>
       </div>
     </>
   );

@@ -99,6 +99,10 @@ const fa: Record<string, string> = {
   // Step guides
   "Guide": "راهنما",
 
+  // Step points
+  "{points} points with a real device": "{points} امتیاز با دستگاه واقعی",
+  "{points} points with a virtual device": "{points} امتیاز با دستگاه مجازی",
+
 };
 
 const ar: Record<string, string> = {
@@ -196,6 +200,10 @@ const ar: Record<string, string> = {
 
   // Step guides
   "Guide": "الدليل",
+
+  // Step points
+  "{points} points with a real device": "{points} نقطة بجهاز حقيقي",
+  "{points} points with a virtual device": "{points} نقطة بجهاز افتراضي",
 
 };
 
