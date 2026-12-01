@@ -64,9 +64,8 @@ import { CLOUD_SERVER_BASE, CLOUD_SERVER_GPU_PATH } from "@/shell/nav/cloudServe
  *     (see features/track/data/mockData.ts), so that count is always zero.
  *   - "Recently visited" is recorded by the shell as you navigate, per user
  *     and per browser — see src/shared/lib/userHistory.ts.
- *   - Usage quotas, data ingest and inference tokens are metered nowhere, so
- *     they keep their place in the layout and report no data rather than
- *     showing a plausible-looking figure nobody measured.
+ *   - Data ingest and inference tokens are metered nowhere yet, so the usage
+ *     card shows only the device count; each comes back when its meter does.
  *
  * AI Infra is not in @paapeli/brand/config's PRODUCTS (the header's switcher
  * owns that list), so it is described locally and its cards collect an email
@@ -551,12 +550,11 @@ export default function Home({ category }: { category?: HomeCategory } = {}) {
                 </button>
               </div>
 
-              {/* Only the device count is metered today. The quota behind it, the
-                  ingest volume and the token count have no endpoint, so those
-                  meters stay empty instead of being filled in from guesswork. */}
+              {/* Only the device count is metered today. Data ingest and
+                  inference tokens have no endpoint yet, so they are not shown:
+                  add each row back when its meter exists (AI Inference's token
+                  usage is the first one expected). */}
               <UsageRow label={t("Devices")} value={deviceTotalKnown ? n(deviceTotal) : "—"} />
-              <UsageRow label={t("Data ingest")} value="—" />
-              <UsageRow label={t("Inference tokens")} value={t("Not active")} />
             </Card>
           </aside>
           )}
