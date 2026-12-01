@@ -12,6 +12,7 @@ import { NotificationsMenu } from "./NotificationsMenu";
 import { WalletMenu } from "./WalletMenu";
 import { AccountMenu } from "./AccountMenu";
 import { LanguageMenu } from "./LanguageMenu";
+import { ChallengeHeaderPill } from "@/features/challenge/components";
 
 const iconBtn =
   "inline-flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
@@ -53,6 +54,8 @@ export function Header({ onMenu }: { onMenu: () => void }) {
         <LanguageMenu />
 
         <NotificationsMenu />
+
+        <ChallengeHeaderPill />
 
         <WalletMenu />
 

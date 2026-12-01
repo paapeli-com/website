@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import AccountSettings from "./pages/AccountSettings";
+import ChallengePage from "@/features/challenge/ChallengePage";
 
 /* Home — the account's front door at /Home, mounted by the shell like any
    other feature (see src/app/features.ts for the chunk boundary). It has no
@@ -20,6 +21,9 @@ export default function HomeRoutes() {
       <Route path="/aiot" element={<Home category="aiot" />} />
       <Route path="/ai-infra" element={<Home category="ai" />} />
       <Route path="/iaas" element={<Home category="iaas" />} />
+      {/* The campaign challenge spans every AIoT product, so it sits here
+          rather than in one product's sidebar. */}
+      <Route path="/challenge" element={<ChallengePage />} />
       {/* Nothing else sits below /Home; anything deeper is a stale link. */}
       <Route path="*" element={<Navigate to="/Home" replace />} />
     </Routes>

@@ -42,6 +42,7 @@ import {
 } from "@/shared/lib/userHistory";
 import { Card, IconTile, Pill, PillSkeleton, SectionLabel, Tag, type IconTone } from "@/features/home/ui";
 import { WaitlistDialog } from "@/features/home/WaitlistDialog";
+import { ChallengeHomeCard } from "@/features/challenge/components";
 import { TopoBackdrop } from "@/shared/components/TopoBackdrop";
 import { AI_INFERENCE_BASE } from "@/shell/nav/aiInferenceNav";
 import { HOME_CATEGORY_PATHS } from "@/shell/nav/homeNav";
@@ -458,6 +459,7 @@ export default function Home({ category }: { category?: HomeCategory } = {}) {
 
           {!category && (
           <aside className="flex flex-col gap-4">
+            <ChallengeHomeCard workspaceName={activeWorkspaceName} />
             <Card className="flex flex-col gap-3">
               <h2 className="text-sm font-bold text-foreground">{t("Recently visited")}</h2>
               {recent.length === 0 ? (
