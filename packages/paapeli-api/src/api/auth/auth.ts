@@ -20,6 +20,8 @@ export interface SignupRequest {
     displayName?: string;
     password: string;
     confirmedPassword: string;
+    /** The panel language the welcome email is written in. Absent: Persian. */
+    language?: 'fa' | 'en' | 'ar';
 }
 
 export interface SignupResponse {
@@ -35,6 +37,8 @@ export interface SignupResponse {
 export interface GoogleSignInRequest {
     /** The ID token from Google Identity Services (`response.credential`). */
     idToken: string;
+    /** The panel language the welcome email is written in. Absent: Persian. */
+    language?: 'fa' | 'en' | 'ar';
 }
 
 export interface RequestPasswordResetRequest {
