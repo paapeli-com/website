@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "@/shared/lib/toast";
 import { ArrowLeftRight, CreditCard, FileText, Gauge, Gift, Plus, Settings } from "lucide-react";
 import { useDisplayName } from "@/shared/hooks/useDisplayName";
@@ -88,13 +89,14 @@ export function WalletMenu() {
               .join(" · ")}
           </p>
 
-          <button
-            onClick={() => handlePick("Add credit")}
+          <Link
+            to="/CloudManagement/wallet#add-credit"
+            onClick={() => setOpen(false)}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
           >
             <Plus className="size-4" />
             {t("Add credit")}
-          </button>
+          </Link>
 
           <div className="my-4 -mx-5 border-t border-border" />
 

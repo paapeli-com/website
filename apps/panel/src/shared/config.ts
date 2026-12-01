@@ -28,7 +28,8 @@ import { PRODUCTS, type Product } from "@paapeli/brand/config";
    "call yourself". */
 const configured = import.meta.env.PAAPELI_API_BASE_URL?.trim();
 
-export const PAAPELI_API_BASE_URL = configured || "https://api.paapeli.com";
+export const DEV_WALLET_CHECKOUT = import.meta.env.DEV && import.meta.env.PAAPELI_DEV_WALLET === "true";
+export const PAAPELI_API_BASE_URL = DEV_WALLET_CHECKOUT ? window.location.origin : configured || "https://api.paapeli.com";
 
 /* Google Identity Services client ID for the sign-in button on /login.
    A public value by design — it is sent to Google in the browser and is not a
@@ -52,6 +53,10 @@ export const MAPIR_API_KEY = import.meta.env.PAAPELI_MAPIR_API_KEY?.trim() || ""
    that forgets the flag hides the unreleased products instead of shipping
    them. */
 const stage = import.meta.env.PAAPELI_STAGE?.trim().toLowerCase();
+export const STAGING_WALLET_CHECKOUT = import.meta.env.PROD && import.meta.env.PAAPELI_STAGE === "staging"
+  && import.meta.env.PAAPELI_STAGING_WALLET === "true" && import.meta.env.PAAPELI_API_BASE_URL === "https://api.paapeli.me";
+export const WALLET_CHECKOUT = DEV_WALLET_CHECKOUT || STAGING_WALLET_CHECKOUT;
+export const WALLET_PROVIDER_LABEL = STAGING_WALLET_CHECKOUT ? "Iran Kish (PSP)" : "Iran Kish (test provider)";
 
 export const IS_STAGING = stage ? stage === "staging" : import.meta.env.DEV;
 

@@ -1,4 +1,4 @@
-import { defineConfig, type Connect, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Connect, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
@@ -52,6 +52,18 @@ const loginEntry = (): Plugin => {
  * Same origin, which is what the shared localStorage session requires (see
  * packages/brand/session.ts).
  */
+const walletDevProxy: Plugin = {
+  name: "local-wallet-services",
+  apply: "serve",
+  config(_, { mode }) {
+    if (loadEnv(mode, process.cwd(), "PAAPELI_").PAAPELI_DEV_WALLET !== "true") return;
+    return { server: { host: "localhost", proxy: {
+      "/api/billing/": "http://127.0.0.1:8082",
+      "/api/": process.env.DEV_GATEWAY_ORIGIN || "http://127.0.0.1:8081",
+    } } };
+  },
+};
+
 export default defineConfig({
   base: "/",
   /* Expose PAAPELI_*, not just Vite's default VITE_*, so the env var that sets
@@ -69,7 +81,7 @@ export default defineConfig({
   preview: {
     port: 8080,
   },
-  plugins: [react(), loginEntry()],
+  plugins: [react(), loginEntry(), walletDevProxy],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
