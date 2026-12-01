@@ -96,6 +96,9 @@ const fa: Record<string, string> = {
   "Code copied.": "کد کپی شد.",
   "Copy it by hand: the browser did not allow copying.": "مرورگر اجازهٔ کپی نداد. کد را دستی کپی کنید.",
 
+  // Step guides
+  "Guide": "راهنما",
+
 };
 
 const ar: Record<string, string> = {
@@ -190,6 +193,9 @@ const ar: Record<string, string> = {
   "Copy": "نسخ",
   "Code copied.": "تم نسخ الرمز.",
   "Copy it by hand: the browser did not allow copying.": "لم يسمح المتصفح بالنسخ. انسخ الرمز يدوياً.",
+
+  // Step guides
+  "Guide": "الدليل",
 
 };
 

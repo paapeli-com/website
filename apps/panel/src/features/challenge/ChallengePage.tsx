@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { FeedbackDialog, type FeedbackKind } from "@/shell/FeedbackDialog";
-import { CheckCircle2, ChevronDown, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronDown, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
 import { useGetMyPhoneQuery } from "@paapeli/api";
 import { solutionPath } from "@paapeli/brand/config";
 import { toast } from "@/shared/lib/toast";
@@ -10,7 +10,18 @@ import { cn } from "@/shared/lib/utils";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useChallengeT } from "./i18n";
 import { PointsBar, STEP_HINT, STEP_TITLE, useDigits } from "./components";
-import { MAX_POINTS, PREVIEWS, useChallenge, type Preview, type RewardView } from "./store";
+import { MAX_POINTS, PREVIEWS, useChallenge, type Preview, type RewardView, type StepKey } from "./store";
+
+/* Each step's section of the challenge guide on docs.paapeli.com, in the page's language. */
+const GUIDE_ANCHOR: Record<StepKey, string> = {
+  first_telemetry: "first-data",
+  dashboard_chart: "dashboard-chart",
+  other_day: "data-on-another-day",
+  second_metric: "second-metric",
+  alarm_raised: "test-alarm",
+};
+const guideUrl = (lang: string, step: StepKey) =>
+  `https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/aiot-challenge#${GUIDE_ANCHOR[step]}`;
 
 const PREVIEW_LABEL: Record<Preview, string> = {
   not_started: "Not started",
@@ -120,7 +131,11 @@ export default function ChallengePage() {
                 <PathCard icon={Cpu} title={t("I have a real device")} text={t("Connect an ESP32 or any board over MQTT. Reaches 120 points.")} />
                 <PathCard icon={Radio} title={t("Start with a virtual device")} text={t("No board yet? The panel sends data for you. Up to 60 points.")} />
               </div>
-              <button type="button" onClick={enroll} className="h-10 w-fit rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:opacity-90">
+              <button
+                type="button"
+                onClick={enroll}
+                className="mx-auto h-12 w-full max-w-sm rounded-xl bg-primary px-8 text-base font-bold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+              >
                 {t("Start the challenge")}
               </button>
             </section>
@@ -174,6 +189,15 @@ export default function ChallengePage() {
                       {step.done && <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />}
                     </span>
                     <span className="text-xs text-muted-foreground">{t(STEP_HINT[step.key])}</span>
+                    <a
+                      href={guideUrl(lang, step.key)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-fit items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      <BookOpen className="size-3.5" />
+                      {t("Guide")}
+                    </a>
                     <span className="mt-auto text-xs font-semibold text-primary">
                       {step.done
                         ? step.viaVirtual
