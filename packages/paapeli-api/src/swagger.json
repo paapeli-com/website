@@ -9756,6 +9756,12 @@
             "format": "email",
             "maxLength": 254,
             "minLength": 0
+          },
+          "language": {
+            "type": "string",
+            "enum": ["fa", "en", "ar"],
+            "description": "The panel language the email is written in. Absent: fa.",
+            "example": "fa"
           }
         },
         "required": ["email"]

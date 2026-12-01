@@ -441,7 +441,7 @@ export default function LoginPage() {
     setResetError("");
     setBusy(true);
     try {
-      await authService.requestPasswordReset({ email: resetEmail.trim() });
+      await authService.requestPasswordReset({ email: resetEmail.trim(), language: lang });
       /* The endpoint answers the same way whether or not the account exists,
          and whether or not the request was throttled — so say only what is
          true for every one of those cases and move on to the code step. */

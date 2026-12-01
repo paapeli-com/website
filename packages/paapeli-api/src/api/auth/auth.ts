@@ -39,6 +39,8 @@ export interface GoogleSignInRequest {
 
 export interface RequestPasswordResetRequest {
     email: string;
+    /** The panel language the email is written in. Absent: Persian. */
+    language?: 'fa' | 'en' | 'ar';
 }
 
 export interface ResetPasswordRequest {
