@@ -380,7 +380,12 @@ const napiHttpHandler = {
         params?: Record<string, unknown>,
         options?: HttpOptions,
     ) {
-        return apiClient.get<T>(url, { params, quiet: options?.quiet, signal: options?.signal });
+        return apiClient.get<T>(url, {
+            params,
+            quiet: options?.quiet,
+            signal: options?.signal,
+            withCredentials: options?.withCredentials,
+        });
     },
     post<T = unknown>(url: string, body?: unknown, options?: HttpOptions) {
         return apiClient.post<T>(url, body, {
@@ -392,7 +397,7 @@ const napiHttpHandler = {
         return apiClient.put<T>(url, body, { quiet: options?.quiet });
     },
     del<T = unknown>(url: string, options?: HttpOptions) {
-        return apiClient.delete<T>(url, { quiet: options?.quiet });
+        return apiClient.delete<T>(url, { quiet: options?.quiet, withCredentials: options?.withCredentials });
     },
 };
 

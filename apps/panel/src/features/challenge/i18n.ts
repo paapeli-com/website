@@ -78,6 +78,15 @@ const fa: Record<string, string> = {
   "60, virtual only": "۶۰، فقط مجازی",
   "120 points": "۱۲۰ امتیاز",
   "Code received": "کد دریافت شد",
+  // Rewards reached, virtual upgrade, points labels
+  "{points} points": "{points} امتیاز",
+  "Congratulations! You have won 80% off the AIoT product's Basic package.": "تبریک! شما برندهٔ ٪۸۰ تخفیف روی بستهٔ پایهٔ محصول AIoT شدید.",
+  "Congratulations! You have won 50% off AI Inference for 3 months.": "تبریک! شما برندهٔ ٪۵۰ تخفیف AI Inference به مدت ۳ ماه شدید.",
+  "Verify your mobile number to receive the code.": "برای دریافت کد، شماره موبایل خود را تأیید کنید.",
+  "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "هر پنج قدم با دستگاه مجازی و با نیمی از امتیاز انجام شده‌اند. یک دستگاه واقعی اضافه کنید و قدم‌ها را با آن تکرار کنید: هر قدمی که تکرار کنید امتیاز کامل می‌گیرد، تا ۱۲۰.",
+  "Add a real device": "افزودن دستگاه واقعی",
+  "+{points} more with a real device": "+{points} امتیاز بیشتر با دستگاه واقعی",
+
 };
 
 const ar: Record<string, string> = {
@@ -155,6 +164,15 @@ const ar: Record<string, string> = {
   "60, virtual only": "٦٠، افتراضي فقط",
   "120 points": "١٢٠ نقطة",
   "Code received": "تم استلام الرمز",
+  // Rewards reached, virtual upgrade, points labels
+  "{points} points": "{points} نقطة",
+  "Congratulations! You have won 80% off the AIoT product's Basic package.": "تهانينا! لقد ربحت خصم ٪٨٠ على الباقة الأساسية لمنتج AIoT.",
+  "Congratulations! You have won 50% off AI Inference for 3 months.": "تهانينا! لقد ربحت خصم ٪٥٠ على AI Inference لمدة ٣ أشهر.",
+  "Verify your mobile number to receive the code.": "أكّد رقم جوالك لتحصل على الرمز.",
+  "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "أُنجزت الخطوات الخمس بجهاز افتراضي وبنصف النقاط. أضف جهازاً حقيقياً وكرّر الخطوات به: كل خطوة تكرّرها تحصل على نقاطها كاملة، حتى ١٢٠.",
+  "Add a real device": "إضافة جهاز حقيقي",
+  "+{points} more with a real device": "+{points} نقطة إضافية بجهاز حقيقي",
+
 };
 
 const dictionaries: Record<AppLanguage, Record<string, string>> = { en: {}, fa, ar };

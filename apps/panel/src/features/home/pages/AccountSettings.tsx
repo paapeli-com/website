@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "@/shared/lib/toast";
 import {
-  Camera, Check, ChevronRight, Loader2, LogOut, Mail, Monitor, Paintbrush,
-  Palette, Phone, Shield, User as UserIcon,
+  Check, ChevronRight, Loader2, LogOut, Mail, Monitor, Paintbrush,
+  Palette, Phone, Shield, Smartphone, User as UserIcon,
 } from "lucide-react";
 import { useDisplayName } from "@/shared/hooks/useDisplayName";
 import { getCurrentUser, signOut as endSession } from "@paapeli/brand/session";
 import {
   E164_PHONE_PATTERN, endServerSession, useGetMyPhoneQuery, useGetMyProfileQuery, useLogoutAllMutation,
-  useSavePreferencesMutation, useSetMyPhoneMutation, useUpdateMyProfileMutation,
+  useRevokeSessionMutation, useSavePreferencesMutation, useSessionsQuery, useSetMyPhoneMutation,
+  useUpdateMyProfileMutation, type AccountSession,
 } from "@paapeli/api";
 import { apiErrorMessage } from "@/shared/lib/apiError";
 import { Button } from "@/features/factory/components/ui/button";
@@ -38,11 +39,30 @@ import { AccountSecurity } from "@/features/home/AccountSecurity";
  * (GET/PUT /users/me/contact-methods/phone) and its verification by a texted
  * code (see PhoneVerification), dark mode, the panel language, the accent
  * colour (stored on the account), the password, two-factor sign-in and the
- * recovery email (see AccountSecurity), signing out, and signing out
- * everywhere. The session list has no endpoint, so it reports no data rather
- * than naming devices nobody checked. */
+ * recovery email (see AccountSecurity), the active sessions (GET
+ * /auth/sessions, each one signed out with DELETE), signing out, and signing
+ * out everywhere. Nothing here is kept in the browser alone: there is no
+ * profile picture until the account can store one. */
 
-const AVATAR_STORAGE_KEY = "paapeli.profile.avatar.";
+/** "Chrome", "Windows": enough to tell one's own devices apart, no more. */
+function describeAgent(agent: string | null): { browser: string | null; os: string | null; mobile: boolean } {
+  if (!agent) return { browser: null, os: null, mobile: false };
+  const browser =
+    /Edg\//.test(agent) ? "Edge"
+    : /OPR\/|Opera/.test(agent) ? "Opera"
+    : /Firefox\//.test(agent) ? "Firefox"
+    : /Chrome\//.test(agent) ? "Chrome"
+    : /Safari\//.test(agent) ? "Safari"
+    : null;
+  const os =
+    /Android/.test(agent) ? "Android"
+    : /iPhone|iPad|iPod/.test(agent) ? "iOS"
+    : /Windows/.test(agent) ? "Windows"
+    : /Mac OS X|Macintosh/.test(agent) ? "macOS"
+    : /Linux/.test(agent) ? "Linux"
+    : null;
+  return { browser, os, mobile: /Mobile|Android|iPhone|iPad/.test(agent) };
+}
 
 const ACCENTS: { id: AccentId; label: string }[] = [
   { id: "paapeli", label: "Paapeli" },
@@ -105,7 +125,31 @@ export default function AccountSettings() {
   const { accent, setAccent, accentColor } = useBrand();
   const logoutAll = useLogoutAllMutation();
   const [confirmSignOutAll, setConfirmSignOutAll] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  /* Arriving from "verify your phone number" (the challenge): the phone field is
+     scrolled to and pulses for a few seconds, so it is plain where the number goes. */
+  const [searchParams] = useSearchParams();
+  const [phoneFlash, setPhoneFlash] = useState(false);
+  useEffect(() => {
+    if (searchParams.get("focus") !== "phone") return;
+    const field = document.getElementById("account-phone");
+    field?.scrollIntoView({ behavior: "smooth", block: "center" });
+    field?.focus({ preventScroll: true });
+    setPhoneFlash(true);
+    const timer = window.setTimeout(() => setPhoneFlash(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [searchParams]);
+  const sessionsQuery = useSessionsQuery();
+  const revokeSession = useRevokeSessionMutation();
+  const locale = language === "fa" ? "fa-IR" : language === "ar" ? "ar" : "en-GB";
+  const when = (iso: string) =>
+    new Date(iso).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
+  const signOutSession = (session: AccountSession) =>
+    revokeSession.mutate(session.sessionId, {
+      onSuccess: () => {
+        if (session.current) void signOutHere();
+      },
+      onError: (err) => toast.error(apiErrorMessage(err, t("Could not sign out that session."))),
+    });
 
   const currentUser = getCurrentUser();
   const username = (currentUser?.email ?? "").split("@")[0];
@@ -126,17 +170,6 @@ export default function AccountSettings() {
   }, [profileQuery.data, nameSeeded]);
   const nameTrimmed = displayNameInput.trim();
 
-  const storageKey = AVATAR_STORAGE_KEY + (username || "anon");
-  const [avatar, setAvatar] = useState<string | null>(null);
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) setAvatar(stored);
-    } catch {
-      /* private mode: the initial goes on the tile instead */
-    }
-  }, [storageKey]);
-
   /* A 404 means no number is set yet, so the field starts empty. It is seeded
      once, when the stored number arrives, and never while the user types. */
   const phoneQuery = useGetMyPhoneQuery();
@@ -150,33 +183,6 @@ export default function AccountSettings() {
   }, [phoneQuery.isPending, phoneQuery.data, phoneSeeded]);
   const phoneTrimmed = phoneInput.replace(/[\s-]/g, "");
   const phoneInvalid = phoneTrimmed !== "" && !E164_PHONE_PATTERN.test(phoneTrimmed);
-
-  const pickAvatar = () => fileRef.current?.click();
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = reader.result as string;
-      setAvatar(url);
-      try {
-        localStorage.setItem(storageKey, url);
-      } catch {
-        /* the picture still shows for this session */
-      }
-      toast.success(t("Profile picture updated."));
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const removeAvatar = () => {
-    setAvatar(null);
-    try {
-      localStorage.removeItem(storageKey);
-    } catch {
-      /* nothing to clear */
-    }
-  };
 
   const save = async () => {
     if (nameSeeded && nameTrimmed !== (profileQuery.data?.displayName ?? "")) {
@@ -276,40 +282,13 @@ export default function AccountSettings() {
       {/* Profile */}
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center gap-4 p-5">
-          <div className="relative shrink-0">
-            <div className="flex size-16 items-center justify-center overflow-hidden rounded-full border border-primary/30 bg-primary/10 text-xl font-semibold text-primary">
-              {avatar ? (
-                <img src={avatar} alt="" className="size-full object-cover" />
-              ) : (
-                (username?.[0] || "U").toUpperCase()
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={pickAvatar}
-              aria-label={t("Upload new")}
-              className="absolute -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground ltr:-right-0.5 rtl:-left-0.5"
-            >
-              <Camera className="size-3.5" />
-            </button>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-xl font-semibold text-primary">
+            {(accountName?.[0] || username?.[0] || "U").toUpperCase()}
           </div>
 
           <div className="min-w-[200px] flex-1">
             <div className="text-base font-bold text-foreground">{accountName}</div>
-            <div className="mb-2.5 text-xs text-muted-foreground" dir="ltr">{email}</div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Button variant="outline" size="sm" onClick={pickAvatar}>{t("Upload new")}</Button>
-              {avatar && (
-                <button
-                  type="button"
-                  onClick={removeAvatar}
-                  className="text-xs font-semibold text-destructive hover:underline"
-                >
-                  {t("Remove")}
-                </button>
-              )}
-            </div>
+            <div className="text-xs text-muted-foreground" dir="ltr">{email}</div>
           </div>
 
           {/* Neutral, with only the dot in status green: in a green-accented
@@ -319,9 +298,6 @@ export default function AccountSettings() {
             <div>
               <div className="text-sm font-semibold text-foreground">
                 {t("Account active")}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {t("Verified and in good standing")}
               </div>
             </div>
           </div>
@@ -351,11 +327,12 @@ export default function AccountSettings() {
               hint={t("International format with the country code, for example +989121234567.")}
             >
               <Input
+                id="account-phone"
                 value={phoneInput}
                 dir="ltr"
                 onChange={(e) => setPhoneInput(e.target.value)}
                 placeholder="+989121234567"
-                className={cn(phoneInvalid && "border-destructive")}
+                className={cn(phoneInvalid && "border-destructive", phoneFlash && "animate-pulse ring-2 ring-primary ring-offset-2")}
               />
             </Field>
             <PhoneVerification stored={phoneQuery.data} typed={phoneTrimmed} />
@@ -444,13 +421,56 @@ export default function AccountSettings() {
               {t("Sign out from all devices")}
             </Button>
           </div>
-          {/* The devices an account is signed in on would be a list of real
-              sessions; nothing serves one, so this reports no data rather
-              than naming machines and cities that were never checked. */}
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-border py-8 text-center">
-            <Monitor className="size-6 text-muted-foreground/40" />
-            <span className="text-xs text-muted-foreground">—</span>
-          </div>
+          {/* Each sign-in that can still refresh, from GET /auth/sessions: the
+              browser it came from and when it was used. Sign-ins from before
+              the gateway recorded the browser say so rather than guess. */}
+          {sessionsQuery.isPending ? (
+            <div className="flex justify-center rounded-xl border border-border py-8">
+              <Loader2 className="size-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : sessionsQuery.isError ? (
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-border py-6 text-center">
+              <span className="text-sm text-muted-foreground">{t("Could not load your sessions.")}</span>
+              <Button variant="outline" size="sm" onClick={() => void sessionsQuery.refetch()}>{t("Retry")}</Button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-border rounded-xl border border-border">
+              {(sessionsQuery.data ?? []).map((session) => {
+                const agent = describeAgent(session.userAgent);
+                const Icon = agent.mobile ? Smartphone : Monitor;
+                const device = agent.browser && agent.os
+                  ? t("{browser} on {os}").replace("{browser}", agent.browser).replace("{os}", agent.os)
+                  : agent.browser || agent.os || t("Unknown browser");
+                return (
+                  <li key={session.sessionId} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <Icon className="size-5 shrink-0 text-muted-foreground" />
+                    <div className="min-w-[180px] flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                        <span dir="ltr">{device}</span>
+                        {session.current && (
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                            {t("This device")}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("Signed in")} {when(session.signedInAt)} · {t("Last active")} {when(session.lastActiveAt)}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={revokeSession.isPending}
+                      onClick={() => signOutSession(session)}
+                      className="text-destructive hover:bg-destructive/5 hover:text-destructive"
+                    >
+                      {t("Sign out")}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </Section>
 
