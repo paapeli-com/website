@@ -9696,7 +9696,13 @@
           },
           "displayName": { "type": "string", "maxLength": 100, "minLength": 0 },
           "password": { "type": "string", "minLength": 1 },
-          "confirmedPassword": { "type": "string" }
+          "confirmedPassword": { "type": "string" },
+          "language": {
+            "type": "string",
+            "enum": ["fa", "en", "ar"],
+            "description": "The panel language the welcome email is written in. Absent: fa.",
+            "example": "fa"
+          }
         },
         "required": ["confirmedPassword", "email", "password"]
       },
@@ -10035,6 +10041,12 @@
             "type": "string",
             "description": "Google ID token from Google Identity Services",
             "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "enum": ["fa", "en", "ar"],
+            "description": "The panel language the welcome email is written in. Absent: fa.",
+            "example": "fa"
           }
         },
         "required": ["idToken"]

@@ -401,6 +401,7 @@ export default function LoginPage() {
         displayName: displayName.trim() || undefined,
         password: signupPassword,
         confirmedPassword: confirmPassword,
+        language: lang,
       });
       const token = result?.authentication?.token;
       if (token) {
@@ -511,7 +512,7 @@ export default function LoginPage() {
       setSignupError("");
       setBusy(true);
       try {
-        const result = await authService.googleSignIn({ idToken });
+        const result = await authService.googleSignIn({ idToken, language: lang });
         const { email: googleEmail, name } = decodeGoogleIdentity(idToken);
         if (result.twoFactorRequired && result.challengeToken) {
           askForSecondFactor(result.challengeToken, googleEmail ?? "", name);
@@ -537,7 +538,7 @@ export default function LoginPage() {
         setBusy(false);
       }
     },
-    [copy, mode],
+    [copy, mode, lang],
   );
 
   const google = useGoogleButton(handleGoogleCredential, useAppLanguage());
