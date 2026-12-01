@@ -6,6 +6,7 @@ import Overview from "./pages/Overview";
 import Workspaces from "./pages/Workspaces";
 import Subscriptions from "./pages/Subscriptions";
 import Billing from "./pages/Billing";
+import Wallet from "./pages/Wallet";
 import InvoiceDetail from "./pages/InvoiceDetail";
 import Usage from "./pages/Usage";
 import PaymentMethods from "./pages/PaymentMethods";
@@ -63,6 +64,7 @@ export default function CloudManagementRoutes() {
         <Route path="/overview" element={<Overview />} />
         <Route path="/workspaces" element={<Workspaces />} />
         <Route path="/subscriptions" element={<Subscriptions />} />
+        <Route path="/wallet" element={<Wallet />} />
         <Route path="/billing" element={<Billing />} />
         <Route path="/billing/:invoiceId" element={<InvoiceDetail />} />
         <Route path="/usage" element={<Usage />} />

@@ -1,4 +1,5 @@
 import { CreditCard, MoreHorizontal, Receipt } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Badge, Button, Card, NoData, NoDataValue, PageHeader, Table, Toggle, useComingSoon } from "@/features/cloud-management/ui";
 import { cn } from "@/shared/lib/utils";
 import { useShellT } from "@/shared/i18n/shell";
@@ -48,6 +49,8 @@ function PaymentCard({ brand, last4, expiry, primary }: { brand: string; last4: 
 export default function PaymentMethods() {
   const t = useShellT();
   const soon = useComingSoon();
+  const navigate = useNavigate();
+  const openTopUp = () => navigate("../wallet#add-credit");
 
   return (
     /* data-uniform-type: the page is written in Tailwind steps and reads at
@@ -58,7 +61,7 @@ export default function PaymentMethods() {
         description={t("Cards, bank accounts and prepaid balance.")}
         actions={
           <>
-            <Button variant="ghost" onClick={() => soon("Top up wallet")}>{t("Top up wallet")}</Button>
+            <Button variant="ghost" onClick={openTopUp}>{t("Top up wallet")}</Button>
             <Button onClick={() => soon("Add payment method")}>{t("Add payment method")}</Button>
           </>
         }
@@ -113,7 +116,7 @@ export default function PaymentMethods() {
             <h2 className="text-sm font-bold text-foreground">{t("Wallet balance")}</h2>
             <span className="text-2xl font-bold text-foreground"><NoDataValue /></span>
             <div className="flex gap-2">
-              <Button onClick={() => soon("Top up")}>{t("Top up")}</Button>
+              <Button onClick={openTopUp}>{t("Top up")}</Button>
               <Button variant="ghost" onClick={() => soon("Auto top-up")}>{t("Auto top-up")}</Button>
             </div>
           </Card>

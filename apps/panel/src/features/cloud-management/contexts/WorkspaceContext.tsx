@@ -5,6 +5,8 @@ import { setActiveWorkspaceId, useActiveWorkspaceId } from "@paapeli/brand/works
 interface WorkspaceContextValue {
   workspaces: UserWorkspace[];
   isLoading: boolean;
+  isError: boolean;
+  retryWorkspaces: () => void;
   selectedId: string | null;
   selected: UserWorkspace | null;
   setSelectedId: (id: string) => void;
@@ -17,7 +19,7 @@ const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(undefi
     switches, not a copy: a copy is what let the header change workspace while
     Members went on showing the old one. */
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const { data, isLoading } = useListActiveWorkspacesQuery();
+  const { data, isLoading, isError, refetch } = useListActiveWorkspacesQuery();
   const workspaces = useMemo(() => data ?? [], [data]);
   const activeId = useActiveWorkspaceId();
 
@@ -28,7 +30,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   return (
     <WorkspaceContext.Provider
-      value={{ workspaces, isLoading, selectedId, selected, setSelectedId: setActiveWorkspaceId }}
+      value={{ workspaces, isLoading, isError, retryWorkspaces: refetch, selectedId, selected, setSelectedId: setActiveWorkspaceId }}
     >
       {children}
     </WorkspaceContext.Provider>

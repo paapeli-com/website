@@ -1,14 +1,10 @@
-import { Brush, Building2, Cloud, Code2, FileText, Gauge, Home, Key, Package, Shield, Users, Wallet } from "lucide-react";
+import { ArrowLeftRight, Brush, Building2, Cloud, Code2, Coins, FileText, Gauge, Home, Key, Package, Receipt, Shield, Users, Wallet } from "lucide-react";
 import type { NavItem, NavSection } from "./types";
 
 const base = "/CloudManagement";
 const p = (path: string) => `${base}${path}`;
 
-/* One flat list: the account's front door, then its admin sections. No
-   groups, because every row here goes somewhere — there is nothing left to
-   expand, and a lone group header only costs a click.
-
-   What used to sit here and no longer does: a "Products" group holding a
+/* What used to sit here and no longer does: a "Products" group holding a
    single row that left for the product's own nav (the header's product
    switcher already does that), plus "Dashboard", "Help" and "Settings"
    rows that had no page behind them.
@@ -24,7 +20,16 @@ const items: NavItem[] = [
   { title: "Overview", icon: Home, path: p("/overview") },
   { title: "Workspaces", icon: Building2, path: p("/workspaces") },
   { title: "Subscriptions", icon: Package, path: p("/subscriptions") },
-  { title: "Billing & Invoices", icon: FileText, path: p("/billing") },
+  {
+    title: "Financial Management",
+    icon: Receipt,
+    defaultOpen: true,
+    children: [
+      { title: "Wallet", icon: Coins, path: p("/wallet") },
+      { title: "Billing & Invoices", icon: FileText, path: p("/billing") },
+      { title: "Transactions", icon: ArrowLeftRight, comingSoon: true },
+    ],
+  },
   { title: "Usage & Quotas", icon: Gauge, path: p("/usage") },
   { title: "Payment Methods", icon: Wallet, path: p("/payment-methods") },
   { title: "Members", icon: Users, path: p("/members") },
