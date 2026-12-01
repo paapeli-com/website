@@ -98,6 +98,7 @@ export function alternatesFor(locale: Locale, route: string) {
  */
 export const ROUTES: readonly string[] = [
   "/",
+  "/aiot-challenge",
   "/aiot-platform",
   "/AI-Readiness-Assessment",
   "/AI-Readiness-Assessment/about",

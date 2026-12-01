@@ -1,0 +1,404 @@
+import type { Language } from "@/lib/i18n/translations";
+
+/* ------------------------------------------------------------------ */
+/* Copy for /aiot-challenge, the AIoT "From sensor to dashboard"       */
+/* campaign landing. One block per locale, same shape in each.         */
+/* Dates: early access from 20 Azar 1405, open to everyone from 1 Dey  */
+/* 1405 (22 December 2026), points counted until 14 Dey 1405 (4        */
+/* January 2027).                                                      */
+/* ------------------------------------------------------------------ */
+
+export type ChallengeCopy = {
+  hero: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    primary: string;
+    secondary: string;
+    badge80: string;
+    badge50: string;
+  };
+  rewards: {
+    heading: string;
+    subheading: string;
+    aiot: Reward;
+    inference: Reward;
+  };
+  steps: { heading: string; items: { title: string; text: string }[] };
+  paths: {
+    heading: string;
+    real: { title: string; text: string; points: string };
+    virtual: { title: string; text: string; points: string };
+  };
+  form: {
+    heading: string;
+    description: string;
+    name: string;
+    email: string;
+    device: string;
+    deviceOptions: { value: string; label: string }[];
+    goal: string;
+    goalPlaceholder: string;
+    submit: string;
+    sending: string;
+    success: string;
+    failure: string;
+    invalidEmail: string;
+  };
+  faq: { heading: string; items: { q: string; a: string }[] };
+};
+
+type Reward = {
+  stage: string;
+  value: string;
+  title: string;
+  terms: string;
+  whatHeading: string;
+  what: string;
+  bullets: string[];
+};
+
+export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
+  fa: {
+    hero: {
+      eyebrow: "چالش پاپلی",
+      title: "از اولین داده تا داشبورد، با پاپلی",
+      description:
+        "دادهٔ دستگاه خود را در پاپلی ببینید، داشبوردتان را بسازید و چالش AIoT را مرحله‌به‌مرحله کامل کنید. با هر مرحله امتیاز می‌گیرید و با امتیاز، جایزه.",
+      primary: "درخواست دسترسی زودهنگام",
+      secondary: "جایزه‌ها چیست؟",
+      badge80: "۸۰٪ تخفیف بستهٔ AIoT",
+      badge50: "۵۰٪ تخفیف سه‌ماههٔ AI Inference",
+    },
+    rewards: {
+      heading: "دو جایزه، دو مرحله",
+      subheading: "با ۶۰ امتیاز جایزهٔ اول و با ۱۲۰ امتیاز جایزهٔ دوم را می‌گیرید.",
+      aiot: {
+        stage: "مرحلهٔ ۶۰ امتیاز",
+        value: "۸۰٪",
+        title: "تخفیف بستهٔ پایهٔ AIoT",
+        terms: "روی اولین خرید بستهٔ پایه، با ۱۴ روز مهلت استفاده",
+        whatHeading: "این جایزه چه ارزشی دارد؟",
+        what:
+          "بستهٔ پایهٔ AIoT اشتراک زیرساخت هوشمند پاپلی است، همان محیطی که چالش را در آن انجام می‌دهید. با این کد، اولین بسته را با یک‌پنجم قیمت می‌خرید.",
+        bullets: [
+          "اتصال دستگاه‌ها با MQTT و HTTP",
+          "داشبورد، نمودار و هشدار برای داده‌های دستگاه",
+          "مدیریت دستگاه‌ها و کاربران در فضای کاری خودتان",
+        ],
+      },
+      inference: {
+        stage: "مرحلهٔ ۱۲۰ امتیاز",
+        value: "۵۰٪",
+        title: "تخفیف سه‌ماههٔ AI Inference",
+        terms: "روی همهٔ بسته‌های AI Inference که تا سه ماه می‌خرید، بدون سقف تعداد برنده",
+        whatHeading: "AI Inference چیست؟",
+        what:
+          "AI Inference سرویس مدل‌های هوش مصنوعی پاپلی است. با یک کلید API به مدل‌های مختلف هوش مصنوعی دسترسی دارید و هر کدام را که برای کارتان بهتر است انتخاب می‌کنید. با این جایزه، سه ماه همهٔ بسته‌ها را نصف قیمت می‌خرید.",
+        bullets: [
+          "مدل‌های مختلف متن، کد و امبدینگ در یک جا",
+          "API سازگار با OpenAI، بدون تغییر در کد برنامه",
+          "آزمایشگاه پنل برای امتحان و مقایسهٔ مدل‌ها",
+        ],
+      },
+    },
+    steps: {
+      heading: "چالش چطور پیش می‌رود؟",
+      items: [
+        { title: "ورود به پنل", text: "با ایمیلی که در فرم ثبت کرده‌اید وارد پنل شوید و چالش را شروع کنید." },
+        { title: "اتصال دستگاه", text: "یک ESP32 یا هر بردی را که MQTT می‌فرستد وصل کنید، یا یک دستگاه مجازی بسازید." },
+        { title: "داشبورد و هشدار", text: "داده را در داشبورد ببینید، سنجهٔ دوم اضافه کنید و یک هشدار آزمایشی بسازید." },
+      ],
+    },
+    paths: {
+      heading: "برد دارید یا نه، می‌توانید شروع کنید",
+      real: {
+        title: "برد دارم",
+        text: "ESP32 یا هر بردی که از طریق MQTT داده می‌فرستد. هر پنج مرحله امتیاز کامل می‌گیرد.",
+        points: "تا ۱۲۰ امتیاز",
+      },
+      virtual: {
+        title: "فعلاً برد ندارم",
+        text: "در پنل یک دستگاه مجازی بسازید. پاپلی داده‌های آن را به جای شما می‌فرستد. بعداً با برد واقعی مرحله‌ها را تکرار کنید تا امتیاز کامل بگیرید.",
+        points: "تا ۶۰ امتیاز",
+      },
+    },
+    form: {
+      heading: "درخواست دسترسی زودهنگام",
+      description:
+        "دسترسی زودهنگام برای متقاضیان منتخب است و از ۱ دی ۱۴۰۵ چالش برای همه باز می‌شود. اگر انتخاب شوید، لینک صفحهٔ چالش را به همین ایمیل می‌فرستیم.",
+      name: "نام و نام خانوادگی",
+      email: "ایمیل",
+      device: "دستگاه شما",
+      deviceOptions: [
+        { value: "esp32", label: "ESP32" },
+        { value: "other-board", label: "برد دیگر با MQTT" },
+        { value: "no-board", label: "فعلاً برد ندارم" },
+      ],
+      goal: "هدف شما از شرکت در چالش",
+      goalPlaceholder: "برای نمونه پایش دمای کارگاه یا پروژهٔ دانشگاهی",
+      submit: "ارسال درخواست",
+      sending: "در حال ارسال...",
+      success: "درخواست شما ثبت شد. نتیجه را به ایمیلتان اطلاع می‌دهیم.",
+      failure: "ارسال درخواست انجام نشد. لطفاً دوباره تلاش کنید.",
+      invalidEmail: "لطفاً یک ایمیل معتبر وارد کنید.",
+    },
+    faq: {
+      heading: "پرسش‌های متداول",
+      items: [
+        {
+          q: "چه کسانی می‌توانند شرکت کنند؟",
+          a: "هر کسی که حساب پاپلی دارد. تا ۱ دی ۱۴۰۵ دسترسی فقط برای متقاضیان منتخب فرم است و از ۱ دی برای همه باز می‌شود.",
+        },
+        {
+          q: "برد ندارم. باز هم می‌توانم شرکت کنم؟",
+          a: "بله. در پنل یک دستگاه مجازی بسازید. با دستگاه مجازی تا ۶۰ امتیاز می‌گیرید و با اضافه کردن برد واقعی می‌توانید به ۱۲۰ برسید.",
+        },
+        {
+          q: "جایزه را چطور دریافت می‌کنم؟",
+          a: "کد تخفیف در صفحهٔ چالش در پنل نمایش داده می‌شود. برای دریافت آن شماره موبایل تأییدشده لازم است و هر شماره یک بار جایزه می‌گیرد.",
+        },
+        {
+          q: "امتیازها تا چه زمانی ثبت می‌شوند؟",
+          a: "تا ۱۴ دی ۱۴۰۵. کد ۸۰٪ بستهٔ AIoT پس از دریافت ۱۴ روز اعتبار دارد.",
+        },
+        {
+          q: "تعداد برندگان محدود است؟",
+          a: "خیر. هر کسی که به ۶۰ یا ۱۲۰ امتیاز برسد جایزهٔ همان مرحله را می‌گیرد.",
+        },
+        {
+          q: "اگر در مرحله‌ای گیر کنم چه کنم؟",
+          a: "هر مرحله در صفحهٔ چالش یک لینک «راهنما» به آموزش همان کار در docs.paapeli.com دارد. از همان صفحه هم می‌توانید مشکل را گزارش کنید.",
+        },
+      ],
+    },
+  },
+  en: {
+    hero: {
+      eyebrow: "Paapeli challenge",
+      title: "From your first data to a dashboard, with Paapeli",
+      description:
+        "See your device's data in Paapeli, build your own dashboard and complete the AIoT challenge step by step. Every step earns points, and points earn rewards.",
+      primary: "Request early access",
+      secondary: "What are the rewards?",
+      badge80: "80% off the AIoT package",
+      badge50: "50% off AI Inference for 3 months",
+    },
+    rewards: {
+      heading: "Two rewards, two stages",
+      subheading: "Reach 60 points for the first reward and 120 points for the second.",
+      aiot: {
+        stage: "60-point stage",
+        value: "80%",
+        title: "off the AIoT Basic package",
+        terms: "On your first Basic package purchase, usable for 14 days",
+        whatHeading: "What is it worth?",
+        what:
+          "The AIoT Basic package is a subscription to Paapeli Smart Infrastructure, the same place you complete the challenge in. With this code you buy your first package at a fifth of its price.",
+        bullets: [
+          "Connect devices over MQTT and HTTP",
+          "Dashboards, charts and alarms for your device data",
+          "Manage devices and people in your own workspace",
+        ],
+      },
+      inference: {
+        stage: "120-point stage",
+        value: "50%",
+        title: "off AI Inference for 3 months",
+        terms: "On every AI Inference package you buy for three months, with no limit on winners",
+        whatHeading: "What is AI Inference?",
+        what:
+          "AI Inference is Paapeli's AI model service. One API key gives you access to many different AI models, so you can pick the one that suits each job. With this reward, every package is half price for three months.",
+        bullets: [
+          "Text, code and embedding models in one place",
+          "An OpenAI-compatible API, so your code stays the same",
+          "A playground in the panel to try and compare models",
+        ],
+      },
+    },
+    steps: {
+      heading: "How the challenge works",
+      items: [
+        { title: "Sign in", text: "Sign in to the panel with the email you entered on the form and start the challenge." },
+        { title: "Connect a device", text: "Connect an ESP32 or any board that sends MQTT, or create a virtual device." },
+        { title: "Dashboard and alarm", text: "See the data on a dashboard, add a second metric and set up a test alarm." },
+      ],
+    },
+    paths: {
+      heading: "Start with a board or without one",
+      real: {
+        title: "I have a board",
+        text: "An ESP32 or any board that sends data over MQTT. All five steps earn full points.",
+        points: "Up to 120 points",
+      },
+      virtual: {
+        title: "No board yet",
+        text: "Create a virtual device in the panel and Paapeli sends its data for you. Redo the steps with a real board later to earn full points.",
+        points: "Up to 60 points",
+      },
+    },
+    form: {
+      heading: "Request early access",
+      description:
+        "Early access is for selected applicants, and the challenge opens to everyone on 22 December 2026. If you are selected, we email you the link to the challenge page.",
+      name: "Full name",
+      email: "Email",
+      device: "Your device",
+      deviceOptions: [
+        { value: "esp32", label: "ESP32" },
+        { value: "other-board", label: "Another board with MQTT" },
+        { value: "no-board", label: "No board yet" },
+      ],
+      goal: "What you want to build",
+      goalPlaceholder: "For example, workshop temperature monitoring or a university project",
+      submit: "Send request",
+      sending: "Sending...",
+      success: "Your request has been received. We will email you the result.",
+      failure: "Your request could not be sent. Please try again.",
+      invalidEmail: "Please enter a valid email address.",
+    },
+    faq: {
+      heading: "Frequently asked questions",
+      items: [
+        {
+          q: "Who can take part?",
+          a: "Anyone with a Paapeli account. Until 22 December 2026 access is for selected applicants only, and from then on it is open to everyone.",
+        },
+        {
+          q: "I don't have a board. Can I still take part?",
+          a: "Yes. Create a virtual device in the panel. A virtual device earns up to 60 points, and adding a real board takes you to 120.",
+        },
+        {
+          q: "How do I receive a reward?",
+          a: "The discount code appears on the challenge page in the panel. A verified mobile number is needed to receive it, and each number receives each reward once.",
+        },
+        {
+          q: "Until when are points counted?",
+          a: "Until 4 January 2027. The 80% AIoT code is valid for 14 days after you receive it.",
+        },
+        {
+          q: "Is the number of winners limited?",
+          a: "No. Everyone who reaches 60 or 120 points receives that stage's reward.",
+        },
+        {
+          q: "What if I get stuck on a step?",
+          a: "Every step on the challenge page has a Guide link to the tutorial for that task on docs.paapeli.com. You can also report a problem from the same page.",
+        },
+      ],
+    },
+  },
+  ar: {
+    hero: {
+      eyebrow: "تحدي Paapeli",
+      title: "من أول بيانات إلى لوحة المعلومات، مع Paapeli",
+      description:
+        "شاهد بيانات جهازك في Paapeli، وابنِ لوحة معلوماتك، وأكمل تحدي AIoT خطوة بخطوة. كل خطوة تمنحك نقاطاً، والنقاط تمنحك الجوائز.",
+      primary: "طلب الوصول المبكر",
+      secondary: "ما الجوائز؟",
+      badge80: "خصم ٨٠٪ على باقة AIoT",
+      badge50: "خصم ٥٠٪ على AI Inference لثلاثة أشهر",
+    },
+    rewards: {
+      heading: "جائزتان ومرحلتان",
+      subheading: "تحصل على الجائزة الأولى عند ٦٠ نقطة وعلى الثانية عند ١٢٠ نقطة.",
+      aiot: {
+        stage: "مرحلة ٦٠ نقطة",
+        value: "٨٠٪",
+        title: "خصم على الباقة الأساسية من AIoT",
+        terms: "على أول شراء للباقة الأساسية، صالح لمدة ١٤ يوماً",
+        whatHeading: "ما قيمة هذه الجائزة؟",
+        what:
+          "الباقة الأساسية من AIoT اشتراك في البنية التحتية الذكية من Paapeli، وهي البيئة نفسها التي تُنجز فيها التحدي. بهذا الرمز تشتري أول باقة بخُمس سعرها.",
+        bullets: [
+          "ربط الأجهزة عبر MQTT وHTTP",
+          "لوحات معلومات ومخططات وإنذارات لبيانات أجهزتك",
+          "إدارة الأجهزة والمستخدمين في مساحة عملك",
+        ],
+      },
+      inference: {
+        stage: "مرحلة ١٢٠ نقطة",
+        value: "٥٠٪",
+        title: "خصم على AI Inference لثلاثة أشهر",
+        terms: "على كل باقات AI Inference التي تشتريها خلال ثلاثة أشهر، دون حد لعدد الفائزين",
+        whatHeading: "ما هو AI Inference؟",
+        what:
+          "AI Inference خدمة نماذج الذكاء الاصطناعي من Paapeli. بمفتاح API واحد تصل إلى نماذج ذكاء اصطناعي مختلفة وتختار الأنسب لكل عمل. بهذه الجائزة تشتري كل الباقات بنصف السعر طوال ثلاثة أشهر.",
+        bullets: [
+          "نماذج النص والبرمجة والتضمين في مكان واحد",
+          "واجهة API متوافقة مع OpenAI دون تغيير في الكود",
+          "بيئة تجربة في اللوحة لتجربة النماذج ومقارنتها",
+        ],
+      },
+    },
+    steps: {
+      heading: "كيف يسير التحدي؟",
+      items: [
+        { title: "تسجيل الدخول", text: "سجّل الدخول إلى اللوحة بالبريد الذي أدخلته في النموذج وابدأ التحدي." },
+        { title: "ربط جهاز", text: "اربط ESP32 أو أي لوحة ترسل عبر MQTT، أو أنشئ جهازاً افتراضياً." },
+        { title: "لوحة معلومات وإنذار", text: "شاهد البيانات في لوحة معلومات، وأضف مقياساً ثانياً، وأنشئ إنذاراً تجريبياً." },
+      ],
+    },
+    paths: {
+      heading: "ابدأ بلوحة أو من دونها",
+      real: {
+        title: "لديّ لوحة",
+        text: "ESP32 أو أي لوحة ترسل البيانات عبر MQTT. تحصل الخطوات الخمس على نقاطها كاملة.",
+        points: "حتى ١٢٠ نقطة",
+      },
+      virtual: {
+        title: "لا أملك لوحة بعد",
+        text: "أنشئ جهازاً افتراضياً في اللوحة وسترسل Paapeli بياناته نيابة عنك. كرّر الخطوات لاحقاً بلوحة حقيقية لتحصل على النقاط كاملة.",
+        points: "حتى ٦٠ نقطة",
+      },
+    },
+    form: {
+      heading: "طلب الوصول المبكر",
+      description:
+        "الوصول المبكر للمتقدمين المختارين، ويُفتح التحدي للجميع في ٢٢ ديسمبر ٢٠٢٦. إذا اختيرت، نرسل رابط صفحة التحدي إلى هذا البريد.",
+      name: "الاسم الكامل",
+      email: "البريد الإلكتروني",
+      device: "جهازك",
+      deviceOptions: [
+        { value: "esp32", label: "ESP32" },
+        { value: "other-board", label: "لوحة أخرى تدعم MQTT" },
+        { value: "no-board", label: "لا أملك لوحة بعد" },
+      ],
+      goal: "ما الذي تريد بناءه",
+      goalPlaceholder: "مثلاً مراقبة حرارة الورشة أو مشروع جامعي",
+      submit: "إرسال الطلب",
+      sending: "جارٍ الإرسال...",
+      success: "تم استلام طلبك. سنرسل النتيجة إلى بريدك الإلكتروني.",
+      failure: "تعذّر إرسال الطلب. يرجى المحاولة مرة أخرى.",
+      invalidEmail: "يرجى إدخال بريد إلكتروني صالح.",
+    },
+    faq: {
+      heading: "الأسئلة الشائعة",
+      items: [
+        {
+          q: "من يمكنه المشاركة؟",
+          a: "كل من لديه حساب في Paapeli. حتى ٢٢ ديسمبر ٢٠٢٦ يقتصر الوصول على المتقدمين المختارين، ثم يُفتح للجميع.",
+        },
+        {
+          q: "لا أملك لوحة. هل يمكنني المشاركة؟",
+          a: "نعم. أنشئ جهازاً افتراضياً في اللوحة. يحصل الجهاز الافتراضي على ٦٠ نقطة كحد أقصى، وبإضافة لوحة حقيقية تصل إلى ١٢٠.",
+        },
+        {
+          q: "كيف أستلم الجائزة؟",
+          a: "يظهر رمز الخصم في صفحة التحدي في اللوحة. يلزم رقم جوال مؤكد لاستلامه، وكل رقم يستلم كل جائزة مرة واحدة.",
+        },
+        {
+          q: "حتى متى تُحتسب النقاط؟",
+          a: "حتى ٤ يناير ٢٠٢٧. رمز خصم ٨٠٪ على AIoT صالح لمدة ١٤ يوماً بعد استلامه.",
+        },
+        {
+          q: "هل عدد الفائزين محدود؟",
+          a: "لا. كل من يصل إلى ٦٠ أو ١٢٠ نقطة يحصل على جائزة تلك المرحلة.",
+        },
+        {
+          q: "ماذا لو توقفت عند خطوة؟",
+          a: "لكل خطوة في صفحة التحدي رابط «الدليل» إلى شرح تلك المهمة في docs.paapeli.com. ويمكنك أيضاً الإبلاغ عن مشكلة من الصفحة نفسها.",
+        },
+      ],
+    },
+  },
+};

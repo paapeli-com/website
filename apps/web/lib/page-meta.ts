@@ -37,6 +37,23 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
         "ابنِ بنية إنترنت الأشياء واربطها وأدِرها بذكاء مع منصة بابيلي السحابية: إدارة الأجهزة، والمراقبة والتحليلات اللحظية، وتحديثات OTA الآمنة عن بُعد.",
     },
   },
+  "/aiot-challenge": {
+    en: {
+      title: "AIoT challenge: from sensor to dashboard",
+      description:
+        "Connect a device to Paapeli, build a dashboard and an alarm, and earn 80% off the AIoT Basic package and 50% off AI Inference for three months.",
+    },
+    fa: {
+      title: "چالش AIoT پاپلی: از سنسور تا داشبورد",
+      description:
+        "دستگاه خود را به پاپلی وصل کنید، داشبورد و هشدار بسازید و ۸۰٪ تخفیف بستهٔ پایهٔ AIoT و ۵۰٪ تخفیف سه‌ماههٔ AI Inference بگیرید.",
+    },
+    ar: {
+      title: "تحدي AIoT من Paapeli: من المستشعر إلى لوحة المعلومات",
+      description:
+        "اربط جهازك بـ Paapeli، وابنِ لوحة معلومات وإنذاراً، واحصل على خصم ٨٠٪ على الباقة الأساسية من AIoT وخصم ٥٠٪ على AI Inference لثلاثة أشهر.",
+    },
+  },
   "/aiot-platform": {
     en: {
       title: "The Paapeli AIoT platform",
