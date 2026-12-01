@@ -28,11 +28,21 @@ import { useAppLanguage } from "@/shared/i18n/appLanguage";
    one product: which product to open is the first thing Home asks. */
 const DEFAULT_REDIRECT = "/Home";
 
-/** Where to land after signing in — never back onto this page. */
+/** Where to land after signing in: a path on this site only, never back onto this page.
+    Anything else (another site, "//host", "javascript:") would turn a sign-in link into
+    a redirect to a lookalike page, or run script here with the fresh session. */
 function redirectTarget(): string {
   const target = new URLSearchParams(window.location.search).get("redirect");
-  if (!target || target.startsWith("/login")) return DEFAULT_REDIRECT;
-  return target;
+  if (!target || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) {
+    return DEFAULT_REDIRECT;
+  }
+  try {
+    const url = new URL(target, window.location.origin);
+    if (url.origin !== window.location.origin || url.pathname.startsWith("/login")) return DEFAULT_REDIRECT;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return DEFAULT_REDIRECT;
+  }
 }
 
 const Mark = () => (
@@ -337,7 +347,11 @@ export default function LoginPage() {
       window.location.href = redirectTarget();
     } catch (err) {
       const status = (err as { response?: { status?: number } })?.response?.status;
-      setError(status === 401 ? copy.errInvalidCredentials : copy.errSignInFailed);
+      setError(
+        status === 401 ? copy.errInvalidCredentials
+          : status === 429 ? copy.errTooManySignIns
+          : copy.errSignInFailed,
+      );
     } finally {
       setBusy(false);
     }
@@ -566,7 +580,11 @@ export default function LoginPage() {
     <div className="min-h-screen bg-muted/40">
       <SiteNav />
       <main className="flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[420px] rounded-2xl border border-border bg-card p-8 shadow-xl">
+        {/* data-uniform-type: one type scale for sign-in, sign-up, reset and two-factor in every
+            language. Without it the Persian and Arabic marketing rules in index.css set each <p>
+            at 1rem and each <div> at 0.945rem over text-sm, so the steps written in paragraphs
+            (reset above all) read a size larger than sign-in. */}
+        <div data-uniform-type className="w-full max-w-[420px] rounded-2xl border border-border bg-card p-8 shadow-xl">
           <div className="mb-5 flex justify-center">
             <Mark />
           </div>
