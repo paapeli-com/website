@@ -16,6 +16,17 @@ import { cloudManagementNav } from "@/shell/nav/cloudManagementNav";
 import { AI_INFERENCE_BASE, aiInferenceNav } from "@/shell/nav/aiInferenceNav";
 import { CLOUD_SERVER_BASE, cloudServerNav } from "@/shell/nav/cloudServerNav";
 import { homeNav } from "@/shell/nav/homeNav";
+import { ChallengeStrip } from "@/features/challenge/components";
+
+/* Each AIoT product's overview, where the challenge strip shows: Smart
+   Infrastructure's own page, Fleet Management's live map and Smart
+   Greenhouse's greenhouses (its overview redirects there). An optional
+   language segment may follow the product root. */
+const CHALLENGE_STRIP_PATHS = [
+  new RegExp(`^${solutionPath("SmartFactory")}(/(en|fa|ar))?/?$`, "i"),
+  new RegExp(`^${solutionPath("GPSTracking")}(/(en|fa|ar))?/?$`, "i"),
+  new RegExp(`^${solutionPath("SmartGreenhouse")}(/(en|fa|ar))?/greenhouses/?$`, "i"),
+];
 
 /* Persistent shell: header on top, [sidebar | content] below. The sidebar's
    item set follows whichever solution's URL prefix is currently active —
@@ -122,6 +133,7 @@ export function Layout() {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          {CHALLENGE_STRIP_PATHS.some((re) => re.test(location.pathname)) && <ChallengeStrip />}
           <main className="flex-1">
             <Outlet />
           </main>
