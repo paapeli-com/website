@@ -135,7 +135,7 @@ const getDeviceMeta = (device: Device, t: (k: any) => string, language: string) 
     lastValue: noData,
     location: device.location || noData,
     // A dash when the device does not sit behind a gateway.
-    gateway: device.gateway || "—",
+    gateway: device.gateway || "-",
     // The device-type key the device was created with (see DeviceForm step 1).
     deviceType: (device as any).type || fallback.general,
     tags: device.tags ? device.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [],
@@ -161,10 +161,11 @@ const formatRelative = (iso: string | undefined, t: (k: any) => string, fmt?: (n
   return formatDate(iso);
 };
 
-const ExpandField = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-lg border bg-background px-4 py-3 text-center">
-    <div className="text-xs text-muted-foreground mb-1">{label}</div>
-    <div className="text-sm font-medium truncate">{value}</div>
+/* Same scale as the dashboard cards: a small muted label over a text-sm value. */
+const ExpandField = ({ label, value, mono }: { label: string; value: string; mono?: boolean }) => (
+  <div className="min-w-0 rounded-lg border bg-background px-3 py-2">
+    <div className="text-xs text-muted-foreground">{label}</div>
+    <div className={`mt-0.5 truncate text-sm font-medium ${mono ? "font-mono text-xs" : ""}`} dir={mono ? "ltr" : undefined} title={value}>{value}</div>
   </div>
 );
 
@@ -807,16 +808,16 @@ const Devices = () => {
                           </TableRow>
                           {isExpanded && (
                             <TableRow key={`${rowKey}-expand`} className="bg-muted/20 hover:bg-muted/20">
-                              <TableCell colSpan={8} className="p-4">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                  <ExpandField label={t("deviceId")} value={deviceId || t('noData')} />
+                              <TableCell colSpan={8} className="p-3" data-uniform-type>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                  <ExpandField label={t("deviceId")} value={deviceId || t('noData')} mono={!!deviceId} />
                                   <ExpandField label={t("deviceTypeLabel")} value={meta.deviceType} />
                                   <ExpandField label={t("gateway")} value={meta.gateway} />
                                   <ExpandField label={t("channels")} value={meta.channels} />
                                 </div>
-                                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-                                  <div className="rounded-lg border bg-background px-4 py-3">
-                                    <div className="text-xs text-muted-foreground mb-2">{t("tagsLabel")}</div>
+                                <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2">
+                                  <div className="rounded-lg border bg-background px-3 py-2">
+                                    <div className="text-xs text-muted-foreground mb-1">{t("tagsLabel")}</div>
                                     {meta.tags.length > 0 ? (
                                       <div className="flex flex-wrap gap-2">
                                         {meta.tags.map((tag) => (
@@ -824,17 +825,17 @@ const Devices = () => {
                                         ))}
                                       </div>
                                     ) : (
-                                      <div className="text-xs text-muted-foreground italic">—</div>
+                                      <div className="text-xs text-muted-foreground">-</div>
                                     )}
                                   </div>
                                   {/* Always shown: the list endpoint doesn't return the
                                       description yet, so it reads "No data" until it does. */}
-                                  <div className="rounded-lg border bg-background px-4 py-3">
-                                    <div className="text-xs text-muted-foreground mb-2">{t("descriptionLabel")}</div>
+                                  <div className="rounded-lg border bg-background px-3 py-2">
+                                    <div className="text-xs text-muted-foreground mb-1">{t("descriptionLabel")}</div>
                                     {meta.description ? (
                                       <div dir="auto" className={`text-sm whitespace-pre-wrap break-words ${persianTextClass(meta.description)}`}>{meta.description}</div>
                                     ) : (
-                                      <div className="text-xs text-muted-foreground italic">{t("noData")}</div>
+                                      <div className="text-xs text-muted-foreground">{t("noData")}</div>
                                     )}
                                   </div>
                                 </div>
