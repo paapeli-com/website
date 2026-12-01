@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { isStaleChunkError, reloadForNewBuild } from "./staleBuild";
 
 interface Props {
   name: string;
@@ -9,14 +10,21 @@ interface State {
   error: Error | null;
 }
 
-/* One feature throwing while it renders shouldn't blank the whole shell —
+/* One feature throwing while it renders shouldn't blank the whole shell:
    show an inline message instead.
 
-   Note this no longer has to cope with a feature failing to *load*: features
-   are build-time lazy imports resolved from this app's own bundle, not
-   remoteEntry.js fetched cross-origin at runtime, so there is no network
-   round-trip left to fail. That's what retired lib/remote.ts and its retry
-   machinery. */
+   A feature can also fail to *load*: each is a lazy chunk with a per-build
+   name, and a tab open across a deploy asks for the old one, which is gone.
+   That error reloads to the new build (see staleBuild.ts) instead of asking
+   the user to refresh. */
+
+/** The page's language, read from <html lang>: this boundary sits outside the i18n hooks. */
+function message(name: string) {
+  const lang = typeof document === "undefined" ? "en" : document.documentElement.lang;
+  if (lang === "fa") return { text: `مشکلی در ${name} پیش آمد.`, retry: "تلاش دوباره" };
+  if (lang === "ar") return { text: `حدث خطأ في ${name}.`, retry: "إعادة المحاولة" };
+  return { text: `Something went wrong in ${name}.`, retry: "Try again" };
+}
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
 
@@ -25,6 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error) {
+    if (isStaleChunkError(error) && reloadForNewBuild()) return;
     console.error(`[panel] "${this.props.name}" crashed while rendering:`, error);
   }
 
@@ -32,13 +41,13 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.error) {
       return (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-          <p className="text-sm font-medium text-foreground">Something went wrong in {this.props.name}.</p>
+          <p className="text-sm font-medium text-foreground">{message(this.props.name).text}</p>
           <button
             type="button"
-            onClick={() => this.setState({ error: null })}
+            onClick={() => (isStaleChunkError(this.state.error) ? window.location.reload() : this.setState({ error: null }))}
             className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90"
           >
-            Try again
+            {message(this.props.name).retry}
           </button>
         </div>
       );

@@ -1,7 +1,6 @@
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { CheckCircle2, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
 import { useGetMyPhoneQuery } from "@paapeli/api";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/factory/components/ui/select";
 import { solutionPath } from "@paapeli/brand/config";
 import { toast } from "@/shared/lib/toast";
 import { formatDate } from "@/shared/lib/formatDate";
@@ -58,16 +57,20 @@ export default function ChallengePage() {
         <FlaskConical className="size-4" />
         <span className="font-semibold">{t("Preview data")}</span>
         <span className="hidden md:inline">{t("Staging only: the campaign service isn't connected yet. Pick a state to preview.")}</span>
-        <Select value={preview} onValueChange={(v) => setPreview(v as Preview)}>
-          <SelectTrigger className="ms-auto h-8 w-auto min-w-[160px] gap-2 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
+        {/* A plain select with its own chevron: the factory Select reads the
+            factory's language context, which this page (under Home) is outside of. */}
+        <div className="relative ms-auto">
+          <select
+            value={preview}
+            onChange={(e) => setPreview(e.target.value as Preview)}
+            className="h-8 min-w-[160px] appearance-none rounded-lg border border-border bg-card pe-8 ps-3 text-xs text-foreground outline-none focus:border-primary"
+          >
             {PREVIEWS.map((p) => (
-              <SelectItem key={p} value={p} className="text-xs">{t(PREVIEW_LABEL[p])}</SelectItem>
+              <option key={p} value={p}>{t(PREVIEW_LABEL[p])}</option>
             ))}
-          </SelectContent>
-        </Select>
+          </select>
+          <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        </div>
       </div>
 
       {!view.invited ? (
