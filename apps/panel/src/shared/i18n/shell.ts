@@ -27,7 +27,7 @@ const fa: Record<string, string> = {
   Assets: "دارایی‌ها",
   Devices: "دستگاه‌ها",
   Gateways: "گیت‌وی‌ها",
-  Location: "موقعیت",
+  Location: "مکان",
   Alarm: "هشدار",
   Alarms: "هشدارها",
   "AI & Analytics": "هوش مصنوعی و تحلیل",

@@ -38,7 +38,7 @@ const items = [
     ],
   },
   { title: "Dashboards", icon: LayoutDashboard, path: p("/dashboard") },
-  { title: "Location", icon: MapPin, path: p("/locations") },
+  { title: "Locations", icon: MapPin, path: p("/locations") },
   { title: "Alarm", icon: Bell, path: p("/alarms") },
   {
     title: "AI & Analytics",

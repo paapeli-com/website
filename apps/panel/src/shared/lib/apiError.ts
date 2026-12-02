@@ -53,6 +53,10 @@ export function apiProblem(error: unknown): {
 
 export function apiErrorMessage(error: unknown, fallback: string): string {
   const data = (error as { response?: { data?: ProblemDetail } })?.response?.data;
-  if (!data) return fallback;
-  return asText(data.detail) ?? asText(data.message) ?? asText(data.title) ?? fallback;
+  const said = data && (asText(data.detail) ?? asText(data.message) ?? asText(data.title));
+  if (said) return said;
+  /* Nothing to quote: the status at least tells a refusal (403) from a fault
+     (500) when the reader reports it. */
+  const status = (error as { response?: { status?: number } })?.response?.status;
+  return status ? `${fallback} (${status})` : fallback;
 }

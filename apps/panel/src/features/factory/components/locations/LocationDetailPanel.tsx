@@ -11,14 +11,6 @@ import {
 } from "@/features/factory/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/features/factory/components/ui/tabs";
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/features/factory/components/ui/breadcrumb";
-import {
   MapPin,
   Plus,
   ArrowRight,
@@ -31,6 +23,8 @@ import {
 import type { TreeNode } from "./LocationTreeNode";
 import { useState, useMemo } from "react";
 import { nodeDisplayName, localizedKindLabel } from "@/features/factory/lib/locationLabels";
+import { tagText } from "@/features/factory/lib/locationLabels";
+import { assetTypeLabel } from "@/features/factory/i18n/solutionText";
 import { formatRelativeTime } from "@/features/factory/lib/relativeTime";
 
 export interface AssetPreview {
@@ -45,16 +39,17 @@ export interface AssetPreview {
 
 interface LocationDetailPanelProps {
   node: TreeNode | null;
-  ancestry: TreeNode[]; // root → ... → node (excluding org root)
-  assets: AssetPreview[]; // preview list (up to 5)
+  /** Every device here and below, newest first; the panel lists the first ten. */
+  assets: AssetPreview[];
   totalAssetCount: number;
   parentNode: TreeNode | null;
   onAddAsset: () => void;
   onViewAllAssets: () => void;
   onNavigateAsset: (assetId: string) => void;
-  onSelectAncestor: (node: TreeNode) => void;
   onEditLabel: () => void;
 }
+
+const PREVIEW_COUNT = 10;
 
 const fmtType = (t: (k: any) => string, type: string) => {
   switch (type) {
@@ -76,17 +71,15 @@ const kindIcon = (kind: AssetPreview["kind"]) => {
 
 export const LocationDetailPanel = ({
   node,
-  ancestry,
   assets,
   totalAssetCount,
   parentNode,
   onAddAsset,
   onViewAllAssets,
   onNavigateAsset,
-  onSelectAncestor,
   onEditLabel,
 }: LocationDetailPanelProps) => {
-  const { t, isRTL, formatNumber } = useLanguage();
+  const { t, isRTL, formatNumber, language } = useLanguage();
   /* Devices is the landing tab now that "All Assets" is gone. The total it
      replaced is still shown, as the Total assets context card above. */
   const [tab, setTab] = useState<"device" | "gateway" | "other">("device");
@@ -120,40 +113,15 @@ export const LocationDetailPanel = ({
   };
 
   return (
-    <div className="p-6 space-y-5" dir={isRTL ? "rtl" : "ltr"}>
-      {/* Breadcrumbs */}
-      {ancestry.length > 0 && (
-        <Breadcrumb>
-          <BreadcrumbList>
-            {ancestry.map((n, i) => (
-              <span key={n.id} className="flex items-center gap-1.5">
-                <BreadcrumbItem>
-                  {i === ancestry.length - 1 ? (
-                    <BreadcrumbPage className="font-medium">{nodeDisplayName(n, t)}</BreadcrumbPage>
-                  ) : (
-                    <BreadcrumbLink
-                      className="cursor-pointer"
-                      onClick={() => onSelectAncestor(n)}
-                    >
-                      {nodeDisplayName(n, t)}
-                    </BreadcrumbLink>
-                  )}
-                </BreadcrumbItem>
-                {i < ancestry.length - 1 && <BreadcrumbSeparator />}
-              </span>
-            ))}
-          </BreadcrumbList>
-        </Breadcrumb>
-      )}
-
+    <div className="p-4 space-y-4" dir={isRTL ? "rtl" : "ltr"}>
       {/* Context cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <ContextCard label={t("locationType")} value={fmtType(t, node.type)} />
-        <ContextCard label={t("parentLocation")} value={parentNode ? nodeDisplayName(parentNode, t) : t("rootOrganization")} />
+        <ContextCard label={t("locationType")} value={node.type === "organization" ? t("rootBranch") : assetTypeLabel(node.assetType ?? "", fmtType(t, node.type), language)} />
+        <ContextCard label={t("parentLocation")} value={parentNode ? nodeDisplayName(parentNode, t) : "-"} />
         <ContextCard label={t("totalAssets")} value={formatNumber(totalAssetCount)} />
-        <ContextCard label={t("lastUpdated")} value={"—"} />
+        <ContextCard label={t("lastUpdated")} value={node.updatedAt ? formatRelativeTime(node.updatedAt, t, formatNumber) : "-"} />
         <LabelCard
-          label={node.label}
+          label={tagText(node, t)}
           onEdit={onEditLabel}
           editable={node.type !== "organization"}
         />
@@ -220,7 +188,7 @@ export const LocationDetailPanel = ({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.slice(0, 5).map((a) => (
+                {filtered.slice(0, PREVIEW_COUNT).map((a) => (
                   <TableRow
                     key={a.id}
                     className="cursor-pointer"
@@ -278,20 +246,25 @@ const LabelCard = ({
   editable: boolean;
 }) => {
   const { t, isRTL } = useLanguage();
-  const value = label?.trim();
+  const tags = (label ?? "").split(/[,،]/).map((v) => v.trim()).filter(Boolean);
 
   const content = (
     <>
       <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
         <Tag className="h-3.5 w-3.5" />
-        {t("label")}
+        {t("tagsLabel")}
       </div>
-      <div
-        className={`text-sm font-semibold truncate ${value ? "" : "text-muted-foreground"}`}
-        title={value || undefined}
-      >
-        {value || "\u2014"}
-      </div>
+      {tags.length > 0 ? (
+        <div className="flex flex-wrap gap-1">
+          {tags.map((tag) => (
+            <span key={tag} className="max-w-full truncate rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary" title={tag}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className="text-sm text-muted-foreground">-</div>
+      )}
     </>
   );
 

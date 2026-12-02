@@ -70,8 +70,7 @@ export const AddNodeDialog = ({ open, onOpenChange, workspaceId, productKey, par
         parentAssetId: parentId,
         name: name.trim(),
         type,
-        // The API requires a label; default it to the name when left blank.
-        label: label.trim() || name.trim(),
+        ...(label.trim() ? { label: label.trim() } : {}),
       },
       {
         onSuccess: () => {
@@ -82,7 +81,7 @@ export const AddNodeDialog = ({ open, onOpenChange, workspaceId, productKey, par
           onOpenChange(false);
         },
         onError: (error) => {
-          toast.error(apiErrorMessage(error, "Failed to create asset"));
+          toast.error(apiErrorMessage(error, t("failedToCreateNode")));
         },
       }
     );
@@ -128,11 +127,11 @@ export const AddNodeDialog = ({ open, onOpenChange, workspaceId, productKey, par
             />
           </div>
           <div className="space-y-2">
-            <FieldLabel optional className="mb-0">{t("label")}</FieldLabel>
+            <FieldLabel optional className="mb-0">{t("tagsLabel")}</FieldLabel>
             <Input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder={t("enterLabel")}
+              placeholder={t("enterTagsComma")}
               onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             />
           </div>

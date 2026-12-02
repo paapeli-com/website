@@ -52,6 +52,20 @@ export const nodeDisplayName = (
 ): string =>
   node.type === "organization" ? ROOT_LOCATION_NAME : localizedNodeName(node.id, node.name, t);
 
+/**
+ * A node's tags as shown. The server gives the root a fixed "ROOT_LABEL", which
+ * means nothing to a reader; and nodes made before tags were optional carry
+ * their own name as a label, which is not a tag.
+ */
+export const tagText = (
+  node: { name: string; type: string; label?: string },
+  t: (k: any) => string,
+): string => {
+  if (node.type === "organization") return t("rootBranch");
+  const label = node.label?.trim() ?? "";
+  return label === node.name.trim() ? "" : label;
+};
+
 export const localizedKindLabel = (
   kind: "device" | "gateway" | "other",
   t: (k: any) => string,

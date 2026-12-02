@@ -22,10 +22,12 @@ interface DeleteNodeDialogProps {
   /** Only used to target cache invalidation on success, if known. */
   parentId?: string | null;
   nodeName: string;
+  /** The server refuses to delete a node that still holds anything. */
+  notEmpty?: boolean;
   onConfirm: () => void;
 }
 
-export const DeleteNodeDialog = ({ open, onOpenChange, workspaceId, productKey, nodeId, parentId, nodeName, onConfirm }: DeleteNodeDialogProps) => {
+export const DeleteNodeDialog = ({ open, onOpenChange, workspaceId, productKey, nodeId, parentId, nodeName, notEmpty = false, onConfirm }: DeleteNodeDialogProps) => {
   const { t } = useLanguage();
   const deleteAsset = useDeleteAssetMutation();
 
@@ -51,7 +53,7 @@ export const DeleteNodeDialog = ({ open, onOpenChange, workspaceId, productKey, 
         <AlertDialogHeader>
           <AlertDialogTitle>{t("confirmDelete")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t("confirmDeleteNode")}
+            {t(notEmpty ? "deleteNodeNotEmpty" : "confirmDeleteNode")}
             <br />
             <strong className="text-foreground mt-1 inline-block">{nodeName}</strong>
           </AlertDialogDescription>
@@ -64,7 +66,7 @@ export const DeleteNodeDialog = ({ open, onOpenChange, workspaceId, productKey, 
               e.preventDefault();
               handleConfirm();
             }}
-            disabled={!nodeId || deleteAsset.isPending}
+            disabled={!nodeId || notEmpty || deleteAsset.isPending}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2"
           >
             {deleteAsset.isPending && (

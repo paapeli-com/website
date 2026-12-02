@@ -37,6 +37,9 @@ export interface TreeNode {
   assetType?: string;
   /** Server-side asset label, edited via the asset edit endpoint. */
   label?: string;
+  /** Sent back with every edit: the endpoint replaces the whole record. */
+  description?: string;
+  updatedAt?: string;
   children?: TreeNode[];
   /** Direct (non-recursive) asset/device count attached to this node */
   directAssetCount?: number;
@@ -101,37 +104,40 @@ const iconForAssetType = (assetType: string) => {
   return <Plus className="h-3.5 w-3.5" />;
 };
 
-/* The "Add <type>" entries, one per asset type the server allows under this
-   node. Split into its own component so the allowed-children request fires
-   when a menu opens rather than for every node in the tree — Radix keeps the
-   menu content unmounted while closed. */
-const AddChildMenuItems = ({
+/* The row's "+": one entry per asset type the server allows under this node.
+   Nothing fits under a leaf, so it has no "+"; its place is kept, so every
+   row's "..." stays in one column. The allowed types are cached per parent
+   type, so a tree of any size asks once for each of its few types. */
+const AddChildButton = ({
   productKey,
   node,
   onAddChild,
-  showSeparator,
-}: Pick<LocationTreeNodeProps, "productKey" | "node" | "onAddChild"> & {
-  /** Whether entries follow these in the menu, and so need a divider. */
-  showSeparator: boolean;
-}) => {
-  const { t, language } = useLanguage();
-  const { options, isLoading } = useAllowedChildTypes(productKey, node.assetType);
-
-  if (isLoading) {
-    return <DropdownMenuItem disabled>{t("loading")}</DropdownMenuItem>;
-  }
-  if (options.length === 0) return null;
-
+}: Pick<LocationTreeNodeProps, "productKey" | "node" | "onAddChild">) => {
+  const { t, language, isRTL } = useLanguage();
+  const { options } = useAllowedChildTypes(productKey, node.assetType);
+  if (options.length === 0) return <span className="h-6 w-6 shrink-0" aria-hidden />;
   return (
-    <>
-      {options.map((opt) => (
-        <DropdownMenuItem key={opt.assetType} onClick={() => onAddChild(node, opt.assetType)}>
-          {iconForAssetType(opt.assetType)}
-          {`${t("add")} ${assetTypeLabel(opt.assetType, opt.label, language)}`}
-        </DropdownMenuItem>
-      ))}
-      {showSeparator && <DropdownMenuSeparator />}
-    </>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("addChild")}
+          title={t("addChild")}
+          className="h-6 w-6 shrink-0 text-primary hover:text-primary"
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align={isRTL ? "start" : "end"} className="w-44 bg-popover z-50">
+        {options.map((opt) => (
+          <DropdownMenuItem key={opt.assetType} onClick={() => onAddChild(node, opt.assetType)}>
+            {iconForAssetType(opt.assetType)}
+            {`${t("add")} ${assetTypeLabel(opt.assetType, opt.label, language)}`}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
 
@@ -247,7 +253,7 @@ export const LocationTreeNode = ({
               if (hasChildren && !isExpanded) onToggle(node.id);
             }}
             dir={isRTL ? "rtl" : "ltr"}
-            className={`flex-1 flex items-center gap-2 py-1.5 pe-2 min-w-0 cursor-pointer ${isRTL ? "text-right text-[15px]" : "text-left text-sm"}`}
+            className={`flex-1 flex items-center gap-2 py-1.5 pe-2 min-w-0 cursor-pointer text-start text-sm`}
           >
             {/* The chevron column doubles as the top of this node's own spine:
                 when expanded, a vertical drops from just under the glyph to the
@@ -285,61 +291,53 @@ export const LocationTreeNode = ({
               {renderName()}
             </span>
             {count > 0 && (
-              <span className={`text-muted-foreground shrink-0 tabular-nums ${isRTL ? "text-xs" : "text-[11px]"}`}>
+              <span className={`text-muted-foreground shrink-0 tabular-nums text-xs`}>
                 ({formatNumber(count)})
               </span>
             )}
             <span className="flex-1" />
           </div>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Actions"
-                className={`h-6 w-6 opacity-0 group-hover:opacity-100 shrink-0 transition-opacity ${isRTL ? "ml-1 mr-0" : "mr-1 ml-0"}`}
-              >
-                <MoreHorizontal className="h-3.5 w-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align={isRTL ? "start" : "end"} className="w-44 bg-popover z-50">
-              {/* Add actions — the set comes from the product's asset-type graph */}
-              <AddChildMenuItems
-                productKey={productKey}
-                node={node}
-                onAddChild={onAddChild}
-                showSeparator={node.type !== "organization"}
-              />
-
-              {/* The product root asset is immutable server-side, so it only
-                  offers the add actions above. */}
-              {node.type !== "organization" && (
-                <>
-                  <DropdownMenuItem onClick={() => onRename(node)}>
-                    <Pencil className="h-3.5 w-3.5" />
-                    {t("rename")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onEditLabel(node)}>
-                    <Tag className="h-3.5 w-3.5" />
-                    {t("editLabel")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onDuplicate(node)}>
-                    <Copy className="h-3.5 w-3.5" />
-                    {t("duplicate")}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => onDelete(node)}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    {t("delete")}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <AddChildButton productKey={productKey} node={node} onAddChild={onAddChild} />
+          {/* The product root asset is immutable server-side, so it has no menu. */}
+          {node.type === "organization" ? (
+            <span className="h-6 w-6 me-1 shrink-0" aria-hidden />
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("actions")}
+                  className="h-6 w-6 me-1 shrink-0 text-muted-foreground"
+                >
+                  <MoreHorizontal className="h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align={isRTL ? "start" : "end"} className="w-44 bg-popover z-50">
+                <DropdownMenuItem onClick={() => onRename(node)}>
+                  <Pencil className="h-3.5 w-3.5" />
+                  {t("rename")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onEditLabel(node)}>
+                  <Tag className="h-3.5 w-3.5" />
+                  {t("editLabel")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onDuplicate(node)}>
+                  <Copy className="h-3.5 w-3.5" />
+                  {t("duplicate")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => onDelete(node)}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {t("delete")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
       {hasChildren && isExpanded && node.children!.map((child, i) => (

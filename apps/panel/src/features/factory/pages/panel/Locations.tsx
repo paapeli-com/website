@@ -35,15 +35,16 @@ import { queryLoad, usePageLoad } from "@/shared/hooks/usePageLoad";
 import { LoadFailed } from "@/shared/components/LoadFailed";
 import { currentProductKey } from "@/features/factory/lib/product";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
-import { nodeDisplayName } from "@/features/factory/lib/locationLabels";
+import { nodeDisplayName, tagText } from "@/features/factory/lib/locationLabels";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import {
   useProvisionAssetRootMutation,
   useCreateProductAssetTypeMutation,
   useCreateAssetChildMutation,
-  useGetAssetDevicesQuery,
 } from "@paapeli/api";
 import { useGetProductAssetTreeQuery, type ProductAssetTreeNode } from "@/features/factory/hooks/useProductAssetTree";
+import { useAllDevices } from "@/features/factory/hooks/useAllDevices";
+import { ROOT_LOCATION_NAME } from "@/features/factory/hooks/useAssetLocations";
 import { apiErrorMessage } from "@/shared/lib/apiError";
 
 
@@ -52,7 +53,7 @@ import { apiErrorMessage } from "@/shared/lib/apiError";
 // keyed off a known set, so we canonicalize for those. Recognized types are kept
 // as-is; anything else is inferred from the node's depth, following the fixed
 // hierarchy: root(0) → Location(1) → Unit/Area(2) → Asset(3+).
-// The raw type is kept on the node as `assetType` — the "..." add menu and the
+// The raw type is kept on the node as `assetType` — the "+" menu and the
 // Add dialog read the real asset-type graph from the server off it.
 const CANONICAL_TYPES = new Set(["organization", "location", "area", "asset"]);
 const canonicalType = (raw: string | undefined | null, depth: number): string => {
@@ -72,6 +73,8 @@ const mapApiTreeNode = (node: ProductAssetTreeNode, depth = 0): TreeNode => ({
   type: canonicalType(node.type, depth),
   assetType: node.type,
   label: node.label ?? undefined,
+  description: node.description ?? undefined,
+  updatedAt: node.updatedAt,
   children: node.children?.map((c) => mapApiTreeNode(c, depth + 1)) ?? [],
 });
 
@@ -135,26 +138,21 @@ const mapTree = (root: TreeNode, fn: (n: TreeNode) => TreeNode | null): TreeNode
   return m;
 };
 
-/* Total device count (direct + descendants) per node. `directAssetCount` is
-   only populated for the node currently selected — the API counts devices one
-   asset at a time (GET /devices/{ws}/{pk}/asset/{assetId}), and walking the
-   whole tree would be one request per node. Unvisited nodes therefore count 0
-   rather than showing a made-up number. */
-const computeAssetCounts = (root: TreeNode): Map<string, number> => {
+/* Devices per node, its own plus everything below it. The root stands for the
+   whole product, so it counts every device. */
+const computeAssetCounts = (root: TreeNode, devices: { assetId: string }[]): Map<string, number> => {
+  const direct = new Map<string, number>();
+  devices.forEach((d) => direct.set(d.assetId, (direct.get(d.assetId) ?? 0) + 1));
   const map = new Map<string, number>();
   const walk = (n: TreeNode): number => {
-    const direct = n.directAssetCount ?? 0;
-    let sum = direct;
-    if (n.children) for (const c of n.children) sum += walk(c);
+    const sum = (n.children ?? []).reduce((acc, c) => acc + walk(c), direct.get(n.id) ?? 0);
     map.set(n.id, sum);
     return sum;
   };
   walk(root);
+  map.set(root.id, devices.length);
   return map;
 };
-
-/** One page of devices is all the detail panel previews. */
-const ASSET_DEVICE_PAGE_SIZE = 100;
 
 const Locations = () => {
   const { t, isRTL, language } = useLanguage();
@@ -264,32 +262,30 @@ const Locations = () => {
     }
   }, [matchingIds, searchQuery]);
 
-  const assetCounts = useMemo(() => computeAssetCounts(tree), [tree]);
+  /* Every device of the product, once. A device hangs off one node, so a
+     node's list is its own devices plus those of everything below it. */
+  const { data: allDevices = [] } = useAllDevices(workspaceId ?? "", currentProductKey());
+  const assetCounts = useMemo(() => computeAssetCounts(tree, allDevices), [tree, allDevices]);
 
-  /* Devices hanging off whichever node is selected —
-     GET /api/v1/aiot/devices/{workspaceId}/{productKey}/asset/{assetId}. */
-  const { data: selectedDevicesPage } = useGetAssetDevicesQuery(
-    workspaceId ?? "",
-    currentProductKey(),
-    selectedNode?.id ?? "",
-    0,
-    ASSET_DEVICE_PAGE_SIZE,
-  );
-
-  const selectedAssetPreviews = useMemo<AssetPreview[]>(
-    () =>
-      (selectedDevicesPage?.data ?? []).map((d) => ({
+  const selectedAssetPreviews = useMemo<AssetPreview[]>(() => {
+    if (!selectedNode) return [];
+    const below = new Set<string>();
+    // From the live tree: the selected copy can predate an add below it.
+    collectIds(findNode(tree, selectedNode.id) ?? selectedNode, below);
+    return allDevices
+      .filter((d) => selectedNode.id === tree.id || below.has(d.assetId))
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+      .map((d) => ({
         id: d.id,
         name: d.name,
-        // The device record carries no gateway flag, so everything reads as a device.
-        kind: "device" as const,
+        // The device record carries no gateway flag; its type names one.
+        kind: /gateway/i.test(d.type ?? "") ? ("gateway" as const) : ("device" as const),
         typeLabel: d.type,
         // `active` is a boolean; there is no third "error" state behind it.
         status: d.active ? ("online" as const) : ("offline" as const),
         updated: d.updatedAt ?? d.createdAt,
-      })),
-    [selectedDevicesPage],
-  );
+      }));
+  }, [allDevices, selectedNode, tree]);
 
   const toggleExpand = useCallback((nodeId: string) => {
     setExpandedNodes((prev) => {
@@ -381,25 +377,36 @@ const Locations = () => {
 
     setDuplicatingId(node.id);
     try {
-      const copySubtree = async (parentAssetId: string, src: TreeNode, name: string) => {
+      /* Names are unique across the whole tree on the server, so every copied
+         node, not only the top one, gets a name nothing else has. */
+      const taken = new Set<string>();
+      const collectNames = (n: TreeNode) => { taken.add(n.name); n.children?.forEach(collectNames); };
+      collectNames(tree);
+      const copyName = (name: string) => {
+        const base = `${name} ${t("copySuffix")}`;
+        let next = base;
+        for (let i = 2; taken.has(next); i++) next = `${base} ${i}`;
+        taken.add(next);
+        return next;
+      };
+      const copySubtree = async (parentAssetId: string, src: TreeNode) => {
         const created = await createAssetChild.mutateAsync({
           workspaceId,
           productKey: currentProductKey(),
           parentAssetId,
-          name,
+          name: copyName(src.name),
           // The raw server-side asset type, not the canonical UI kind — the
           // backend validates it against the product's asset-type graph.
           type: src.assetType ?? src.type,
           label: src.label,
+          description: src.description,
         });
         for (const child of src.children ?? []) {
-          await copySubtree(created.id, child, child.name);
+          await copySubtree(created.id, child);
         }
       };
 
-      // Only the top of the copy is renamed; descendants keep their names,
-      // which stay unique because they land under a fresh parent.
-      await copySubtree(parent.id, node, `${node.name} (copy)`);
+      await copySubtree(parent.id, node);
       await refetchTree();
       toast.success(t("success"));
     } catch (error) {
@@ -450,18 +457,16 @@ const Locations = () => {
     setLabelDialogOpen(true);
   };
 
+  /* The path as the device list words it (see useAssetLocations), so it can
+     filter by it: "Main Directory > Factory A > Line 1". */
   const buildLocationPath = (id: string) =>
-    findAncestry(tree, id).map((n) => n.name).join(" / ");
+    [ROOT_LOCATION_NAME, ...findAncestry(tree, id).map((n) => n.name)].join(" > ");
 
   const getLocalizedPath = (path: string) => localizedPath(path, language);
 
-  const handleAddAssetOnNode = (node: TreeNode) => {
-    const path = buildLocationPath(node.id);
-    navigate(getLocalizedPath(`/devices?action=add&location=${encodeURIComponent(path)}`));
-  };
-
   const handleViewAllAssets = () => {
     if (!selectedNode) return;
+    if (selectedNode.id === tree.id) return navigate(getLocalizedPath("/devices"));
     const path = buildLocationPath(selectedNode.id);
     navigate(getLocalizedPath(`/devices?location=${encodeURIComponent(path)}`));
   };
@@ -478,10 +483,9 @@ const Locations = () => {
   };
 
   // ----- Derived for detail panel -----
-  const ancestry = selectedNode ? findAncestry(tree, selectedNode.id) : [];
   const parentNode = selectedNode ? findParent(tree, selectedNode.id) : null;
   const previewAssets = selectedAssetPreviews;
-  const totalAssetCount = selectedDevicesPage?.totalElements ?? 0;
+  const totalAssetCount = previewAssets.length;
 
   return (
     <>
@@ -491,12 +495,12 @@ const Locations = () => {
       {pageLoad.status === "failed" ? (
         <LoadFailed onRetry={pageLoad.retry} />
       ) : (
-      <div className="flex gap-4 h-[calc(100vh-220px)]">
+      <div data-uniform-type className="flex gap-4 h-[calc(100vh-220px)]">
         {/* Left: Tree */}
         <Card dir={isRTL ? "rtl" : "ltr"} className={`${isRTL ? "w-[340px]" : "w-80"} shrink-0 flex flex-col`}>
           <CardHeader className="pb-3 space-y-2">
             <div className="flex items-center justify-between">
-              <CardTitle className={`font-medium ${isRTL ? "text-base" : "text-sm"}`}>{t("allLocations")}</CardTitle>
+              <CardTitle className="font-medium text-sm">{t("allLocations")}</CardTitle>
             </div>
             <div className="relative">
               <Search
@@ -507,7 +511,7 @@ const Locations = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t("searchLocation")}
-                className={`h-9 ${isRTL ? "text-base" : "text-sm"}`}
+                className="h-9 text-sm"
                 style={{ [isRTL ? "paddingRight" : "paddingLeft"]: 32 }}
               />
             </div>
@@ -564,14 +568,12 @@ const Locations = () => {
             ) : (
             <LocationDetailPanel
               node={selectedNode}
-              ancestry={ancestry}
               assets={previewAssets}
               totalAssetCount={totalAssetCount}
               parentNode={parentNode}
               onAddAsset={() => selectedNode && handleAddChild(selectedNode)}
               onViewAllAssets={handleViewAllAssets}
               onNavigateAsset={handleNavigateAsset}
-              onSelectAncestor={(n) => setSelectedNode(n)}
               onEditLabel={() => selectedNode && openLabelDialog(selectedNode)}
             />
             )}
@@ -604,6 +606,7 @@ const Locations = () => {
         parentId={renameTarget ? findParent(tree, renameTarget.id)?.id : undefined}
         currentName={renameTarget?.name || ""}
         currentLabel={renameTarget?.label}
+        currentDescription={renameTarget?.description}
         onRename={handleRename}
       />
       <DeleteNodeDialog
@@ -614,6 +617,7 @@ const Locations = () => {
         nodeId={deleteTarget?.id}
         parentId={deleteTarget ? findParent(tree, deleteTarget.id)?.id : undefined}
         nodeName={deleteTarget?.name || ""}
+        notEmpty={!!deleteTarget && ((deleteTarget.children?.length ?? 0) > 0 || (assetCounts.get(deleteTarget.id) ?? 0) > 0)}
         onConfirm={handleDelete}
       />
       <EditLabelDialog
@@ -624,7 +628,8 @@ const Locations = () => {
         nodeId={labelTarget?.id}
         parentId={labelTarget ? findParent(tree, labelTarget.id)?.id : undefined}
         nodeName={labelTarget?.name || ""}
-        currentLabel={labelTarget?.label}
+        currentLabel={labelTarget ? tagText(labelTarget, t) : undefined}
+        currentDescription={labelTarget?.description}
         onSave={handleEditLabel}
       />
     </>

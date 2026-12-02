@@ -37,16 +37,20 @@ export const solutionText = (solution: FactorySolution, language: Language, key:
 
 /* The location tree's levels as the server names them, in each language. The
    server keeps one English label per asset type; these are the greenhouse's
-   (see the gateway's V59 migration). A type not listed here keeps the
-   server's label. */
+   (see the gateway's V59 migration) and Smart Infrastructure's. A type not
+   listed here keeps the server's label. */
 const ASSET_TYPES: Record<string, Record<Language, string>> = {
   GREENHOUSE: { en: "Greenhouse", fa: "گلخانه", ar: "دفيئة" },
   ZONE: { en: "Zone", fa: "بخش", ar: "منطقة" },
   BED: { en: "Growing bed", fa: "بستر کشت", ar: "حوض زراعي" },
+  LOCATION: { en: "Location", fa: "مکان", ar: "موقع" },
+  UNIT: { en: "Unit", fa: "واحد", ar: "وحدة" },
+  AREA: { en: "Unit", fa: "واحد", ar: "وحدة" },
+  ASSET: { en: "Asset", fa: "دارایی", ar: "أصل" },
 };
 
 export const assetTypeLabel = (assetType: string, serverLabel: string, language: Language): string =>
-  ASSET_TYPES[assetType]?.[language] ?? serverLabel;
+  (ASSET_TYPES[assetType.toUpperCase()] ?? ASSET_TYPES[serverLabel.trim().toUpperCase()])?.[language] ?? serverLabel;
 
 /* Alarm rules the platform keeps itself go by a fixed English name, so it can
    find them again; a reader sees it in their language. */

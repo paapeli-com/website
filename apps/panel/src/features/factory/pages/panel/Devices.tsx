@@ -233,7 +233,7 @@ const Devices = () => {
     const action = searchParams.get("action");
     if (loc) {
       setPrefillLocation(loc);
-      setSearchQuery(loc.split(" / ").pop() || loc);
+      setLocationFilter(loc.toLowerCase());
       setCurrentPage(1);
     }
     if (action === "add") {
@@ -406,7 +406,7 @@ const Devices = () => {
     const matchesProtocol = protocolFilter === 'all' || device.protocol === protocolFilter;
     const matchesStatus = statusFilter === 'all' || getDeviceStatus(device) === statusFilter;
     const matchesType = deviceTypeFilter === 'all' || getDeviceTypeStr(device).toLowerCase() === deviceTypeFilter;
-    const matchesLocation = locationFilter === 'all' || getDeviceLocation(device).toLowerCase().includes(locationFilter);
+    const matchesLocation = locationFilter === 'all' || `${getDeviceLocation(device).toLowerCase()} > `.startsWith(`${locationFilter} > `);
     return matchesSearch && matchesProtocol && matchesStatus && matchesType && matchesLocation;
   }).sort((a, b) => {
     const dateA = new Date(a.created_at || a.createdAt || a.created || 0).getTime();
@@ -528,7 +528,8 @@ const Devices = () => {
                 onChange: (v) => { setLocationFilter(v); setCurrentPage(1); },
                 options: [
                   { value: 'all', label: t('all') },
-                  ...Array.from(new Set(mergedDevices.map(getDeviceLocation).filter(Boolean))).map((s) => ({ value: s.toLowerCase(), label: s })),
+                  // The place the Locations page opened is listed even when its devices sit deeper.
+                  ...Array.from(new Set([...(prefillLocation ? [prefillLocation] : []), ...mergedDevices.map(getDeviceLocation).filter(Boolean)])).map((s) => ({ value: s.toLowerCase(), label: s })),
                 ],
               },
               {

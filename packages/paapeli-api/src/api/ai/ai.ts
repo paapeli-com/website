@@ -338,10 +338,12 @@ export const aiService = {
         productKey: string,
         assetId: string,
         kinds?: AiVirtualDeviceKind[],
+        /** Names the device, when one kind is given. */
+        name?: string,
     ): Promise<AiVirtualDevice[]> {
         const { data } = await napiHttpHandler.post<AiVirtualDevice[]>(
             `/api/v1/aiot/virtual-devices/${workspaceId}/${productKey}`,
-            { assetId, kinds },
+            { assetId, kinds, name },
         );
         return data;
     },

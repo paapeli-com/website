@@ -25,6 +25,8 @@ interface EditLabelDialogProps {
   /** Sent unchanged — the edit endpoint requires the full name/label pair. */
   nodeName: string;
   currentLabel?: string;
+  /** Sent unchanged: the edit endpoint replaces the whole record. */
+  currentDescription?: string;
   onSave: (newLabel: string) => void;
 }
 
@@ -42,6 +44,7 @@ export const EditLabelDialog = ({
   parentId,
   nodeName,
   currentLabel,
+  currentDescription,
   onSave,
 }: EditLabelDialogProps) => {
   const { t } = useLanguage();
@@ -54,7 +57,8 @@ export const EditLabelDialog = ({
 
   const handleSave = () => {
     const next = label.trim();
-    if (!next || !nodeId || editAsset.isPending) return;
+    // Blank is allowed: it clears the tags.
+    if (!nodeId || editAsset.isPending) return;
     if (next === (currentLabel || "")) {
       onOpenChange(false);
       return;
@@ -67,6 +71,7 @@ export const EditLabelDialog = ({
         id: nodeId,
         name: nodeName,
         label: next,
+        description: currentDescription,
       },
       {
         onSuccess: () => {
@@ -92,11 +97,11 @@ export const EditLabelDialog = ({
           )}
         </DialogHeader>
         <div className="space-y-2 py-2">
-          <Label>{t("label")}</Label>
+          <Label>{t("tagsLabel")}</Label>
           <Input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder={t("enterLabel")}
+            placeholder={t("enterTagsComma")}
             onKeyDown={(e) => e.key === "Enter" && handleSave()}
             autoFocus
           />
@@ -105,7 +110,7 @@ export const EditLabelDialog = ({
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={editAsset.isPending}>
             {t("cancel")}
           </Button>
-          <Button onClick={handleSave} disabled={!label.trim() || !nodeId || editAsset.isPending} className="gap-2">
+          <Button onClick={handleSave} disabled={!nodeId || editAsset.isPending} className="gap-2">
             {editAsset.isPending && (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             )}

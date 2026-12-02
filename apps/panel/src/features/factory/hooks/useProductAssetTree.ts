@@ -15,10 +15,13 @@ export interface ProductAssetTreeNode {
     name: string;
     type: string;
     label?: string | null;
+    description?: string | null;
+    updatedAt?: string;
     children: ProductAssetTreeNode[];
 }
 
-const CHILDREN_PAGE_SIZE = 200;
+/* The API counts pages from 1 (0 reads as 1) and caps a page at 100. */
+const CHILDREN_PAGE_SIZE = 100;
 
 async function fetchAllChildren(
     workspaceId: string,
@@ -26,7 +29,7 @@ async function fetchAllChildren(
     parentId: string,
 ): Promise<Asset[]> {
     const collected: Asset[] = [];
-    let page = 0;
+    let page = 1;
     while (true) {
         const res = await assetsService.getChildren(
             workspaceId,
@@ -54,7 +57,7 @@ async function fetchSubtree(
             childAssets.map((c) => fetchSubtree(workspaceId, productKey, c)),
         );
     }
-    return { id: node.id, name: node.name, type: node.type, label: node.label, children };
+    return { id: node.id, name: node.name, type: node.type, label: node.label, description: node.description, updatedAt: node.updatedAt, children };
 }
 
 export function useGetProductAssetTreeQuery(

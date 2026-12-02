@@ -97,7 +97,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
   return (
     <div className="space-y-3">
       {/* Method selector — all three shown; only the selected one is active. */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div role="radiogroup" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {AUTH_METHODS.map((m) => {
           const meta = METHOD_META[m];
           const Icon = meta.icon;
@@ -106,6 +106,8 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
             <button
               key={m}
               type="button"
+              role="radio"
+              aria-checked={active}
               disabled={readOnly}
               onClick={() => !readOnly && patch({ method: m })}
               className={`flex items-start gap-2 p-2.5 rounded-lg border-2 text-start transition-colors disabled:cursor-default ${
@@ -114,6 +116,9 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
                   : `border-border ${readOnly ? "opacity-50" : "hover:border-primary/40"}`
               }`}
             >
+              <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${active ? "border-primary" : "border-muted-foreground/50"}`}>
+                {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+              </span>
               <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`} />
               <span className="min-w-0">
                 <span className={`block text-sm font-medium ${active ? "text-primary" : "text-foreground"}`}>{t(meta.labelKey as any)}</span>

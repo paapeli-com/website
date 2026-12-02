@@ -23,11 +23,9 @@ interface RenameNodeDialogProps {
   /** Only used to target cache invalidation on success, if known. */
   parentId?: string | null;
   currentName: string;
-  /**
-   * Sent back unchanged — the edit endpoint requires the full name/label pair.
-   * Falls back to the new name, since the API rejects a missing label.
-   */
+  /** Sent back unchanged: the edit endpoint replaces the whole record. */
   currentLabel?: string;
+  currentDescription?: string;
   onRename: (newName: string) => void;
 }
 
@@ -40,6 +38,7 @@ export const RenameNodeDialog = ({
   parentId,
   currentName,
   currentLabel,
+  currentDescription,
   onRename,
 }: RenameNodeDialogProps) => {
   const { t } = useLanguage();
@@ -47,8 +46,8 @@ export const RenameNodeDialog = ({
   const editAsset = useUpdateAssetMutation();
 
   useEffect(() => {
-    setName(currentName);
-  }, [currentName]);
+    if (open) setName(currentName);
+  }, [open, currentName]);
 
   const handleRename = () => {
     const next = name.trim();
@@ -64,7 +63,8 @@ export const RenameNodeDialog = ({
         parentAssetId: parentId || undefined,
         id: nodeId,
         name: next,
-        label: currentLabel || next,
+        label: currentLabel,
+        description: currentDescription,
       },
       {
         onSuccess: () => {
