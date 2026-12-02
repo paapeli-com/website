@@ -1,49 +1,49 @@
 /* ------------------------------------------------------------------ */
-/* Pricing copy, one block per locale.                                 */
+/* AIoT pricing copy, one block per locale. The general pricing page   */
+/* (/pricing) has its own copy in lib/pricing-hub.ts.                  */
 /*                                                                    */
-/* The page template lives in app/[lang]/pricing/page.tsx and reads    */
+/* The page template lives in app/[lang]/pricing/aiot/page.tsx and reads */
 /* PRICING_COPY[language], the same way the feature and industry       */
 /* landings read their configs. Prices are not converted at runtime:   */
 /* each market is priced in its own currency, so the number and the    */
 /* currency word are written together per locale.                     */
 /*                                                                    */
-/* Persian and Arabic copy is written in its own numerals.             */
+/* Persian and Arabic copy is written in its own numerals, except      */
+/* `price`: CountUp animates it and puts it in the reader's numerals.  */
 /* ------------------------------------------------------------------ */
 
-export type PricingTabKey = "subscription" | "payg" | "onpremise";
+export type PricingTabKey = "subscription" | "onpremise";
 
 export type PlanKey = "free" | "growth" | "professional" | "enterprise";
-
-export type Feature = { label: string; value?: string; disabled?: boolean };
 
 export type Plan = {
   key: PlanKey;
   name: string;
   badge?: string;
-  /** The figure alone, in the locale's numerals ("$20", "۲ میلیون", "٧٥"). */
+  /** The figure alone, in Latin digits with "٬" between thousands, or a word. */
   price: string;
-  /** Currency and period, set small beside the figure ("تومان/ماهانه"). */
-  pricePeriod?: string;
-  billing: "monthly-yearly" | "only-monthly" | "none";
+  /** Currency word set after the figure ("تومان"); "$" stays in the price. */
+  currency?: string;
+  /** "per month"; left out where there is no figure. */
+  period?: string;
   description: string;
   cta: {
     label: string;
-    variant: "primary" | "secondary";
-    icon: "arrow" | "briefcase";
+    primary?: boolean;
     /** "panel" opens the dashboard, "contact" the sales form. */
     action: "panel" | "contact";
   };
-  features: Feature[];
+  /** The two capacities the card itself names. */
+  highlights: [string, string];
 };
 
-/** Named rather than imported, so this file stays plain data. */
-export type PanelIcon = "gauge" | "activity" | "database" | "shield" | "server" | "wrench";
+/** One line of the comparison table; null is "not included". */
+export type CompareRow = { label: string; values: Record<PlanKey, string | null> };
 
-/**
- * What the Pay-as-you-Go and On-Premise tabs show in place of the plan
- * cards: a lead, three cards, and a dark inset closing on the contact
- * link — the rhythm the industry and feature landings already use.
- */
+/** Named rather than imported, so this file stays plain data. */
+export type PanelIcon = "shield" | "server" | "wrench";
+
+/** What the on-premise tab shows in place of the plan cards. */
 export type TabPanel = {
   heading: string;
   lead: string;
@@ -52,141 +52,82 @@ export type TabPanel = {
 };
 
 export type PricingCopy = {
+  breadcrumb: { all: string; current: string };
   hero: { title: string; subtitle: string };
   tabs: Record<PricingTabKey, string>;
-  billing: { monthly: string; yearly: string; onlyMonthly: string };
+  plansHeading: string;
   plans: Plan[];
-  panels: { payg: TabPanel; onpremise: TabPanel };
+  compare: { heading: string; hint: string; feature: string; notIncluded: string; rows: CompareRow[] };
+  /** The dark band that leads from the plans to the on-premise tab. */
+  band: { heading: string; body: string; cta: string };
+  panels: { onpremise: TabPanel };
   faq: { heading: string; items: { question: string; answer: string }[] };
 };
 
 export const PRICING_COPY: Record<string, PricingCopy> = {
   en: {
-    hero: {
-      title: "Simple, transparent pricing",
-      subtitle:
-        "We believe in a dynamic approach where continuous testing and audience engagement drive innovation, helping us refine ideas.",
-    },
-    tabs: {
-      subscription: "Subscription",
-      payg: "Pay-as-you-Go",
-      onpremise: "On-Premise",
-    },
-    billing: { monthly: "Monthly", yearly: "Yearly", onlyMonthly: "Only monthly" },
+    breadcrumb: { all: "Pricing", current: "AIoT" },
+    hero: { title: "AIoT platform pricing", subtitle: "Choose the cloud plan that fits you, or ask for an estimate for an on-premise deployment." },
+    tabs: { subscription: "Cloud subscription", onpremise: "On-premise" },
+    plansHeading: "Cloud subscription plans",
     plans: [
       {
         key: "free",
         name: "Free",
         price: "$0",
-        pricePeriod: "/month",
-        billing: "none",
+        period: "per month",
         description: "For personal projects and evaluation",
-        cta: { label: "Try for free", variant: "secondary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "Connected devices", value: "5" },
-          { label: "Data retention", value: "7 days" },
-          { label: "Dashboards", value: "2" },
-          { label: "Team members", value: "1" },
-          { label: "Alert rules", value: "5" },
-          { label: "Messages", value: "100,000" },
-          { label: "OTA updates", disabled: true },
-          { label: "AI modules", disabled: true },
-        ],
+        cta: { label: "Start for free", action: "panel" },
+        highlights: ["5 connected devices", "7 days of data retention"],
       },
       {
         key: "growth",
         name: "Growth",
         badge: "Most popular",
         price: "$20",
-        pricePeriod: "/month",
-        billing: "monthly-yearly",
+        period: "per month",
         description: "For small teams getting started with AIoT",
-        cta: { label: "Get started", variant: "primary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "Connected devices", value: "50" },
-          { label: "Data retention", value: "30 days" },
-          { label: "Dashboards", value: "10" },
-          { label: "Team members", value: "5" },
-          { label: "Alert rules", value: "50" },
-          { label: "Messages", value: "2,000,000" },
-          { label: "OTA updates", value: "Available" },
-          { label: "AI modules", value: "Basic" },
-        ],
+        cta: { label: "Choose Growth", primary: true, action: "panel" },
+        highlights: ["50 connected devices", "90 days of data retention"],
       },
       {
         key: "professional",
         name: "Professional",
         price: "$100",
-        pricePeriod: "/month",
-        billing: "monthly-yearly",
+        period: "per month",
         description: "For strategic scaling industrial operations",
-        cta: { label: "Get started", variant: "secondary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "Connected devices", value: "500" },
-          { label: "Data retention", value: "1 year" },
-          { label: "Dashboards", value: "Unlimited" },
-          { label: "Team members", value: "25" },
-          { label: "Alert rules", value: "Unlimited" },
-          { label: "Messages", value: "25,000,000" },
-          { label: "OTA updates", value: "Available" },
-          { label: "AI modules", value: "Advanced" },
-        ],
+        cta: { label: "Choose Professional", action: "panel" },
+        highlights: ["150 connected devices", "1 year of data retention"],
       },
       {
         key: "enterprise",
         name: "Enterprise",
         price: "Custom",
-        billing: "only-monthly",
         description: "For large-scale, mission-critical deployments",
-        cta: { label: "Contact sales", variant: "secondary", icon: "briefcase", action: "contact" },
-        features: [
-          { label: "Connected devices", value: "Unlimited" },
-          { label: "Data retention", value: "Custom" },
-          { label: "Dashboards", value: "Unlimited" },
-          { label: "Team members", value: "Unlimited" },
-          { label: "Alert rules", value: "Unlimited" },
-          { label: "Messages", value: "Custom" },
-          { label: "OTA updates", value: "Available" },
-          { label: "AI modules", value: "Advanced" },
-        ],
+        cta: { label: "Contact sales", action: "contact" },
+        highlights: ["Unlimited devices", "Custom retention"],
       },
     ],
+    compare: {
+      heading: "Compare plans",
+      hint: "Swipe the table sideways to see the other plans.",
+      feature: "Features and capacity",
+      notIncluded: "Not included",
+      rows: [
+        { label: "Connected devices", values: { free: "5", growth: "50", professional: "150", enterprise: "Unlimited" } },
+        { label: "Data retention", values: { free: "7 days", growth: "90 days", professional: "1 year", enterprise: "Custom" } },
+        { label: "Dashboards", values: { free: "2", growth: "10", professional: "Unlimited", enterprise: "Unlimited" } },
+        { label: "Team members", values: { free: "1", growth: "5", professional: "25", enterprise: "Unlimited" } },
+        { label: "Alert rules", values: { free: "5", growth: "50", professional: "Unlimited", enterprise: "Unlimited" } },
+        { label: "Incoming device messages", values: { free: "100,000", growth: "2,000,000", professional: "25,000,000", enterprise: "Custom" } },
+        { label: "SMS alerts", values: { free: null, growth: "Included", professional: "Included", enterprise: "Included" } },
+        { label: "Work orders", values: { free: null, growth: "Included", professional: "Included", enterprise: "Included" } },
+        { label: "OTA updates", values: { free: null, growth: "Available", professional: "Available", enterprise: "Available" } },
+        { label: "AI modules", values: { free: null, growth: "Basic", professional: "Advanced", enterprise: "Advanced" } },
+      ],
+    },
+    band: { heading: "On your own infrastructure", body: "Run the AIoT platform on your organisation's own servers or network.", cta: "See the on-premise option" },
     panels: {
-      payg: {
-        heading: "Pay only for what you use",
-        lead:
-          "No fixed monthly plan. You are billed on the three things that actually differ between deployments: how many devices are connected, how much they send, and how long you keep it. It suits pilots, seasonal fleets and projects whose size is not known in advance.",
-        cards: [
-          {
-            icon: "gauge",
-            title: "Metered per connected device",
-            description:
-              "Devices count from the moment they connect and stop counting once they are decommissioned, so a fleet that shrinks in the off-season costs less that month.",
-          },
-          {
-            icon: "activity",
-            title: "Metered per message",
-            description:
-              "You pay for the telemetry actually ingested. Data a gateway buffers during a network loss is billed once, when it arrives.",
-          },
-          {
-            icon: "database",
-            title: "Metered per retention",
-            description:
-              "Keep a week of raw telemetry or a year of it. Retention is set per project and priced on what you store, rather than fixed by a plan tier.",
-          },
-        ],
-        note: {
-          heading: "How it is billed",
-          items: [
-            "One invoice a month, itemised by devices, message volume and storage",
-            "No commitment and no minimum term",
-            "Move to a subscription plan whenever your usage settles",
-            "Rates are quoted per deployment, so talk to us with your device count in mind",
-          ],
-          cta: "Talk to us about usage pricing",
-        },
-      },
       onpremise: {
         heading: "Paapeli inside your own infrastructure",
         lead:
@@ -257,131 +198,71 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
   },
 
   fa: {
-    hero: {
-      title: "قیمت‌گذاری ساده و شفاف",
-      subtitle:
-        "ما به رویکردی پویا باور داریم. آزمون پیوسته و همراهی با کاربران است که نوآوری را پیش می‌برد و ایده‌ها را پخته‌تر می‌کند.",
-    },
-    tabs: {
-      subscription: "اشتراک",
-      payg: "پرداخت به‌اندازهٔ مصرف",
-      onpremise: "استقرار روی زیرساخت شما",
-    },
-    billing: { monthly: "ماهانه", yearly: "سالانه", onlyMonthly: "فقط ماهانه" },
+    breadcrumb: { all: "تعرفه‌ها", current: "AIoT" },
+    hero: { title: "تعرفهٔ پلتفرم AIoT", subtitle: "پلن ابری مناسب نیازتان را انتخاب کنید یا برای استقرار داخلی برآورد بگیرید." },
+    tabs: { subscription: "اشتراک ابری", onpremise: "استقرار روی زیرساخت شما" },
+    plansHeading: "پلن‌های اشتراک ابری",
     plans: [
       {
         key: "free",
         name: "رایگان",
-        price: "۰",
-        pricePeriod: "تومان/ماهانه",
-        billing: "none",
-        description: "برای پروژه‌های شخصی و ارزیابی اولیه",
-        cta: { label: "رایگان امتحان کنید", variant: "secondary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "دستگاه متصل", value: "۵" },
-          { label: "نگهداری داده", value: "۷ روز" },
-          { label: "داشبورد", value: "۲" },
-          { label: "اعضای تیم", value: "۱" },
-          { label: "قواعد هشدار", value: "۵" },
-          { label: "پیام", value: "۱۰۰٬۰۰۰" },
-          { label: "به‌روزرسانی OTA", disabled: true },
-          { label: "ماژول‌های هوش مصنوعی", disabled: true },
-        ],
+        price: "0",
+        currency: "تومان",
+        period: "در ماه",
+        description: "ارزیابی اولیه و پروژه‌های کوچک",
+        cta: { label: "شروع رایگان", action: "panel" },
+        highlights: ["۵ دستگاه متصل", "۷ روز نگهداری داده"],
       },
       {
         key: "growth",
         name: "پایه",
         badge: "محبوب‌ترین",
-        price: "۱٬۹۸۰٬۰۰۰",
-        pricePeriod: "تومان/ماهانه",
-        billing: "monthly-yearly",
-        description: "برای تیم‌های کوچکی که با AIoT شروع می‌کنند",
-        cta: { label: "شروع کنید", variant: "primary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "دستگاه متصل", value: "۵۰" },
-          { label: "نگهداری داده", value: "۹۰ روز" },
-          { label: "داشبورد", value: "۱۰" },
-          { label: "اعضای تیم", value: "۵" },
-          { label: "قواعد هشدار", value: "۵۰" },
-          { label: "پیام", value: "۲٬۰۰۰٬۰۰۰" },
-          { label: "به‌روزرسانی OTA", value: "فعال" },
-          { label: "ماژول‌های هوش مصنوعی", value: "پایه" },
-        ],
+        price: "1٬980٬000",
+        currency: "تومان",
+        period: "در ماه",
+        description: "برای تیم‌هایی که با AIoT شروع می‌کنند",
+        cta: { label: "انتخاب پایه", primary: true, action: "panel" },
+        highlights: ["۵۰ دستگاه متصل", "۹۰ روز نگهداری داده"],
       },
       {
         key: "professional",
         name: "پرو",
-        price: "۴٬۹۸۰٬۰۰۰",
-        pricePeriod: "تومان/ماهانه",
-        billing: "monthly-yearly",
-        description: "برای گسترش راهبردی عملیات صنعتی",
-        cta: { label: "شروع کنید", variant: "secondary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "دستگاه متصل", value: "۱۵۰" },
-          { label: "نگهداری داده", value: "۱ سال" },
-          { label: "داشبورد", value: "نامحدود" },
-          { label: "اعضای تیم", value: "۲۵" },
-          { label: "قواعد هشدار", value: "نامحدود" },
-          { label: "پیام", value: "۲۵٬۰۰۰٬۰۰۰" },
-          { label: "به‌روزرسانی OTA", value: "فعال" },
-          { label: "ماژول‌های هوش مصنوعی", value: "پیشرفته" },
-        ],
+        price: "4٬980٬000",
+        currency: "تومان",
+        period: "در ماه",
+        description: "برای گسترش عملیات صنعتی",
+        cta: { label: "انتخاب پرو", action: "panel" },
+        highlights: ["۱۵۰ دستگاه متصل", "۱ سال نگهداری داده"],
       },
       {
         key: "enterprise",
         name: "سازمانی",
         price: "توافقی",
-        billing: "only-monthly",
-        description: "برای استقرارهای بزرگ‌مقیاس و حیاتی",
-        cta: { label: "تماس با فروش", variant: "secondary", icon: "briefcase", action: "contact" },
-        features: [
-          { label: "دستگاه متصل", value: "نامحدود" },
-          { label: "نگهداری داده", value: "سفارشی" },
-          { label: "داشبورد", value: "نامحدود" },
-          { label: "اعضای تیم", value: "نامحدود" },
-          { label: "قواعد هشدار", value: "نامحدود" },
-          { label: "پیام", value: "سفارشی" },
-          { label: "به‌روزرسانی OTA", value: "فعال" },
-          { label: "ماژول‌های هوش مصنوعی", value: "پیشرفته" },
-        ],
+        description: "برای استقرارهای ابری بزرگ‌مقیاس",
+        cta: { label: "تماس با فروش", action: "contact" },
+        highlights: ["دستگاه نامحدود", "نگهداری سفارشی"],
       },
     ],
+    compare: {
+      heading: "مقایسهٔ پلن‌ها",
+      hint: "برای دیدن سایر پلن‌ها، جدول را به چپ بکشید.",
+      feature: "امکانات و ظرفیت‌ها",
+      notIncluded: "ندارد",
+      rows: [
+        { label: "دستگاه متصل", values: { free: "۵", growth: "۵۰", professional: "۱۵۰", enterprise: "نامحدود" } },
+        { label: "نگهداری داده", values: { free: "۷ روز", growth: "۹۰ روز", professional: "۱ سال", enterprise: "سفارشی" } },
+        { label: "داشبورد", values: { free: "۲", growth: "۱۰", professional: "نامحدود", enterprise: "نامحدود" } },
+        { label: "اعضای تیم", values: { free: "۱", growth: "۵", professional: "۲۵", enterprise: "نامحدود" } },
+        { label: "قواعد هشدار", values: { free: "۵", growth: "۵۰", professional: "نامحدود", enterprise: "نامحدود" } },
+        { label: "پیام دریافتی دستگاه", values: { free: "۱۰۰٬۰۰۰", growth: "۲٬۰۰۰٬۰۰۰", professional: "۲۵٬۰۰۰٬۰۰۰", enterprise: "سفارشی" } },
+        { label: "هشدار پیامکی", values: { free: null, growth: "دارد", professional: "دارد", enterprise: "دارد" } },
+        { label: "دستور کار", values: { free: null, growth: "دارد", professional: "دارد", enterprise: "دارد" } },
+        { label: "به‌روزرسانی OTA", values: { free: null, growth: "فعال", professional: "فعال", enterprise: "فعال" } },
+        { label: "ماژول‌های هوش مصنوعی", values: { free: null, growth: "پایه", professional: "پیشرفته", enterprise: "پیشرفته" } },
+      ],
+    },
+    band: { heading: "استقرار روی زیرساخت شما", body: "پلتفرم AIoT را روی سرورها یا شبکهٔ سازمان خود اجرا کنید.", cta: "مشاهدهٔ گزینهٔ استقرار" },
     panels: {
-      payg: {
-        heading: "فقط بابت آنچه مصرف می‌کنید بپردازید",
-        lead:
-          "بدون پلن ماهانهٔ ثابت. صورت‌حساب بر پایهٔ سه چیزی بسته می‌شود که واقعاً میان استقرارها فرق می‌کند: چند دستگاه متصل است، چه حجمی می‌فرستد و چه مدت نگه داشته می‌شود. مناسب پروژه‌های آزمایشی، ناوگان فصلی و طرح‌هایی که ابعادشان از پیش روشن نیست.",
-        cards: [
-          {
-            icon: "gauge",
-            title: "شمارش به‌ازای دستگاه متصل",
-            description:
-              "دستگاه‌ها از لحظهٔ اتصال شمرده می‌شوند و با خارج‌شدن از مدار، شمارش‌شان متوقف می‌شود. پس ناوگانی که در فصل کم‌کاری کوچک می‌شود، همان ماه کمتر هزینه می‌برد.",
-          },
-          {
-            icon: "activity",
-            title: "شمارش به‌ازای پیام",
-            description:
-              "بابت همان تله‌متری که واقعاً دریافت می‌شود می‌پردازید. داده‌ای که گیت‌وی هنگام قطعی شبکه نگه می‌دارد، یک‌بار و در زمان رسیدن حساب می‌شود.",
-          },
-          {
-            icon: "database",
-            title: "شمارش به‌ازای نگهداشت",
-            description:
-              "یک هفته تله‌متری خام نگه دارید یا یک سال. مدت نگهداشت برای هر پروژه جداگانه تعیین و بر پایهٔ حجم ذخیره‌شده محاسبه می‌شود، نه بر پایهٔ سطح پلن.",
-          },
-        ],
-        note: {
-          heading: "صورت‌حساب چطور بسته می‌شود",
-          items: [
-            "ماهی یک صورت‌حساب، تفکیک‌شده بر پایهٔ دستگاه، حجم پیام و فضای ذخیره‌سازی",
-            "بدون تعهد و بدون حداقل مدت قرارداد",
-            "هر زمان مصرف‌تان ثابت شد، می‌توانید به پلن اشتراکی منتقل شوید",
-            "نرخ نهایی برای هر استقرار جداگانه اعلام می‌شود. با تعداد دستگاه‌هایتان با ما تماس بگیرید",
-          ],
-          cta: "دربارهٔ تعرفهٔ مصرفی با ما صحبت کنید",
-        },
-      },
       onpremise: {
         heading: "پاپلی روی زیرساخت خودتان",
         lead:
@@ -452,131 +333,71 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
   },
 
   ar: {
-    hero: {
-      title: "أسعار بسيطة وشفافة",
-      subtitle:
-        "نؤمن بنهج ديناميكي يقوم على الاختبار المستمر والتفاعل مع الجمهور، فهو ما يدفع الابتكار ويصقل الأفكار.",
-    },
-    tabs: {
-      subscription: "اشتراك",
-      payg: "الدفع حسب الاستخدام",
-      onpremise: "التثبيت على بنيتك",
-    },
-    billing: { monthly: "شهري", yearly: "سنوي", onlyMonthly: "شهري فقط" },
+    breadcrumb: { all: "الأسعار", current: "AIoT" },
+    hero: { title: "أسعار منصة AIoT", subtitle: "اختر الخطة السحابية المناسبة لك، أو اطلب تقديراً للتثبيت على بنيتك." },
+    tabs: { subscription: "اشتراك سحابي", onpremise: "التثبيت على بنيتك" },
+    plansHeading: "خطط الاشتراك السحابي",
     plans: [
       {
         key: "free",
         name: "مجاني",
-        price: "٠",
-        pricePeriod: "ر.ق/شهرياً",
-        billing: "none",
+        price: "0",
+        currency: "ر.ق",
+        period: "شهرياً",
         description: "للمشاريع الشخصية والتجربة",
-        cta: { label: "جرّب مجاناً", variant: "secondary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "الأجهزة المتصلة", value: "٥" },
-          { label: "الاحتفاظ بالبيانات", value: "٧ أيام" },
-          { label: "لوحات المعلومات", value: "٢" },
-          { label: "أعضاء الفريق", value: "١" },
-          { label: "قواعد التنبيه", value: "٥" },
-          { label: "الرسائل", value: "١٠٠٬٠٠٠" },
-          { label: "تحديثات OTA", disabled: true },
-          { label: "وحدات الذكاء الاصطناعي", disabled: true },
-        ],
+        cta: { label: "ابدأ مجاناً", action: "panel" },
+        highlights: ["٥ أجهزة متصلة", "الاحتفاظ بالبيانات ٧ أيام"],
       },
       {
         key: "growth",
         name: "النمو",
         badge: "الأكثر شيوعاً",
-        price: "٧٥",
-        pricePeriod: "ر.ق/شهرياً",
-        billing: "monthly-yearly",
+        price: "75",
+        currency: "ر.ق",
+        period: "شهرياً",
         description: "للفرق الصغيرة التي تبدأ مع AIoT",
-        cta: { label: "ابدأ الآن", variant: "primary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "الأجهزة المتصلة", value: "٥٠" },
-          { label: "الاحتفاظ بالبيانات", value: "٣٠ يوماً" },
-          { label: "لوحات المعلومات", value: "١٠" },
-          { label: "أعضاء الفريق", value: "٥" },
-          { label: "قواعد التنبيه", value: "٥٠" },
-          { label: "الرسائل", value: "٢٬٠٠٠٬٠٠٠" },
-          { label: "تحديثات OTA", value: "متاحة" },
-          { label: "وحدات الذكاء الاصطناعي", value: "أساسية" },
-        ],
+        cta: { label: "اختر النمو", primary: true, action: "panel" },
+        highlights: ["٥٠ جهازاً متصلاً", "الاحتفاظ بالبيانات ٩٠ يوماً"],
       },
       {
         key: "professional",
         name: "احترافي",
-        price: "٣٦٥",
-        pricePeriod: "ر.ق/شهرياً",
-        billing: "monthly-yearly",
+        price: "365",
+        currency: "ر.ق",
+        period: "شهرياً",
         description: "للتوسّع الاستراتيجي في العمليات الصناعية",
-        cta: { label: "ابدأ الآن", variant: "secondary", icon: "arrow", action: "panel" },
-        features: [
-          { label: "الأجهزة المتصلة", value: "٥٠٠" },
-          { label: "الاحتفاظ بالبيانات", value: "سنة واحدة" },
-          { label: "لوحات المعلومات", value: "غير محدودة" },
-          { label: "أعضاء الفريق", value: "٢٥" },
-          { label: "قواعد التنبيه", value: "غير محدودة" },
-          { label: "الرسائل", value: "٢٥٬٠٠٠٬٠٠٠" },
-          { label: "تحديثات OTA", value: "متاحة" },
-          { label: "وحدات الذكاء الاصطناعي", value: "متقدمة" },
-        ],
+        cta: { label: "اختر الاحترافي", action: "panel" },
+        highlights: ["١٥٠ جهازاً متصلاً", "الاحتفاظ بالبيانات سنة واحدة"],
       },
       {
         key: "enterprise",
         name: "مؤسسي",
         price: "حسب الطلب",
-        billing: "only-monthly",
         description: "لعمليات النشر واسعة النطاق وبالغة الأهمية",
-        cta: { label: "تواصل مع المبيعات", variant: "secondary", icon: "briefcase", action: "contact" },
-        features: [
-          { label: "الأجهزة المتصلة", value: "غير محدودة" },
-          { label: "الاحتفاظ بالبيانات", value: "حسب الطلب" },
-          { label: "لوحات المعلومات", value: "غير محدودة" },
-          { label: "أعضاء الفريق", value: "غير محدودة" },
-          { label: "قواعد التنبيه", value: "غير محدودة" },
-          { label: "الرسائل", value: "حسب الطلب" },
-          { label: "تحديثات OTA", value: "متاحة" },
-          { label: "وحدات الذكاء الاصطناعي", value: "متقدمة" },
-        ],
+        cta: { label: "تواصل مع المبيعات", action: "contact" },
+        highlights: ["أجهزة غير محدودة", "احتفاظ حسب الطلب"],
       },
     ],
+    compare: {
+      heading: "مقارنة الخطط",
+      hint: "اسحب الجدول جانبياً لرؤية بقية الخطط.",
+      feature: "الميزات والسعات",
+      notIncluded: "غير متوفر",
+      rows: [
+        { label: "الأجهزة المتصلة", values: { free: "٥", growth: "٥٠", professional: "١٥٠", enterprise: "غير محدودة" } },
+        { label: "الاحتفاظ بالبيانات", values: { free: "٧ أيام", growth: "٩٠ يوماً", professional: "سنة واحدة", enterprise: "حسب الطلب" } },
+        { label: "لوحات المعلومات", values: { free: "٢", growth: "١٠", professional: "غير محدودة", enterprise: "غير محدودة" } },
+        { label: "أعضاء الفريق", values: { free: "١", growth: "٥", professional: "٢٥", enterprise: "غير محدود" } },
+        { label: "قواعد التنبيه", values: { free: "٥", growth: "٥٠", professional: "غير محدودة", enterprise: "غير محدودة" } },
+        { label: "رسائل الأجهزة الواردة", values: { free: "١٠٠٬٠٠٠", growth: "٢٬٠٠٠٬٠٠٠", professional: "٢٥٬٠٠٠٬٠٠٠", enterprise: "حسب الطلب" } },
+        { label: "تنبيهات SMS", values: { free: null, growth: "متوفر", professional: "متوفر", enterprise: "متوفر" } },
+        { label: "أوامر العمل", values: { free: null, growth: "متوفر", professional: "متوفر", enterprise: "متوفر" } },
+        { label: "تحديثات OTA", values: { free: null, growth: "متاحة", professional: "متاحة", enterprise: "متاحة" } },
+        { label: "وحدات الذكاء الاصطناعي", values: { free: null, growth: "أساسية", professional: "متقدمة", enterprise: "متقدمة" } },
+      ],
+    },
+    band: { heading: "على بنيتك التحتية", body: "شغّل منصة AIoT على خوادم مؤسستك أو شبكتها.", cta: "عرض خيار التثبيت" },
     panels: {
-      payg: {
-        heading: "ادفع مقابل ما تستخدمه فقط",
-        lead:
-          "بلا خطة شهرية ثابتة. تُحتسب الفاتورة على الأمور الثلاثة التي تختلف فعلياً بين عملية نشر وأخرى: عدد الأجهزة المتصلة، وحجم ما ترسله، ومدة الاحتفاظ به. وهو مناسب للمشاريع التجريبية والأساطيل الموسمية والمشاريع التي لا يُعرف حجمها مسبقاً.",
-        cards: [
-          {
-            icon: "gauge",
-            title: "احتساب لكل جهاز متصل",
-            description:
-              "تُحتسب الأجهزة منذ لحظة اتصالها ويتوقف احتسابها عند إخراجها من الخدمة، فالأسطول الذي يتقلص في الموسم الهادئ يكلّف أقل في ذلك الشهر.",
-          },
-          {
-            icon: "activity",
-            title: "احتساب لكل رسالة",
-            description:
-              "تدفع مقابل القياسات المُستقبَلة فعلاً. والبيانات التي تحتفظ بها البوابة أثناء انقطاع الشبكة تُحتسب مرة واحدة عند وصولها.",
-          },
-          {
-            icon: "database",
-            title: "احتساب لمدة الاحتفاظ",
-            description:
-              "احتفظ بأسبوع من القياسات الخام أو بسنة كاملة. تُحدَّد المدة لكل مشروع وتُسعَّر على ما تخزّنه، لا على مستوى الخطة.",
-          },
-        ],
-        note: {
-          heading: "كيف تُحتسب الفاتورة",
-          items: [
-            "فاتورة واحدة شهرياً، مفصّلة حسب الأجهزة وحجم الرسائل والتخزين",
-            "بلا التزام وبلا حد أدنى للمدة",
-            "انتقل إلى خطة اشتراك متى استقر استخدامك",
-            "يُحدَّد السعر النهائي لكل عملية نشر على حدة، فتواصل معنا وبيدك عدد أجهزتك",
-          ],
-          cta: "تحدّث إلينا عن التسعير حسب الاستخدام",
-        },
-      },
       onpremise: {
         heading: "بابيلي داخل بنيتك التحتية",
         lead:

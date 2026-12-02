@@ -347,17 +347,34 @@ export const PAGE_META: Record<string, Partial<Record<Locale, PageMeta>>> = {
     en: {
       title: "Pricing",
       description:
-        "Plans for a first prototype through to an industrial fleet, with pay-as-you-go and on-premise options alongside the hosted tiers.",
+        "How Paapeli products are priced: cloud subscription, pay-as-you-go or on your own infrastructure, with a link to each product's plans.",
     },
     fa: {
-      title: "تعرفه‌ها",
+      title: "تعرفهٔ محصولات پاپلی",
       description:
-        "پلن‌ها از یک نمونهٔ اولیه تا ناوگان صنعتی، به‌همراه گزینه‌های پرداخت به اندازهٔ مصرف و استقرار درون‌سازمانی.",
+        "مدل‌های پرداخت و استقرار محصولات پاپلی: اشتراک ابری، پرداخت به‌اندازهٔ مصرف و استقرار روی زیرساخت شما، همراه با تعرفهٔ هر محصول.",
     },
     ar: {
-      title: "الأسعار",
+      title: "أسعار منتجات بابيلي",
       description:
-        "خطط تناسب النموذج الأول وحتى الأسطول الصناعي، مع خيارات الدفع حسب الاستخدام والتركيب داخل المؤسسة.",
+        "نماذج الدفع والنشر لمنتجات بابيلي: اشتراك سحابي أو دفع حسب الاستخدام أو تثبيت على بنيتك، مع رابط لأسعار كل منتج.",
+    },
+  },
+  "/pricing/aiot": {
+    en: {
+      title: "AIoT platform pricing",
+      description:
+        "AIoT cloud plans from a free evaluation to an industrial fleet, a full comparison of capacity and features, and the on-premise option.",
+    },
+    fa: {
+      title: "تعرفهٔ پلتفرم AIoT",
+      description:
+        "پلن‌های ابری AIoT از ارزیابی رایگان تا عملیات صنعتی، مقایسهٔ کامل ظرفیت و امکانات، و گزینهٔ استقرار روی زیرساخت سازمان.",
+    },
+    ar: {
+      title: "أسعار منصة AIoT",
+      description:
+        "خطط AIoT السحابية من التجربة المجانية حتى العمليات الصناعية، ومقارنة كاملة للسعات والميزات، وخيار التثبيت على بنيتك.",
     },
   },
   "/request-demo": {

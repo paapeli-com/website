@@ -33,8 +33,9 @@ const localizeDigits = (text: string, language: string) => {
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Keeps the separators: "10-40%" becomes ["10", "-", "40", "%"]. */
-const splitDigits = (value: string) => value.split(/(\d+(?:[.,]\d+)?)/).filter((part) => part !== "");
+/** Keeps the separators: "10-40%" becomes ["10", "-", "40", "%"]. Thousands
+    grouped with "٬" are one number: "1٬980٬000". */
+const splitDigits = (value: string) => value.split(/(\d+(?:٬\d{3})+|\d+(?:[.,]\d+)?)/).filter((part) => part !== "");
 
 const isNumber = (part: string) => /^\d/.test(part);
 
@@ -93,6 +94,9 @@ export function CountUp({
   const rendered = localizeDigits(parts
     .map((part) => {
       if (!isNumber(part)) return part;
+      if (part.includes("٬")) {
+        return String(Math.round(Number(part.replace(/٬/g, "")) * progress)).replace(/\B(?=(\d{3})+$)/g, "٬");
+      }
       const decimals = part.split(/[.,]/)[1]?.length ?? 0;
       return (Number(part.replace(",", ".")) * progress).toFixed(decimals);
     })

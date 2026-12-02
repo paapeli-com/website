@@ -1,374 +1,221 @@
 "use client";
 
-import { useState } from "react";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  Briefcase,
-  ChevronDown,
-  ChevronUp,
-  CircleCheck,
-  CircleHelp,
-  CircleMinus,
-  CircleUserRound,
-  CreditCard,
-  Database,
-  Gauge,
-  Server,
-  ShieldCheck,
-  SlidersHorizontal,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, BarChart3, Check, CreditCard, Server, type LucideIcon } from "lucide-react";
 
-import { LandingNavbar } from "@/components/LandingNavbar";
-import { LandingFooter } from "@/components/LandingFooter";
 import { CtaSection } from "@/components/CtaSection";
+import { LandingFooter } from "@/components/LandingFooter";
+import { LandingNavbar } from "@/components/LandingNavbar";
+import { PricingFaq } from "@/components/PricingFaq";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { contactHref } from "@/lib/contact-link";
-import { PANEL_URL } from "@/lib/panel";
-import {
-  PRICING_COPY,
-  type PanelIcon,
-  type Plan,
-  type PricingCopy,
-  type PricingTabKey,
-  type TabPanel,
-} from "@/lib/pricing";
+import { PRICING_HUB_COPY, type ModelKey, type ProductKey } from "@/lib/pricing-hub";
+import { localePath } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-/* ------------------------------------------------------------------ */
-/* Pricing page (Figma "Pricing" 4:3). Desktop layout is 1280px wide   */
-/* with the four plan cards rendered as one bordered container split   */
-/* by 1px dividers. Copy typos in the design ("AloT", "Al modules")    */
-/* are corrected here.                                                 */
-/*                                                                    */
-/* Every string comes from lib/pricing.ts, one block per locale, so    */
-/* the English, Persian and Arabic pages share this one template.      */
-/* ------------------------------------------------------------------ */
-
-const TAB_ICONS: { key: PricingTabKey; icon: LucideIcon }[] = [
-  { key: "subscription", icon: CreditCard },
-  { key: "payg", icon: SlidersHorizontal },
-  { key: "onpremise", icon: CircleUserRound },
-];
-
-const SECONDARY_BUTTON_CLASSES =
-  "flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#e5e7eb] dark:border-border bg-[#f9fafb] dark:bg-background px-4 py-2.5 text-sm font-medium text-[#4a5565] dark:text-muted-foreground drop-shadow-[0px_1px_0.25px_rgba(29,41,61,0.02)] transition-colors hover:bg-[#f3f4f6] dark:hover:bg-muted";
-
-const BillingToggle = ({ plan, copy }: { plan: Plan; copy: PricingCopy }) => {
-  if (plan.billing === "monthly-yearly") {
-    return (
-      <div className="flex h-9 items-center gap-0.5 rounded-xl bg-[#f3f4f6] dark:bg-muted p-1.5">
-        <button className="flex h-6 items-center justify-center rounded-md bg-white dark:bg-card px-2 py-1 text-xs font-medium text-[#101828] dark:text-foreground">
-          {copy.billing.monthly}
-        </button>
-        <button className="flex h-6 items-center justify-center rounded-lg px-2 py-1 text-xs font-medium text-[#4a5565] dark:text-muted-foreground">
-          {copy.billing.yearly}
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    /* "none" keeps an invisible pill so price rows stay aligned (per Figma). */
-    <div
-      className={cn(
-        "flex h-9 items-center gap-0.5 rounded-xl bg-[#f3f4f6] dark:bg-muted p-1.5",
-        plan.billing === "none" && "opacity-0",
-      )}
-      aria-hidden={plan.billing === "none"}
-    >
-      <span className="flex h-6 items-center justify-center rounded-md px-2 py-1 text-xs font-medium text-[#101828] dark:text-foreground">
-        {copy.billing.onlyMonthly}
-      </span>
-    </div>
-  );
-};
-
-const PlanCard = ({ plan, copy, language }: { plan: Plan; copy: PricingCopy; language: string }) => {
-  const ctaLabel = (
-    <>
-      {plan.cta.icon === "briefcase" && <Briefcase className="size-4" />}
-      {plan.cta.label}
-      {plan.cta.icon === "arrow" && <ArrowRight className="size-4 rtl:rotate-180" />}
-    </>
-  );
-
-  /* The panel lives on another origin, so it is a plain <a>; the sales
-     form is a page on this site, reached with the visitor's locale. */
-  const href = plan.cta.action === "panel" ? PANEL_URL : contactHref(language, "pricing");
-
-  return (
-    <div className="flex flex-col border-[#e5e7eb] dark:border-border border-[#e5e7eb] dark:border-border last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0 rtl:lg:border-l rtl:lg:border-r-0 rtl:lg:last:border-l-0">
-      {/* Header */}
-      <div className="flex flex-col items-start gap-4 border-[#e5e7eb] dark:border-border border-[#e5e7eb] dark:border-border p-6">
-        <div className="flex w-full items-center justify-between">
-          <h3 className="text-2xl font-semibold text-[#101828] dark:text-foreground">{plan.name}</h3>
-          {plan.badge && (
-            <span className="flex h-5 items-center justify-center rounded-md border border-[#ffccd3] dark:border-red-500/30 bg-[#fef0f2] dark:bg-red-500/10 px-1.5 py-0.5 text-xs font-medium text-[#8b0836] dark:text-red-300">
-              {plan.badge}
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-col items-start gap-2">
-          <div className="flex items-baseline">
-            {/* Persian and Arabic prices carry their currency word, so the
-                figure is set a step smaller to keep it on one line. */}
-            <span className="text-[40px] font-bold leading-normal text-[#101828] dark:text-foreground rtl:text-[32px]">
-              {plan.price}
-            </span>
-            {plan.pricePeriod && (
-              /* "$20/month" is set tight per Figma; a currency word needs the
-                 gap, so RTL pushes the period off the figure. */
-              <span className="text-base text-[#6a7282] dark:text-muted-foreground rtl:ms-1.5 rtl:text-sm">
-                {plan.pricePeriod}
-              </span>
-            )}
-          </div>
-          <BillingToggle plan={plan} copy={copy} />
-        </div>
-
-        {/* Two lines' worth, so a one-line description in any locale still
-            leaves the four CTAs and feature lists on the same baseline.
-            globals.css gives Persian and Arabic paragraphs line-height 1.85
-            rather than the 1.5 text-base assumes, hence the second value. */}
-        <p className="min-h-12 text-base text-[#4a5565] dark:text-muted-foreground rtl:min-h-[3.7rem]">{plan.description}</p>
-
-        <a
-          href={href}
-          target={plan.cta.action === "panel" ? "_blank" : undefined}
-          rel={plan.cta.action === "panel" ? "noopener noreferrer" : undefined}
-          className={
-            plan.cta.variant === "primary"
-              ? "flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#ff7900] px-4 py-2.5 text-sm font-medium text-white drop-shadow-[0px_1px_0.25px_rgba(29,41,61,0.02)] transition-colors hover:bg-[#e66d00]"
-              : SECONDARY_BUTTON_CLASSES
-          }
-        >
-          {ctaLabel}
-        </a>
-      </div>
-
-      {/* Feature list */}
-      <ul className="flex flex-col gap-4 p-6">
-        {plan.features.map((feature) => (
-          <li key={feature.label} className="flex items-center gap-1.5">
-            {feature.disabled ? (
-              <CircleMinus className="size-5 shrink-0 text-[#99a1af] dark:text-muted-foreground" />
-            ) : (
-              <CircleCheck className="size-5 shrink-0 text-[#d56300]" />
-            )}
-            {feature.disabled ? (
-              <span className="text-base text-[#99a1af] dark:text-muted-foreground">{feature.label}</span>
-            ) : (
-              <span className="text-base text-[#4a5565] dark:text-muted-foreground">
-                {feature.label}:{" "}
-                <span className="font-medium text-[#101828] dark:text-foreground">{feature.value}</span>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-};
-
-const PANEL_ICONS: Record<PanelIcon, LucideIcon> = {
-  gauge: Gauge,
-  activity: Activity,
-  database: Database,
-  shield: ShieldCheck,
-  server: Server,
-  wrench: Wrench,
-};
+import cloud from "@/src/assets/p-ddos-2.jpg";
+import gpu from "@/src/assets/p-edge-1.jpg";
+import inference from "@/src/assets/p-insight-hero.jpg";
+import aiot from "@/src/assets/f-monitoring-hero.jpg";
+import onPremise from "@/src/assets/p-ddos-3.jpg";
+import hero from "@/src/assets/p-platform-hero.jpg";
 
 /* ------------------------------------------------------------------ */
-/* What the Pay-as-you-Go and On-Premise tabs show instead of the plan  */
-/* cards. It is set in this page's own vocabulary rather than the       */
-/* landings' — the same #e5e7eb card, the same #d56300 ticks and the    */
-/* same orange button as the plan cards and the FAQ — so the tabs read  */
-/* as three views of one pricing page instead of a landing bolted on.   */
+/* The general pricing page: the ways to pay, then a door to each       */
+/* product's own pricing. It keeps the landings' rhythm (full-bleed     */
+/* hero, cards, a dark band, FAQ, closing CTA). Every string comes from */
+/* lib/pricing-hub.ts, one block per locale.                            */
 /* ------------------------------------------------------------------ */
-const TabPanelView = ({ panel, language }: { panel: TabPanel; language: string }) => (
-  <div className="flex w-full flex-col items-center gap-10">
-    <div className="flex w-full max-w-[820px] flex-col items-center gap-4 text-center">
-      <h2 className="text-2xl font-semibold text-[#101828] dark:text-foreground sm:text-3xl rtl:text-xl rtl:sm:text-2xl">
-        {panel.heading}
-      </h2>
-      <p className="text-base text-[#4a5565] dark:text-muted-foreground sm:text-lg rtl:text-sm rtl:sm:text-base">{panel.lead}</p>
-    </div>
 
-    <div className="grid w-full gap-6 md:grid-cols-3">
-      {panel.cards.map((card) => {
-        const Icon = PANEL_ICONS[card.icon];
-        return (
-          <div
-            key={card.title}
-            className="flex flex-col gap-3 rounded-xl border border-[#e5e7eb] dark:border-border bg-white dark:bg-card p-6 drop-shadow-[0px_1px_1px_rgba(29,41,61,0.05)]"
-          >
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#fff3e8] dark:bg-primary/10">
-              <Icon className="size-5 text-[#d56300]" />
-            </div>
-            <h3 className="text-lg font-semibold leading-snug text-[#101828] dark:text-foreground rtl:text-base">
-              {card.title}
-            </h3>
-            <p className="text-base text-[#4a5565] dark:text-muted-foreground rtl:text-sm">{card.description}</p>
-          </div>
-        );
-      })}
-    </div>
+const MODEL_ICONS: Record<ModelKey, LucideIcon> = { subscription: CreditCard, payg: BarChart3, onpremise: Server };
+const PRODUCT_IMAGES: Record<ProductKey, StaticImageData> = { aiot, inference, cloud, gpu };
 
-    {/* Closing note: the plan cards' own container, tick and button. */}
-    <div className="flex w-full flex-col gap-8 rounded-xl border border-[#e5e7eb] dark:border-border bg-white dark:bg-card p-6 drop-shadow-[0px_1px_1px_rgba(29,41,61,0.05)] sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-col gap-5">
-        <h3 className="text-xl font-semibold text-[#101828] dark:text-foreground rtl:text-lg">{panel.note.heading}</h3>
-        <ul className="flex flex-col gap-4">
-          {panel.note.items.map((item) => (
-            <li key={item} className="flex items-start gap-1.5">
-              <CircleCheck className="mt-0.5 size-5 shrink-0 text-[#d56300]" />
-              <span className="text-base text-[#4a5565] dark:text-muted-foreground rtl:text-sm">{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+const H2 = "text-center text-3xl font-bold text-foreground md:text-4xl rtl:text-2xl rtl:md:text-3xl";
 
-      <Link
-        href={contactHref(language, "pricing")}
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#ff7900] px-5 py-2.5 text-sm font-medium text-white drop-shadow-[0px_1px_0.25px_rgba(29,41,61,0.02)] transition-colors hover:bg-[#e66d00]"
-      >
-        {panel.note.cta}
-        <ArrowRight className="size-4 rtl:rotate-180" />
-      </Link>
-    </div>
-  </div>
-);
-
-const PricingSection = ({ copy, language }: { copy: PricingCopy; language: string }) => {
-  const [activeTab, setActiveTab] = useState<PricingTabKey>("subscription");
-
-  return (
-    <section className="flex w-full flex-col items-center bg-white dark:bg-card px-6 py-14 sm:py-20">
-      <div className="flex w-full max-w-[1280px] flex-col items-center gap-12">
-        <div className="flex w-full max-w-[672px] flex-col items-center gap-4 text-center">
-          <h1 className="text-3xl font-semibold text-[#101828] dark:text-foreground sm:text-[40px] sm:leading-normal rtl:text-2xl rtl:sm:text-[34px]">
-            {copy.hero.title}
-          </h1>
-          <p className="text-lg text-[#4a5565] dark:text-muted-foreground rtl:text-base">{copy.hero.subtitle}</p>
-        </div>
-
-        <div className="flex w-full flex-col items-center gap-10">
-          {/* Pricing type tabs */}
-          <div className="flex flex-wrap items-center overflow-hidden rounded-xl border border-[#e5e7eb] dark:border-border bg-white dark:bg-card shadow-[0px_1px_0.5px_0.05px_rgba(29,41,61,0.02)]">
-            {TAB_ICONS.map(({ key, icon: Icon }, index) => (
-              <button
-                key={key}
-                onClick={() => setActiveTab(key)}
-                className={cn(
-                  "flex h-10 items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-[#101828] dark:text-foreground transition-colors",
-                  index < TAB_ICONS.length - 1 && "border-r border-[#e5e7eb] dark:border-border rtl:border-l rtl:border-r-0",
-                  activeTab === key ? "bg-[#f9fafb] dark:bg-background" : "hover:bg-[#f9fafb]/60",
-                )}
-              >
-                <Icon className={cn("size-4", activeTab === key ? "text-[#101828] dark:text-foreground" : "text-[#4a5565] dark:text-muted-foreground")} />
-                {copy.tabs[key]}
-              </button>
-            ))}
-          </div>
-
-          {activeTab === "subscription" ? (
-            /* Plan cards */
-            <div className="grid w-full grid-cols-1 overflow-hidden rounded-xl border border-[#e5e7eb] dark:border-border bg-white dark:bg-card md:grid-cols-2 lg:grid-cols-4">
-              {copy.plans.map((plan) => (
-                <PlanCard key={plan.key} plan={plan} copy={copy} language={language} />
-              ))}
-            </div>
-          ) : (
-            <TabPanelView panel={copy.panels[activeTab]} language={language} />
-          )}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const FaqSection = ({ copy }: { copy: PricingCopy }) => {
-  /* The design shows the third question expanded by default. */
-  const [openIndex, setOpenIndex] = useState<number | null>(2);
-
-  return (
-    <section className="flex w-full flex-col items-center bg-white dark:bg-card px-6 py-14 sm:py-20">
-      <div className="flex w-full max-w-[1280px] flex-col items-center gap-12">
-        <h2 className="text-center text-3xl font-semibold leading-[1.25] tracking-[-0.4px] text-[#101828] dark:text-foreground sm:text-[40px] rtl:text-2xl rtl:sm:text-[34px]">
-          {copy.faq.heading}
-        </h2>
-
-        <div className="flex w-full max-w-[695px] flex-col gap-4">
-          {copy.faq.items.map((faq, index) => {
-            const isOpen = openIndex === index;
-
-            return (
-              <div key={faq.question} className="flex w-full flex-col drop-shadow-[0px_1px_1px_rgba(29,41,61,0.05)]">
-                <button
-                  onClick={() => setOpenIndex(isOpen ? null : index)}
-                  className={cn(
-                    "flex w-full items-center gap-6 border border-[#e5e7eb] dark:border-border px-6 py-5 text-left rtl:text-right transition-colors",
-                    isOpen ? "rounded-t-xl bg-[#f3f4f6] dark:bg-muted" : "rounded-xl bg-white dark:bg-card hover:bg-[#f9fafb] dark:hover:bg-background",
-                  )}
-                >
-                  <span className="flex min-w-0 flex-1 items-center gap-2">
-                    <CircleHelp
-                      className={cn("size-5 shrink-0", isOpen ? "text-[#101828] dark:text-foreground" : "text-[#4a5565] dark:text-muted-foreground")}
-                    />
-                    <span
-                      className={cn(
-                        "text-base font-medium",
-                        isOpen ? "text-[#101828] dark:text-foreground" : "text-[#4a5565] dark:text-muted-foreground",
-                      )}
-                    >
-                      {faq.question}
-                    </span>
-                  </span>
-                  {isOpen ? (
-                    <ChevronUp className="size-5 shrink-0 text-[#4a5565] dark:text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="size-5 shrink-0 text-[#4a5565] dark:text-muted-foreground" />
-                  )}
-                </button>
-                {isOpen && (
-                  <div className="rounded-b-xl border-x border-[#e5e7eb] dark:border-border border-[#e5e7eb] dark:border-border bg-white dark:bg-card px-6 py-5">
-                    <p className="text-base text-[#4a5565] dark:text-muted-foreground">{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const Pricing = () => {
+export default function PricingPage() {
   const { isRTL, language } = useLanguage();
-  const copy = PRICING_COPY[language] ?? PRICING_COPY.en;
+  const copy = PRICING_HUB_COPY[language] ?? PRICING_HUB_COPY.en;
+  const numerals = language === "fa" ? "fa-IR" : language === "ar" ? "ar-EG" : "en";
+  const contact = contactHref(language, "pricing");
 
   return (
-    <div className="min-h-screen bg-white dark:bg-card" dir={isRTL ? "rtl" : "ltr"}>
-      <LandingNavbar />
+    <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <LandingNavbar overlay />
 
       <main>
-        <PricingSection copy={copy} language={language} />
-        <FaqSection copy={copy} />
+        {/* ------------------------------- Hero ------------------------------ */}
+        <section className="relative isolate flex min-h-[56vh] items-center overflow-hidden pt-16">
+          <Image src={hero} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,16,32,0.92)_0%,rgba(8,16,32,0.78)_45%,rgba(8,16,32,0.45)_100%)] rtl:bg-[linear-gradient(270deg,rgba(8,16,32,0.92)_0%,rgba(8,16,32,0.78)_45%,rgba(8,16,32,0.45)_100%)]"
+          />
+          <div className="container relative z-10 mx-auto px-4 py-16 md:py-20">
+            <div className="max-w-3xl">
+              <span className="mb-5 inline-block rounded-full border border-primary/50 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+                {copy.hero.badge}
+              </span>
+              <h1 className="mb-5 text-4xl font-bold leading-tight text-white md:text-5xl rtl:text-3xl rtl:leading-snug rtl:md:text-5xl">
+                {copy.hero.title}
+              </h1>
+              <p className="mb-8 text-lg text-white/80 rtl:text-base rtl:md:text-lg">{copy.hero.description}</p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" className="h-12 px-7 text-base font-semibold">
+                  <a href="#products">
+                    {copy.hero.primary}
+                    <ArrowRight className="h-5 w-5 rtl:rotate-180" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 border-white/40 bg-white/5 px-7 text-base text-white hover:bg-white/15 hover:text-white"
+                >
+                  <Link href={contact}>{copy.hero.secondary}</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ------------------------------ Models ----------------------------- */}
+        <section className="bg-card py-16 md:py-20">
+          <div className="container mx-auto px-4">
+            <h2 className={cn(H2, "mb-3")}>{copy.models.heading}</h2>
+            <p className="mb-10 text-center text-muted-foreground">{copy.models.subheading}</p>
+            <div className="grid gap-5 md:grid-cols-3">
+              {copy.models.items.map((model) => {
+                const Icon = MODEL_ICONS[model.key];
+                return (
+                  <div key={model.key} className="flex flex-col rounded-2xl border border-border bg-background p-6">
+                    <span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon className="size-5" />
+                    </span>
+                    <h3 className="mb-2 text-lg font-bold text-foreground">{model.title}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{model.text}</p>
+                    <p className="mt-auto pt-4 text-sm font-medium text-[#b34700] dark:text-primary">{model.best}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ----------------------------- Products ---------------------------- */}
+        <section id="products" className="scroll-mt-16 bg-background py-16 md:py-20">
+          <div className="container mx-auto px-4">
+            <h2 className={cn(H2, "mb-3")}>{copy.products.heading}</h2>
+            <p className="mb-10 text-center text-muted-foreground">{copy.products.subheading}</p>
+
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {copy.products.items.map((product) => {
+                const published = !!product.href;
+                return (
+                  <Link
+                    key={product.key}
+                    href={product.href ? localePath(language, product.href) : contact}
+                    className={cn(
+                      "group flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      published ? "border-primary/60" : "border-border",
+                    )}
+                  >
+                    <div className="relative h-36 overflow-hidden">
+                      <Image
+                        src={PRODUCT_IMAGES[product.key]}
+                        alt=""
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 320px"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0a1424]/80 to-transparent" />
+                      <span
+                        className={cn(
+                          "absolute bottom-3 start-4 rounded-full px-3 py-1 text-xs font-semibold",
+                          published ? "bg-primary text-white" : "bg-white/15 text-white backdrop-blur-sm",
+                        )}
+                      >
+                        {published ? copy.products.from : copy.products.pending}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      {/* Product names are English in every language. */}
+                      <h3 className="text-xl font-bold text-foreground"><bdi>{product.name}</bdi></h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{product.description}</p>
+                      <ul className="mt-4 space-y-2">
+                        {product.points.map((point) => (
+                          <li key={point} className="flex items-start gap-2 text-sm text-foreground/80">
+                            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                      <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-[#b34700] dark:text-primary">
+                        {published ? copy.products.see : copy.products.ask}
+                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ------------------------------- Steps ----------------------------- */}
+        <section className="bg-card py-16 md:py-20">
+          <div className="container mx-auto px-4">
+            <h2 className={cn(H2, "mb-10")}>{copy.steps.heading}</h2>
+            <ol className="grid gap-5 md:grid-cols-3">
+              {copy.steps.items.map((step, i) => (
+                <li key={step.title} className="flex gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-white">
+                    {(i + 1).toLocaleString(numerals)}
+                  </span>
+                  <div>
+                    <h3 className="mb-1.5 text-base font-bold text-foreground">{step.title}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ---------------------------- On-premise --------------------------- */}
+        <section className="bg-card px-4 pb-6">
+          <div className="container mx-auto grid overflow-hidden rounded-3xl bg-[#0a1424] p-0 text-white lg:grid-cols-2">
+            <div className="p-6 sm:p-10">
+              <h2 className="text-2xl font-bold md:text-3xl rtl:text-xl rtl:md:text-2xl">{copy.onpremise.heading}</h2>
+              <p className="mt-3 text-white/75">{copy.onpremise.body}</p>
+              <ul className="mt-6 space-y-3">
+                {copy.onpremise.points.map((point) => (
+                  <li key={point} className="flex items-center gap-2 text-sm">
+                    <Check className="size-4 shrink-0 text-primary" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <Button asChild size="lg" className="mt-8 h-12 px-7 text-base font-semibold">
+                <Link href={`${localePath(language, "/pricing/aiot")}#on-premise`}>
+                  {copy.onpremise.cta}
+                  <ArrowRight className="h-5 w-5 rtl:rotate-180" />
+                </Link>
+              </Button>
+            </div>
+            <div className="relative min-h-56">
+              <Image src={onPremise} alt="" fill sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" />
+            </div>
+          </div>
+        </section>
+
+        <PricingFaq heading={copy.faq.heading} items={copy.faq.items} />
         <CtaSection />
       </main>
 
       <LandingFooter />
     </div>
   );
-};
-
-export default function PricingPage() {
-  return <Pricing />;
 }

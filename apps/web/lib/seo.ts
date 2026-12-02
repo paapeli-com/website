@@ -120,6 +120,7 @@ export const ROUTES: readonly string[] = [
   "/intelligence-insight",
   "/oil-gas",
   "/pricing",
+  "/pricing/aiot",
   "/request-demo",
   "/smart-agriculture",
   "/smart-buildings",
