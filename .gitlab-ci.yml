@@ -65,7 +65,15 @@ default:
         BUILD_ARGS="$BUILD_ARGS --build-arg PAAPELI_STAGING_WALLET=true"
       fi
       docker build --platform "$DOCKER_PLATFORM" $BUILD_ARGS -f "ci/docker/${APP}/Dockerfile" -t "${IMAGE}:${TAG}" .
-      docker push "${IMAGE}:${TAG}"
+      # zot keeps blobs on Arvan S3 and sometimes answers slower than Docker's
+      # ~30s header timeout ("timeout awaiting response headers"). zot finishes
+      # the commit anyway, so a later attempt finds the layers already there.
+      for attempt in 1 2 3; do
+        docker push "${IMAGE}:${TAG}" && break
+        [ "$attempt" = 3 ] && exit 1
+        echo "push attempt $attempt failed; retrying in $((attempt * 30))s"
+        sleep $((attempt * 30))
+      done
   after_script:
     - docker rmi "${REGISTRY_URL}/paapeli/${APP}:${CI_COMMIT_TAG:-latest}" || true
     - docker image prune -f || true
