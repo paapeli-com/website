@@ -232,16 +232,12 @@ const toAlarmRow = (a: PaapeliAlarmListItem): AlarmRow => ({
 /** Alarms for one device, shared by the overview card and the alarms tab. */
 const useDeviceAlarmRows = (deviceId: string | undefined, enabled = true) => {
   const workspaceId = useWorkspaceId();
-  const { data, isLoading } = useGetDeviceAlarmsQuery(
+  const { data, isLoading, isError, refetch } = useGetDeviceAlarmsQuery(
     workspaceId ?? "", currentProductKey(), deviceId ?? "", 0, ALARM_PAGE_SIZE, enabled,
   );
   const rows = useMemo(() => (data?.data ?? []).map(toAlarmRow), [data]);
-  return { rows, isLoading };
+  return { rows, isLoading, isError, refetch };
 };
-
-
-
-
 
 const DeviceDetails = () => {
   const { deviceId } = useParams<{ deviceId: string }>();
@@ -257,9 +253,9 @@ const DeviceDetails = () => {
     workspaceId ?? "", currentProductKey(), deviceId ?? "", 0, ACTIVITY_PAGE_SIZE,
   );
   const events = activityPage?.data ?? [];
-  const { rows: alarms } = useDeviceAlarmRows(deviceId);
+  const { rows: alarms, isError: alarmsFailed } = useDeviceAlarmRows(deviceId);
 
-  const { data: credentials } = useGetDeviceCredentialsQuery(
+  const { data: credentials, isError: credentialsFailed } = useGetDeviceCredentialsQuery(
     workspaceId ?? "", currentProductKey(), deviceId ?? "",
   );
   const lp = (p: string) => localizedPath(p, language);
@@ -468,7 +464,7 @@ const DeviceDetails = () => {
           <StatCard
             icon={Bell}
             label={t("activeAlarms")}
-            value={formatNumber(alarms.filter((a) => a.status === "Active").length)}
+            value={alarmsFailed ? t("noData") : formatNumber(alarms.filter((a) => a.status === "Active").length)}
             tone="rose"
             trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
             onClick={() => setActiveTab("alarms")}
@@ -614,7 +610,7 @@ const DeviceDetails = () => {
                     </TableHeader>
                     <TableBody>
                       {alarms.length === 0 ? (
-                        <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-6">{t("noAlarms")}</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-6">{t((alarmsFailed ? "alarmsLoadFailed" : "noAlarms") as any)}</TableCell></TableRow>
                       ) : alarms.map((a) => (
                         <TableRow key={a.id}>
                           <TableCell className="text-muted-foreground">{formatRelativeTime(a.time, t, formatNumber)}</TableCell>
@@ -746,6 +742,7 @@ const DeviceDetails = () => {
                 <CredentialRow label={t("mqttPort")} value={credentials?.credentialType === "X509_CERTIFICATE" ? "8883 (TLS)" : "8883 (TLS), 1883"} />
                 <CredentialRow label={t("mqttTopic" as any)} value="v1/devices/me/telemetry" onCopy={() => copy("v1/devices/me/telemetry", "topic")} copied={copied === "topic"} />
                 {token && <CredentialRow label={t("mqttUsername")} value={t("mqttUsernameIsToken" as any)} plain />}
+                {credentialsFailed && <p className="text-xs text-destructive md:col-span-2">{t("credentialsLoadFailed" as any)}</p>}
               </CardContent>
             </Card>
 
@@ -1592,7 +1589,7 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
   const [status, setStatus] = useState("all");
   const { t, isRTL, formatNumber } = useLanguage();
   const workspaceId = useWorkspaceId();
-  const { rows, isLoading } = useDeviceAlarmRows(device?.id);
+  const { rows, isLoading, isError, refetch } = useDeviceAlarmRows(device?.id);
   const alarmActions = useAlarmActions(workspaceId, currentProductKey());
   const filtered = rows.filter(a =>
     (severity === "all" || a.severity.toLowerCase() === severity) &&
@@ -1673,6 +1670,7 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
         </div>
       </CardHeader>
       <CardContent>
+        {isError ? <LoadFailed onRetry={() => void refetch()} /> : (
         <div className={TABLE_BOX}>
         <Table>
           <TableHeader>
@@ -1719,6 +1717,7 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
           </TableBody>
         </Table>
         </div>
+        )}
       </CardContent>
     </Card>
   );
