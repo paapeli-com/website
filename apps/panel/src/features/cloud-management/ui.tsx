@@ -169,7 +169,7 @@ export function NoData({
         <Icon className="size-5" />
       </span>
       <p className="text-sm font-semibold text-foreground">{title ?? t("Nothing here yet.")}</p>
-      {description && <p className="max-w-sm whitespace-normal text-[13px] text-muted-foreground">{description}</p>}
+      {description && <p className="max-w-sm whitespace-normal text-[13px] text-muted-foreground lg:max-w-3xl">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );

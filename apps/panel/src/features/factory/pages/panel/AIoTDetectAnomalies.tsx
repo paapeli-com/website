@@ -14,6 +14,7 @@ import { useToast } from "@/features/factory/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/factory/components/ui/tabs";
 import { Card, CardContent } from "@/features/factory/components/ui/card";
 import { Button } from "@/features/factory/components/ui/button";
+import { Checkbox } from "@/features/factory/components/ui/checkbox";
 import { Badge } from "@/features/factory/components/ui/badge";
 import { Progress } from "@/features/factory/components/ui/progress";
 import {
@@ -31,6 +32,9 @@ import {
   MoreHorizontal,
   Download,
   Activity,
+  BellOff,
+  CheckCheck,
+  Undo2,
   Radar,
 } from "lucide-react";
 import {
@@ -99,6 +103,21 @@ const AIoTDetectAnomalies = () => {
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [woAnomaly, setWoAnomaly] = useState<Item | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+
+  /* One request an anomaly. What failed stays ticked, ready to be tried again. */
+  const changeMany = async (targets: Item[], next: AiAnomalyStatus) => {
+    const results = await Promise.allSettled(targets.map((a) => setAnomalyStatus.mutateAsync({ id: a.id, status: next })));
+    const failed = targets.filter((_, i) => results[i].status === "rejected");
+    setSelected(failed.map((a) => a.id));
+    if (failed.length < targets.length) {
+      toast({ title: statusLabel(next), description: `${formatNumber(targets.length - failed.length)} ${t("anomaliesWord")}` });
+    }
+    if (failed.length > 0) {
+      const reason = results.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+      toast({ title: `${t("error")}: ${formatNumber(failed.length)} ${t("anomaliesWord")}`, description: apiErrorMessage(reason, t("error")), variant: "destructive" });
+    }
+  };
 
   const openAnomaly = (id: string) => navigate(lp(`/aiot/detect-anomalies/${id}`));
 
@@ -365,9 +384,14 @@ const AIoTDetectAnomalies = () => {
       { key: "confidence", label: t("sortHighestConfidence") },
       { key: "recent", label: t("sortMostRecent") },
     ];
+    const picked = applyFilters(pool).filter((a) => selected.includes(a.id));
+    const bulk = (key: string, label: string, next: AiAnomalyStatus, icon: ActionItem["icon"]): ActionItem => {
+      const targets = picked.filter((a) => a.status !== next);
+      return { key, label, icon, disabled: setAnomalyStatus.isPending || targets.length === 0, onSelect: () => void changeMany(targets, next) };
+    };
     const handleExport = () => {
       const header = ["device", "key", "kind", "severity", "status", "confidence", "peakAt", "peakValue", "expectedValue", "location"];
-      const rows = applyFilters(pool).map((a) => [a.deviceName, a.key, a.kind, a.severity, a.status, a.confidence, a.peakAt, a.peakValue, a.expectedValue ?? "", a.location]);
+      const rows = picked.map((a) => [a.deviceName, a.key, a.kind, a.severity, a.status, a.confidence, a.peakAt, a.peakValue, a.expectedValue ?? "", a.location]);
       const csv = [header.join(","), ...rows.map((r) => r.map(csvCell).join(","))].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -377,7 +401,17 @@ const AIoTDetectAnomalies = () => {
       link.click();
       URL.revokeObjectURL(url);
     };
-    const actionItems: ActionItem[] = [{ key: "export", label: t("exportCsv"), icon: Download, onSelect: handleExport }];
+    const actionItems: ActionItem[] = [
+      { key: "export", label: t("exportCsv"), icon: Download, onSelect: handleExport },
+      ...(isInvestigated
+        ? [bulk("reopen", statusLabel("OPEN"), "OPEN", Undo2)]
+        : [
+            bulk("ack", t("acknowledge"), "ACKNOWLEDGED", Check),
+            bulk("resolve", t("resolve"), "RESOLVED", CheckCheck),
+            bulk("false", t("chipFalsePositive"), "FALSE_POSITIVE", BellOff),
+            bulk("dismiss", t("dismiss"), "DISMISSED", X),
+          ]),
+    ];
     const activeFilterCount = [sevFilter, locFilter, typeFilter, sensorFilter, statusFilter].filter((v) => v !== "all").length;
 
     return (
@@ -399,6 +433,7 @@ const AIoTDetectAnomalies = () => {
         }}
         sort={{ options: sortOptions, value: sortKey, onChange: setSortKey }}
         actions={actionItems}
+        selectionCount={picked.length}
       />
     );
   };
@@ -410,10 +445,18 @@ const AIoTDetectAnomalies = () => {
 
     return (
       <>
-        <div className="overflow-x-auto border rounded-md bg-card">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
+            <thead className="bg-muted/40 text-xs text-muted-foreground">
+              <tr className="h-10">
+                <th className="w-[44px] px-3 py-2">
+                  <div className="flex justify-center">
+                    <Checkbox
+                      checked={slice.length > 0 && slice.every((r) => selected.includes(r.id))}
+                      onCheckedChange={(c) => setSelected(c ? slice.map((r) => r.id) : [])}
+                    />
+                  </div>
+                </th>
                 <th className="px-3 py-2 text-start font-medium">{t("colAsset")}</th>
                 <th className="px-3 py-2 text-start font-medium hidden md:table-cell">{t("colLocation")}</th>
                 <th className="px-3 py-2 text-start font-medium">{t("colAnomaly")}</th>
@@ -437,7 +480,7 @@ const AIoTDetectAnomalies = () => {
             <tbody>
               {slice.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-12 text-center">
+                  <td colSpan={9} className="px-3 py-12 text-center">
                     {items.length === 0 ? <NoData /> : (
                       <>
                         <p className="font-medium">{t("noAnomaliesFound")}</p>
@@ -454,6 +497,14 @@ const AIoTDetectAnomalies = () => {
                   onClick={() => openAnomaly(r.id)}
                   className={`${ROW_BORDER[r.severity]} border-b hover:bg-muted/40 cursor-pointer`}
                 >
+                  <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex justify-center">
+                      <Checkbox
+                        checked={selected.includes(r.id)}
+                        onCheckedChange={(c) => setSelected((prev) => (c ? [...prev, r.id] : prev.filter((x) => x !== r.id)))}
+                      />
+                    </div>
+                  </td>
                   <td className="px-3 py-2.5">
                     <div className="font-medium">{r.deviceName}</div>
                     <div className="text-xs text-muted-foreground">{r.deviceType}</div>

@@ -251,7 +251,7 @@ export default function PrivateNetworks() {
                           <Waypoints className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No private networks yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("Connect your servers to each other on a network of your own, closed to the internet and free of charge.")}
                         </p>
                         <div className="mt-6">{createButton}</div>

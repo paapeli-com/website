@@ -349,7 +349,7 @@ export default function AutoScaleGroups() {
                           <Expand className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No Auto Scale groups yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("A group keeps enough cloud servers running for the load, adding and removing them by your rules.")}
                         </p>
                         <div className="mt-6">{createButton}</div>

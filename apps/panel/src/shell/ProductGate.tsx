@@ -197,7 +197,7 @@ export function ProductGate({ name, productKey, children }: Props) {
       return (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
           <p className="text-sm font-medium text-foreground">No workspace yet.</p>
-          <p className="max-w-sm text-[13px] text-muted-foreground">
+          <p className="max-w-sm text-[13px] text-muted-foreground lg:max-w-3xl">
             {name} runs inside a workspace. Create one to get started.
           </p>
           <Link
@@ -255,7 +255,7 @@ function ProductNotice({
     <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
       {busy && <Loader2 className="size-6 animate-spin text-primary" aria-hidden />}
       <p className="text-sm font-medium text-foreground">{title}</p>
-      <p className="max-w-sm text-[13px] text-muted-foreground">{children}</p>
+      <p className="max-w-sm text-[13px] text-muted-foreground lg:max-w-3xl">{children}</p>
       {onRetry && (
         <button
           type="button"

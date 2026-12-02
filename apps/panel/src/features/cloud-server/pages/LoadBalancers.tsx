@@ -294,7 +294,7 @@ export default function LoadBalancers() {
                           <Split className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No load balancers yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("Spread traffic across several servers, and stop sending it to one that stops answering.")}
                         </p>
                         <div className="mt-6">{createButton}</div>

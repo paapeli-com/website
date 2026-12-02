@@ -231,7 +231,7 @@ export default function FloatingIps() {
                           <Repeat className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No floating IPs yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("A fixed address you can move between servers, so the address stays when the server changes.")}
                         </p>
                         <div className="mt-6">{createButton}</div>

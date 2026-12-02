@@ -209,7 +209,7 @@ export default function GreenhouseInsights() {
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-violet-50 dark:bg-violet-950/30">
                   <Sparkles className="h-6 w-6 text-violet-600" />
                 </span>
-                <p className="max-w-md text-sm text-muted-foreground">{items.length ? g("noMatch") : g("noInsights")}</p>
+                <p className="max-w-md text-sm text-muted-foreground lg:max-w-3xl">{items.length ? g("noMatch") : g("noInsights")}</p>
               </div>
             ) : (
               <PlaceGroups items={shown} houses={houses} />

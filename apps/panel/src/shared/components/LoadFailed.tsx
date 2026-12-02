@@ -60,7 +60,7 @@ export function LoadFailed({ onRetry, className }: { onRetry: () => void; classN
         <>
           <p className="text-sm font-medium text-foreground">{t("You don't have permission to use this section")}</p>
           {workspace && (
-            <p className="max-w-sm text-[13px] text-muted-foreground">
+            <p className="max-w-sm text-[13px] text-muted-foreground lg:max-w-3xl">
               {t("Your role in {workspace} is {role}. Ask the workspace owner or an admin for access, or switch workspace.")
                 .replace("{workspace}", workspace.workspaceName)
                 .replace("{role}", t(workspace.role))}

@@ -81,7 +81,7 @@ function EmptyRow({ colSpan, icon: Icon, title, description }: { colSpan: number
             <Icon className="size-5" />
           </span>
           <span className="text-sm font-semibold text-foreground">{title}</span>
-          <span className="max-w-sm whitespace-normal text-[13px] text-muted-foreground">{description}</span>
+          <span className="max-w-sm whitespace-normal text-[13px] text-muted-foreground lg:max-w-3xl">{description}</span>
         </div>
       </TableCell>
     </TableRow>

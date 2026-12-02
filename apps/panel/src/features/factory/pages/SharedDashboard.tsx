@@ -100,7 +100,7 @@ function SharedDashboardView({ token }: { token: string }) {
           <Link2Off className="h-7 w-7 text-muted-foreground" />
         </div>
         <h1 className="text-lg font-semibold text-foreground">{tt("goneTitle")}</h1>
-        <p className="max-w-sm text-sm text-muted-foreground">{tt("goneDesc")}</p>
+        <p className="max-w-sm text-sm text-muted-foreground lg:max-w-3xl">{tt("goneDesc")}</p>
       </div>
     );
   }

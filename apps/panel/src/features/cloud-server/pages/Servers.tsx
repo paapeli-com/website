@@ -469,7 +469,7 @@ export default function Servers({ kind = "cloud" }: { kind?: "cloud" | "gpu" }) 
                         <h2 className="mt-5 text-lg font-semibold text-foreground">
                           {isGpu ? t("No GPU servers yet") : t("No servers yet")}
                         </h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {isGpu
                             ? t("Create a virtual machine with a dedicated NVIDIA GPU, on Linux or Windows.")
                             : t("Create a virtual machine from one of the ready Linux or Windows images.")}

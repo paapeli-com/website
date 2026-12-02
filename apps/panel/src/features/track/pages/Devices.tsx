@@ -240,7 +240,7 @@ function DevicesEmpty({ filtered, onAdd, onClear }: { filtered: boolean; onAdd: 
         <Icon className="size-5" />
       </span>
       <p className="text-sm font-semibold text-foreground">{filtered ? t("noDevicesMatch") : t("noDevicesYet")}</p>
-      {!filtered && <p className="max-w-sm text-[13px] text-muted-foreground">{t("noDevicesYetDesc")}</p>}
+      {!filtered && <p className="max-w-sm text-[13px] text-muted-foreground lg:max-w-3xl">{t("noDevicesYetDesc")}</p>}
       <div className="mt-2">
         {filtered ? (
           <Button size="sm" variant="outline" onClick={onClear}>

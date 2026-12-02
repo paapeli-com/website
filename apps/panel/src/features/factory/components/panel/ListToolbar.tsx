@@ -126,7 +126,7 @@ export function ListToolbar({
           placeholder={search.placeholder || t("search")}
           value={search.value}
           onChange={(e) => search.onChange(e.target.value)}
-          className={`${isRTL ? "pr-9 text-right placeholder:text-right" : "pl-9 text-left placeholder:text-left"} h-9 rounded-full text-xs`}
+          className={`${isRTL ? "pr-9 text-right placeholder:text-right" : "pl-9 text-left placeholder:text-left"} h-9 rounded-full text-sm`}
         />
       </div>
 

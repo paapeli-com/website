@@ -479,7 +479,7 @@ const Dashboard = () => {
             <rect x="149" y="87" width="38" height="38" rx="3" fill="hsl(var(--muted))" />
           </svg>
           <h2 className="text-xl font-semibold text-foreground mb-2">{tt("emptyTitle")}</h2>
-          <p className="text-sm text-muted-foreground max-w-md mb-6">{tt("emptyDesc")}</p>
+          <p className="text-sm text-muted-foreground max-w-md mb-6 lg:max-w-3xl">{tt("emptyDesc")}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button onClick={() => navigate(lp("/dashboard/new"))} size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
               <Plus className="h-5 w-5" />{tt("createFirst")}
@@ -668,7 +668,7 @@ const Dashboard = () => {
             <line x1="35" y1="78" x2="70" y2="78" stroke="hsl(var(--muted-foreground))" strokeWidth="1" strokeLinecap="round" opacity="0.4" />
           </svg>
           <h3 className="text-lg font-semibold text-foreground mb-2">{tt("noArchivedTitle")}</h3>
-          <p className="text-sm text-muted-foreground max-w-sm">{tt("noArchivedDesc")}</p>
+          <p className="text-sm text-muted-foreground max-w-sm lg:max-w-3xl">{tt("noArchivedDesc")}</p>
         </Card>
       )}
 

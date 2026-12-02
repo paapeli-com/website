@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "@/shared/lib/toast";
-import { Building2, Loader2, Mail, RefreshCw } from "lucide-react";
+import { Building2, Loader2, Mail, RefreshCw, XCircle } from "lucide-react";
 import {
   useAcceptWorkspaceInvitationMutation,
   useCancelWorkspaceInvitationMutation,
@@ -13,6 +13,7 @@ import {
 } from "@paapeli/api";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
 import { Button } from "@/features/factory/components/ui/button";
+import { Checkbox } from "@/features/factory/components/ui/checkbox";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -52,8 +53,8 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
   const tr = useTr();
   const shellT = useShellT();
   const language = useAppLanguage();
-  const { selected } = useWorkspaceSelection();
-  const mayInvite = canInvite(selected?.role);
+  const { selected: workspace } = useWorkspaceSelection();
+  const mayInvite = canInvite(workspace?.role);
   const [sub, setSub] = useState<"received" | "sent">("received");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -63,20 +64,24 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
   const [confirmDecline, setConfirmDecline] = useState<Pending | null>(null);
 
   const receivedQuery = useListWorkspaceInvitationsQuery();
-  const sentQuery = useListSentInvitationsQuery(selected?.workspaceId ?? "", mayInvite);
+  const sentQuery = useListSentInvitationsQuery(workspace?.workspaceId ?? "", mayInvite);
   const accept = useAcceptWorkspaceInvitationMutation();
   const reject = useRejectWorkspaceInvitationMutation();
   const cancel = useCancelWorkspaceInvitationMutation();
-  const [confirmCancel, setConfirmCancel] = useState<SentInvitation | null>(null);
-  const doCancel = (s: SentInvitation) => {
-    cancel.mutate(
-      { workspaceId: selected?.workspaceId ?? "", userId: s.userId },
-      {
-        onSuccess: () => toast.success(tr("cancelInvitationDone"), { description: s.email }),
-        onError: (e) => toast.error(apiErrorMessage(e, tr("cancelInvitationFailed"))),
-      },
-    );
+  const [confirmCancel, setConfirmCancel] = useState<SentInvitation[] | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  /* One request an invitation. What failed stays ticked, ready to be tried again. */
+  const doCancel = async (list: SentInvitation[]) => {
     setConfirmCancel(null);
+    const results = await Promise.allSettled(list.map((s) => cancel.mutateAsync({ workspaceId: workspace?.workspaceId ?? "", userId: s.userId })));
+    const failed = list.filter((_, i) => results[i].status === "rejected");
+    setSelected(failed.map((s) => s.workspaceMembershipId));
+    const done = list.filter((s) => !failed.includes(s));
+    if (done.length > 0) toast.success(tr("cancelInvitationDone"), { description: done.map((s) => s.email).join(", ") });
+    if (failed.length > 0) {
+      const reason = results.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+      toast.error(apiErrorMessage(reason, tr("cancelInvitationFailed")), { description: failed.map((s) => s.email).join(", ") });
+    }
   };
 
   const isReceived = sub === "received";
@@ -94,6 +99,9 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
       (!term || s.email.toLowerCase().includes(term) || (s.displayName ?? "").toLowerCase().includes(term)) &&
       (!wanted || s.status === wanted),
   );
+  // Only a pending invitation can be cancelled, so only those can be ticked.
+  const open = sent.filter((s) => s.status === "INVITED");
+  const picked = open.filter((s) => selected.includes(s.workspaceMembershipId));
   const pendingReceived = (receivedQuery.data ?? []).filter((w) => w.membershipStatus === "INVITED").length;
 
   const date = (seconds?: number | null) =>
@@ -151,12 +159,24 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
             isRefreshing={query.isFetching && !query.isLoading}
             filter={{ fields: filterFields, activeCount: status === "all" ? 0 : 1, onClear: () => setStatus("all") }}
             sort={{ options: sortOptions, value: sort, onChange: setSort }}
-            selectionCount={0}
+            actions={isReceived ? undefined : [{ key: "cancel", label: tr("cancelInvitation"), icon: XCircle, destructive: true, disabled: cancel.isPending, onSelect: () => setConfirmCancel(picked) }]}
+            selectionCount={isReceived ? 0 : picked.length}
           />
 
           <TableShell minWidth="780px">
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
+                {!isReceived && (
+                  <TableHead className="w-[44px]">
+                    <div className="flex justify-center">
+                      <Checkbox
+                        checked={open.length > 0 && picked.length === open.length}
+                        disabled={open.length === 0}
+                        onCheckedChange={(c) => setSelected(c ? open.map((s) => s.workspaceMembershipId) : [])}
+                      />
+                    </div>
+                  </TableHead>
+                )}
                 <TableHead>{isReceived ? tr("colWorkspace") : tr("colEmail")}</TableHead>
                 <TableHead className="hidden lg:table-cell">{tr("colInvitedBy")}</TableHead>
                 <TableHead>{tr("filterRole")}</TableHead>
@@ -169,7 +189,7 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
             <TableBody>
               {loadingOrFailed ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={7} className="p-0">
+                  <TableCell colSpan={8} className="p-0">
                     {query.isLoading ? (
                       <div className="flex justify-center py-10">
                         <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -187,7 +207,7 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
                 </TableRow>
               ) : rows === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={7} className="p-0">
+                  <TableCell colSpan={8} className="p-0">
                     {isReceived ? (
                       <EmptyState icon={Mail} title={tr("noReceivedInvitations")} />
                     ) : (
@@ -240,6 +260,15 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
                 sent.map((s) => (
                   <TableRow key={s.workspaceMembershipId}>
                     <TableCell>
+                      <div className="flex justify-center">
+                        <Checkbox
+                          checked={selected.includes(s.workspaceMembershipId)}
+                          disabled={s.status !== "INVITED"}
+                          onCheckedChange={(c) => setSelected((prev) => (c ? [...prev, s.workspaceMembershipId] : prev.filter((x) => x !== s.workspaceMembershipId)))}
+                        />
+                      </div>
+                    </TableCell>
+                    <TableCell>
                       <span className="flex min-w-0 flex-col">
                         {s.displayName && s.displayName !== s.email && (
                           <span className="truncate font-medium text-foreground">{s.displayName}</span>
@@ -260,7 +289,7 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
                           variant="ghost"
                           size="sm"
                           className="text-destructive hover:text-destructive"
-                          onClick={() => setConfirmCancel(s)}
+                          onClick={() => setConfirmCancel([s])}
                           disabled={cancel.isPending}
                         >
                           {tr("cancelInvitation")}
@@ -303,14 +332,14 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
             <AlertDialogTitle>{tr("confirmCancelTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
               {tr("confirmCancelDesc")}{" "}
-              <span className="font-medium text-foreground" dir="ltr">{confirmCancel?.email ?? ""}</span>
+              <span className="font-medium text-foreground" dir="ltr">{confirmCancel?.map((s) => s.email).join(", ")}</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{tr("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => confirmCancel && doCancel(confirmCancel)}
+              onClick={() => confirmCancel && void doCancel(confirmCancel)}
             >
               {tr("cancelInvitation")}
             </AlertDialogAction>

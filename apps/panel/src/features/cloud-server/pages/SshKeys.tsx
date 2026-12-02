@@ -226,7 +226,7 @@ export default function SshKeys() {
                           <KeyRound className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No SSH keys yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("Add a key you already have, or make a new pair here, and log in to your servers without a password.")}
                         </p>
                         <div className="mt-6">{createButton}</div>

@@ -467,7 +467,7 @@ const GatewayDetails = () => {
                   <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
                     <Smartphone className="h-10 w-10 text-muted-foreground/50" />
                     <p className="font-medium">{t("noDevicesProvisionedTitle")}</p>
-                    <p className="text-xs text-muted-foreground max-w-sm">{t("noDevicesProvisionedDesc")}</p>
+                    <p className="text-xs text-muted-foreground max-w-sm lg:max-w-3xl">{t("noDevicesProvisionedDesc")}</p>
                     <Button size="sm" onClick={() => goToDiscovery()}>
                       <Radar className="h-4 w-4 me-2" /> {t("discoverDevices")}
                     </Button>
@@ -656,7 +656,7 @@ const ConnectorsTab = ({
             <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
               <Cable className="h-10 w-10 text-muted-foreground/50" />
               <p className="text-muted-foreground">{t("noConnectorsYet")}</p>
-              <p className="text-xs text-muted-foreground max-w-sm">{t("connectorsDesc")}</p>
+              <p className="text-xs text-muted-foreground max-w-sm lg:max-w-3xl">{t("connectorsDesc")}</p>
               <Button size="sm" onClick={() => navigate(lp(`/devices/gateways/${gateway.gatewayId}/connectors/new`))}>
                 <Plus className="h-4 w-4 me-2" /> {t("addConnector")}
               </Button>
@@ -949,7 +949,7 @@ const DiscoveryTab = ({
         <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-center">
           <Radar className="h-10 w-10 text-muted-foreground/50" />
           <p className="font-medium">{t("discoveryEmptyTitle")}</p>
-          <p className="text-xs text-muted-foreground max-w-sm">{t("discoveryEmptyDesc")}</p>
+          <p className="text-xs text-muted-foreground max-w-sm lg:max-w-3xl">{t("discoveryEmptyDesc")}</p>
           <Button size="sm" onClick={() => navigate(lp(`/devices/gateways/${gateway.gatewayId}/connectors/new`))}>
             <Plus className="h-4 w-4 me-2" /> {t("addConnector")}
           </Button>

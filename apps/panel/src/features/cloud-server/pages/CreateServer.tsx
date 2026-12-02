@@ -644,7 +644,7 @@ export default function CreateServer({ mode = "cloud" }: { mode?: CreateMode }) 
                           <ServerCog className="size-6" />
                         </span>
                         <p className="mt-4 text-base font-semibold text-foreground">{t("No dedicated server here yet")}</p>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("Create a dedicated server in this region first, then come back to create cloud servers on it.")}
                         </p>
                         <Button className="mt-5 gap-2" onClick={() => navigate(CREATE_DEDICATED_PATH)}>
@@ -660,7 +660,7 @@ export default function CreateServer({ mode = "cloud" }: { mode?: CreateMode }) 
                           <Microchip className="size-6" />
                         </span>
                         <p className="mt-4 text-base font-semibold text-foreground">{t("Need a GPU?")}</p>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("To create a server with a dedicated GPU, use GPU Servers.")}
                         </p>
                         <Button className="mt-5 gap-2" onClick={() => navigate(CREATE_GPU_SERVER_PATH)}>

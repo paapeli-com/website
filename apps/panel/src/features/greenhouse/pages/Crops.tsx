@@ -130,7 +130,7 @@ export default function Crops() {
                               <Sprout className="h-12 w-12 text-muted-foreground/50" />
                               <div>
                                 <p className="font-medium">{g("noCropsTitle")}</p>
-                                <p className="text-xs text-muted-foreground mt-1 max-w-md">{g("noCropsDesc")}</p>
+                                <p className="text-xs text-muted-foreground mt-1 max-w-md lg:max-w-3xl">{g("noCropsDesc")}</p>
                               </div>
                               <Button onClick={() => setAdding(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
                                 <Plus className="h-4 w-4" /> {g("addCrop")}

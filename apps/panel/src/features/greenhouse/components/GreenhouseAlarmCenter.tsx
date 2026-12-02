@@ -239,7 +239,7 @@ export function GreenhouseAlarmCenter() {
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/30">
                 <Sprout className="h-6 w-6 text-emerald-600" />
               </span>
-              <p className="max-w-md text-sm text-muted-foreground">{items.length ? g("noMatch") : g("allClear")}</p>
+              <p className="max-w-md text-sm text-muted-foreground lg:max-w-3xl">{items.length ? g("noMatch") : g("allClear")}</p>
             </div>
           ) : (
             <PlaceGroups items={shown} houses={houses} />

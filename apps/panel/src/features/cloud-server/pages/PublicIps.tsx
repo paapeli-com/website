@@ -384,7 +384,7 @@ export default function PublicIps() {
                           <Globe className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No public IPs yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("Your servers' addresses appear here. You can also reserve up to {n} IPs of your own.", {
                             n: formatNumber(MAX_RESERVED),
                           })}

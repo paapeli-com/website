@@ -209,7 +209,7 @@ export default function GreenhouseWork() {
             ) : shown.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-14 text-center">
                 <ClipboardList className="h-10 w-10 text-muted-foreground/50" />
-                <p className="max-w-md text-sm text-muted-foreground">{items.length ? g("noMatch") : g("noOpenWork")}</p>
+                <p className="max-w-md text-sm text-muted-foreground lg:max-w-3xl">{items.length ? g("noMatch") : g("noOpenWork")}</p>
               </div>
             ) : (
               <PlaceGroups items={shown} houses={houses} />

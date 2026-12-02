@@ -236,7 +236,7 @@ export const TemplatesDialog = ({ open, onClose }: { open: boolean; onClose: () 
         ) : templates.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <ListChecks className="h-10 w-10 text-muted-foreground/50" />
-            <p className="text-sm text-muted-foreground max-w-xs">{t("woNoTemplatesYet")}</p>
+            <p className="text-sm text-muted-foreground max-w-xs lg:max-w-3xl">{t("woNoTemplatesYet")}</p>
           </div>
         ) : (
           <ul className="divide-y rounded-lg border">

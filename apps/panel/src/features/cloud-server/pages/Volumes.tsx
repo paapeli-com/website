@@ -290,7 +290,7 @@ export default function Volumes() {
                           <HardDrive className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No disks yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("Add space to a server with a disk that keeps its data, and move it to another server when needed.")}
                         </p>
                         <div className="mt-6">{createButton}</div>

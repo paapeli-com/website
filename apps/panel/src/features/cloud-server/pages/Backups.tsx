@@ -297,7 +297,7 @@ export default function Backups() {
                           <ArchiveRestore className="size-7" />
                         </span>
                         <h2 className="mt-5 text-lg font-semibold text-foreground">{t("No backups yet")}</h2>
-                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground lg:max-w-3xl">
                           {t("Back up a server's main disk every week, and restore it from any backup if something goes wrong.")}
                         </p>
                         <div className="mt-6">{createButton}</div>
