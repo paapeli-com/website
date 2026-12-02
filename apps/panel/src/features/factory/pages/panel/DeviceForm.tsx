@@ -85,13 +85,26 @@ const VIRTUAL_KINDS: { kind: AiVirtualDeviceKind; key: string }[] = [
   { kind: "GPS", key: "virtualGps" },
 ];
 
-/* For now the form offers the general type and one GPS tracker model only.
-   The catalog lists the same tracker more than once, and the virtual types
-   are offered through VIRTUAL instead. */
-const offeredTypes = <T extends { deviceType: string; label?: string }>(types: T[]): T[] => {
-  const general = types.find((dt) => dt.deviceType === BLANK_DEVICE_TYPE);
-  const tracker = types.find((dt) => /zx909/i.test(`${dt.deviceType} ${dt.label ?? ""}`));
-  return [general, tracker].filter((dt): dt is T => !!dt);
+type CatalogType = { deviceType: string; label?: string; description?: string };
+
+/* The catalog is filled in by hand per environment, so the general type's key
+   is not the same everywhere: it is known by its key, its name or its
+   description. */
+const isGeneralType = (dt: CatalogType) =>
+  /^(default|general)([ _-]?device)?$/i.test(dt.deviceType.trim()) ||
+  /^general\b/i.test((dt.label ?? "").trim()) ||
+  /catch-all/i.test(dt.description ?? "");
+
+/* For now the form offers the general type, first and preselected, and one GPS
+   tracker model, which the catalog lists more than once. Virtual types are
+   offered through VIRTUAL instead. With no general type to be found, every
+   other type is listed, so nobody is left without one to pick. */
+const offeredTypes = <T extends CatalogType>(types: T[]): T[] => {
+  const real = types.filter((dt) => !dt.deviceType.startsWith("virtual-"));
+  const general = real.find(isGeneralType);
+  if (!general) return real;
+  const tracker = real.find((dt) => dt !== general && /zx909/i.test(`${dt.deviceType} ${dt.label ?? ""}`));
+  return tracker ? [general, tracker] : [general];
 };
 
 // The form's auth methods map onto the API credential types. ACCESS_TOKEN is
@@ -207,10 +220,10 @@ const DeviceForm = () => {
   const [virtualKind, setVirtualKind] = useState<AiVirtualDeviceKind>("TEMPERATURE");
   const [creatingVirtual, setCreatingVirtual] = useState(false);
   // The catalog's general type is labelled in English only; it reads in the page's language here.
-  const typeLabel = (dt: { deviceType: string; label?: string }) =>
-    dt.deviceType === BLANK_DEVICE_TYPE ? t("generalDevice") : deviceTypeLabel(dt.label, dt.deviceType, language);
-  const typeDesc = (dt: { deviceType: string; description?: string }) =>
-    dt.deviceType === BLANK_DEVICE_TYPE ? t("generalDeviceDesc") : dt.description || "";
+  const typeLabel = (dt: CatalogType) =>
+    isGeneralType(dt) ? t("generalDevice") : deviceTypeLabel(dt.label, dt.deviceType, language);
+  const typeDesc = (dt: CatalogType) =>
+    isGeneralType(dt) ? t("generalDeviceDesc") : dt.description || "";
 
   /* Holds a catalog key ("zx909") or one of the two picker modes below.
      Empty until the catalog resolves — the first type is selected then. */
