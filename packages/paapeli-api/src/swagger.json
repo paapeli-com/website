@@ -3783,6 +3783,23 @@
         }
       }
     },
+    "/api/v1/aiot/workspaces/{workspaceId}/invitations/{userId}": {
+      "delete": {
+        "tags": ["Workspaces"],
+        "summary": "Cancel a sent invitation",
+        "description": "Withdraws a pending invitation; the person no longer sees it and can be invited again. An ADMIN invitation can only be cancelled by whoever may invite admins.",
+        "operationId": "cancelInvitation",
+        "parameters": [
+          { "name": "workspaceId", "in": "path", "description": "Workspace ID", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "userId", "in": "path", "description": "The invited person's user ID, as the sent invitations list gives it", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "Invitation cancelled", "content": { "*/*": { "schema": { "$ref": "#/components/schemas/WorkspaceMembershipResponse" } } } },
+          "403": { "description": "The caller cannot cancel this invitation" },
+          "404": { "description": "That person has no pending invitation to the workspace" }
+        }
+      }
+    },
     "/api/v1/aiot/workspaces/{workspaceId}/invitations/accept": {
       "post": {
         "tags": ["Workspaces"],

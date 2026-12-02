@@ -336,10 +336,10 @@ export function NotificationsMenu() {
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-2 w-[380px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-border bg-popover shadow-lg ltr:right-0 rtl:left-0">
+        <div data-uniform-type className="absolute z-50 mt-2 w-[400px] text-sm max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-border bg-popover shadow-lg ltr:right-0 rtl:left-0">
           <div className="flex items-center justify-between px-4 pb-3 pt-4">
-            <h3 className="text-base font-bold text-foreground">{t("Notifications")}</h3>
-            <button onClick={handleMarkAllRead} className="text-sm font-semibold text-primary hover:underline">
+            <h3 className="text-sm font-semibold text-foreground">{t("Notifications")}</h3>
+            <button onClick={handleMarkAllRead} className="text-xs font-medium text-primary hover:underline">
               {t("Mark all read")}
             </button>
           </div>
@@ -350,7 +350,7 @@ export function NotificationsMenu() {
                 key={item.key}
                 onClick={() => setTab(item.key)}
                 className={cn(
-                  "rounded-full px-2.5 py-1 text-sm font-medium transition-colors",
+                  "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
                   tab === item.key ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -361,7 +361,7 @@ export function NotificationsMenu() {
 
           <div className="max-h-96 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+              <p className="px-4 py-8 text-center text-xs text-muted-foreground">
                 {t(loading ? "Loading…" : "Nothing here yet.")}
               </p>
             ) : (
@@ -375,14 +375,14 @@ export function NotificationsMenu() {
                     n.unread && "bg-primary/5",
                   )}
                 >
-                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", TONE_STYLES[n.tone])}>
+                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", TONE_STYLES[n.tone])}>
                     {n.invitation ? <UserPlus className="size-4" /> : n.category === "workOrder" ? <ClipboardList className="size-4" /> : <AlertTriangle className="size-4" />}
                   </span>
                   <div className="min-w-0 flex-1">
                     {/* Alarm, device and work-order names come from the server — not translatable. */}
                     <p className={cn("text-sm text-foreground", n.unread ? "font-semibold" : "font-normal")}>{n.title}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {n.source ? `${n.source} · ${n.time}` : n.time}
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {[n.source, n.time].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                   {n.unread && (

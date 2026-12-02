@@ -75,6 +75,8 @@ export interface WorkspaceInvitationRequest {
     /** The products a MEMBER or VIEWER may use; omitted or empty means every
      *  product. Ignored for an ADMIN. */
     productKeys?: string[];
+    /** Language of the invitation email: fa, en or ar. */
+    language?: string;
 }
 
 export interface WorkspaceMembershipResponse {
@@ -184,9 +186,17 @@ export const workspacesService = {
         );
         return data.data;
     },
-    async acceptInvitation(workspaceId: string): Promise<WorkspaceMembershipResponse> {
+    /** `language` is the confirmation email's: fa, en or ar. */
+    async acceptInvitation(workspaceId: string, language?: string): Promise<WorkspaceMembershipResponse> {
         const { data } = await napiHttpHandler.post<WorkspaceMembershipResponse>(
-            `/api/v1/aiot/workspaces/${workspaceId}/invitations/accept`,
+            `/api/v1/aiot/workspaces/${workspaceId}/invitations/accept${language ? `?language=${encodeURIComponent(language)}` : ''}`,
+        );
+        return data;
+    },
+    /** Withdraw a pending invitation this workspace sent. */
+    async cancelInvitation(workspaceId: string, userId: string): Promise<WorkspaceMembershipResponse> {
+        const { data } = await napiHttpHandler.del<WorkspaceMembershipResponse>(
+            `/api/v1/aiot/workspaces/${workspaceId}/invitations/${userId}`,
         );
         return data;
     },

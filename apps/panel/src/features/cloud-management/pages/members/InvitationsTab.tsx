@@ -3,6 +3,7 @@ import { toast } from "@/shared/lib/toast";
 import { Building2, Loader2, Mail, RefreshCw } from "lucide-react";
 import {
   useAcceptWorkspaceInvitationMutation,
+  useCancelWorkspaceInvitationMutation,
   useListSentInvitationsQuery,
   useListWorkspaceInvitationsQuery,
   useRejectWorkspaceInvitationMutation,
@@ -65,6 +66,18 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
   const sentQuery = useListSentInvitationsQuery(selected?.workspaceId ?? "", mayInvite);
   const accept = useAcceptWorkspaceInvitationMutation();
   const reject = useRejectWorkspaceInvitationMutation();
+  const cancel = useCancelWorkspaceInvitationMutation();
+  const [confirmCancel, setConfirmCancel] = useState<SentInvitation | null>(null);
+  const doCancel = (s: SentInvitation) => {
+    cancel.mutate(
+      { workspaceId: selected?.workspaceId ?? "", userId: s.userId },
+      {
+        onSuccess: () => toast.success(tr("cancelInvitationDone"), { description: s.email }),
+        onError: (e) => toast.error(apiErrorMessage(e, tr("cancelInvitationFailed"))),
+      },
+    );
+    setConfirmCancel(null);
+  };
 
   const isReceived = sub === "received";
   const query = isReceived ? receivedQuery : sentQuery;
@@ -84,7 +97,7 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
   const pendingReceived = (receivedQuery.data ?? []).filter((w) => w.membershipStatus === "INVITED").length;
 
   const date = (seconds?: number | null) =>
-    seconds ? new Date(seconds * 1000).toLocaleDateString(language, { year: "numeric", month: "short", day: "numeric" }) : "—";
+    seconds ? new Date(seconds * 1000).toLocaleDateString(language, { year: "numeric", month: "short", day: "numeric" }) : "-";
   const role = (r: string) => tr(`role${r.charAt(0)}${r.slice(1).toLowerCase()}`);
   const products = (keys?: string[] | null) =>
     !keys || keys.length === 0
@@ -92,7 +105,7 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
       : keys.map((k) => shellT(SOLUTIONS.find((s) => s.productKey === k)?.name ?? k)).join(language === "en" ? ", " : "، ");
 
   const doAccept = (p: Pending) => {
-    accept.mutate(p.workspaceId, {
+    accept.mutate({ workspaceId: p.workspaceId, language }, {
       onSuccess: () => { toast.success(p.workspaceName); void receivedQuery.refetch(); },
       onError: (e) => toast.error(apiErrorMessage(e, tr("inviteFailed"))),
     });
@@ -150,7 +163,7 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
                 <TableHead className="hidden lg:table-cell">{tr("colProductAccess")}</TableHead>
                 <TableHead className="hidden md:table-cell">{tr("colDate")}</TableHead>
                 <TableHead>{tr("colStatus")}</TableHead>
-                {isReceived && <TableHead className="w-[150px] text-end">{tr("colAction")}</TableHead>}
+                <TableHead className="w-[150px] text-end">{tr("colAction")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -241,6 +254,19 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
                     <TableCell className="hidden lg:table-cell text-muted-foreground">{products(s.productKeys)}</TableCell>
                     <TableCell className="hidden md:table-cell text-muted-foreground">{date(s.invitedAt)}</TableCell>
                     <TableCell><StatusBadge statusKey={STATUS_KEY[s.status] ?? "statusPending"} /></TableCell>
+                    <TableCell className="text-end">
+                      {s.status === "INVITED" && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => setConfirmCancel(s)}
+                          disabled={cancel.isPending}
+                        >
+                          {tr("cancelInvitation")}
+                        </Button>
+                      )}
+                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -266,6 +292,27 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
             <AlertDialogCancel>{tr("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => confirmAccept && doAccept(confirmAccept)}>
               {tr("accept")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!confirmCancel} onOpenChange={(o) => { if (!o) setConfirmCancel(null); }}>
+        <AlertDialogContent dir={isRTL ? "rtl" : "ltr"}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{tr("confirmCancelTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {tr("confirmCancelDesc")}{" "}
+              <span className="font-medium text-foreground" dir="ltr">{confirmCancel?.email ?? ""}</span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tr("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => confirmCancel && doCancel(confirmCancel)}
+            >
+              {tr("cancelInvitation")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -297,7 +344,7 @@ export default function InvitationsTab({ isRTL }: { isRTL: boolean }) {
 
 /** Who sent an invitation: name over email. A dash for one sent before the sender was recorded. */
 function Sender({ name, email }: { name?: string | null; email?: string | null }) {
-  if (!name && !email) return <span className="text-muted-foreground">—</span>;
+  if (!name && !email) return <span className="text-muted-foreground">-</span>;
   return (
     <span className="flex min-w-0 flex-col">
       {name && name !== email && <span className="truncate text-foreground">{name}</span>}

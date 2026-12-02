@@ -62,9 +62,11 @@ const GenField = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         type={type}
-        className="h-10 min-w-0 font-mono text-xs placeholder:font-sans placeholder:text-xs"
+        /* Values read in a fixed width, left to right; an empty field is its
+           placeholder, which reads like every other one. */
+        className={`h-10 min-w-0 ${value ? "font-mono text-xs" : "text-sm"}`}
         disabled={readOnly}
-        dir="ltr"
+        dir={value ? "ltr" : undefined}
       />
       {!readOnly && (
         <Button type="button" variant="outline" className="h-10 w-10 shrink-0 p-0" onClick={onGenerate} title={placeholder}>
@@ -79,9 +81,12 @@ interface Props {
   value: SecurityValue;
   onChange?: (v: SecurityValue) => void;
   readOnly?: boolean;
+  /** The method is settled: shown chosen, the others off, nothing to fill in. */
+  locked?: boolean;
 }
 
-export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => {
+export const SecurityConfig = ({ value, onChange, readOnly: viewOnly = false, locked = false }: Props) => {
+  const readOnly = viewOnly || locked;
   const { t } = useLanguage();
   const fileRef = useRef<HTMLInputElement>(null);
   const patch = (p: Partial<SecurityValue>) => onChange?.({ ...value, ...p });
@@ -130,7 +135,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
       </div>
 
       {/* Config for the active method only */}
-      <div className="rounded-lg border border-border p-3 bg-muted/30">
+      {!locked && <div className="rounded-lg border border-border p-3 bg-muted/30">
         {value.method === "accessToken" && (
           <p className="text-xs leading-5 text-muted-foreground">{t("authAccessTokenHint")}</p>
         )}
@@ -162,7 +167,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
               type={readOnly ? "password" : undefined}
               readOnly={readOnly}
             />
-            {!readOnly && <p className="md:col-span-3 text-xs leading-5 text-muted-foreground">{t("authBasicHint")}</p>}
+            {!readOnly && <p className="md:col-span-3 text-xs text-muted-foreground">{t("authBasicHint")}</p>}
           </div>
         )}
 
@@ -190,7 +195,7 @@ export const SecurityConfig = ({ value, onChange, readOnly = false }: Props) => 
             <p className="text-xs text-muted-foreground mt-1.5">{t("certificatePemHint")}</p>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 };

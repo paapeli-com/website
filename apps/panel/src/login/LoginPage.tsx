@@ -3,7 +3,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { assetsService, authService, setApiAuthToken, workspacesService } from "@paapeli/api";
 import { productKeyFor } from "@paapeli/brand/config";
 import { signIn as persistSession } from "@paapeli/brand/session";
-import { getActiveWorkspaceId, setActiveWorkspaceId } from "@paapeli/brand/workspace";
+import { preferredWorkspaceId, setActiveWorkspaceId } from "@paapeli/brand/workspace";
 import { SiteNav } from "./SiteNav";
 import { useCopy } from "./copy";
 import { decodeGoogleIdentity, useGoogleButton } from "./googleSignIn";
@@ -216,8 +216,8 @@ const ROOT_PRODUCT_KEY = productKeyFor("SmartFactory");
    So this does what ProductGate would do on the first feature load, then
    creates the root the Locations page used to create on first visit.
 
-   The workspace picked is the one AccountMenu would pick (the stored id if
-   the user is still a member, else the first), and it is stored as active so
+   The workspace picked is the one AccountMenu would pick (the one the
+   user was last in, see preferredWorkspaceId), and it is stored as active so
    the shell scopes to the workspace that was just set up.
 
    Best effort: a failure here must not block the user from getting in, so it
@@ -226,9 +226,7 @@ const ROOT_PRODUCT_KEY = productKeyFor("SmartFactory");
 async function ensureWorkspaceSetup() {
   try {
     const workspaces = await workspacesService.listActiveWorkspaces();
-    const stored = getActiveWorkspaceId();
-    let workspaceId =
-      workspaces.find((ws) => ws.workspaceId === stored)?.workspaceId ?? workspaces[0]?.workspaceId;
+    let workspaceId = preferredWorkspaceId(workspaces);
     if (!workspaceId) {
       workspaceId = (await workspacesService.createWorkspace({ name: "My Workspace" })).id;
     }

@@ -9,6 +9,7 @@ import { Button } from "@/features/factory/components/ui/button";
 import { Input } from "@/features/factory/components/ui/input";
 import { Textarea } from "@/features/factory/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/factory/components/ui/select";
+import { getAppLanguage } from "@/shared/i18n/appLanguage";
 import { apiErrorMessage } from "@/shared/lib/apiError";
 import { useShellT } from "@/shared/i18n/shell";
 import { useTr } from "./shared";
@@ -56,7 +57,7 @@ export function InviteMemberPanel({
     if (!workspaceId || !email.trim() || invite.isPending || noneChosen) return;
     const productKeys = isAdmin || chosen.length === solutions.length ? undefined : chosen;
     invite.mutate(
-      { workspaceId, email: email.trim(), role, productKeys },
+      { workspaceId, email: email.trim(), role, productKeys, language: getAppLanguage() },
       {
         onSuccess: () => {
           toast.success(tr("inviteSent", { email: email.trim() }));

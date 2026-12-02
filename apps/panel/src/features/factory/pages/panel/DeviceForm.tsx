@@ -97,6 +97,8 @@ const catalogKey = (choice: Exclude<TypeChoice, "virtual">, types: CatalogType[]
     : types.find((dt) => /zx909/i.test(`${dt.deviceType} ${dt.label ?? ""}`))
   )?.deviceType ?? choice;
 
+const VIRTUAL_SECURITY = emptySecurity();
+
 type FormErrors = { name?: string; location?: string; credentials?: string };
 
 // The form's auth methods map onto the API credential types. ACCESS_TOKEN is
@@ -473,8 +475,8 @@ const DeviceForm = () => {
         </SectionCard>
 
         {/* 2. Where it is and how it signs in, side by side. A virtual device
-            has no credentials: the gateway sends for it. */}
-        <SectionCard step={2} title={isVirtual ? t("location") : t("locationAndSecurity")}>
+            always signs in with a token the gateway keeps, so its choice is made. */}
+        <SectionCard step={2} title={t("locationAndSecurity")}>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div>
               <FieldLabel required>{t("location")}</FieldLabel>
@@ -493,13 +495,15 @@ const DeviceForm = () => {
               </Select>
               <FieldError text={errors.location ?? (!locationsLoading && locationOptions.length === 0 ? t("noLocationTree") : undefined)} />
             </div>
-            {!isVirtual && (
-              <div className="lg:col-span-2">
-                <FieldLabel required>{t("credentialsSecurity")}</FieldLabel>
+            <div className="lg:col-span-2">
+              <FieldLabel required>{t("credentialsSecurity")}</FieldLabel>
+              {isVirtual ? (
+                <SecurityConfig value={VIRTUAL_SECURITY} locked />
+              ) : (
                 <SecurityConfig value={security} onChange={(v) => { setSecurity(v); clearError("credentials"); }} />
-                <FieldError text={errors.credentials} />
-              </div>
-            )}
+              )}
+              <FieldError text={errors.credentials} />
+            </div>
           </div>
         </SectionCard>
 

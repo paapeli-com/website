@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, ChevronDown, LayoutGrid, LogOut, Plus, Settings, SlidersHorizontal } from "lucide-react";
 import { endServerSession, useListActiveWorkspacesQuery } from "@paapeli/api";
 import { getCurrentUser, signOut as endSession } from "@paapeli/brand/session";
-import { setActiveWorkspaceId, useActiveWorkspaceId } from "@paapeli/brand/workspace";
+import { preferredWorkspaceId, setActiveWorkspaceId, useActiveWorkspaceId } from "@paapeli/brand/workspace";
 import { cn } from "@/shared/lib/utils";
 import { menuRowBase, menuRowDanger, menuRowIdle, menuRowSelected } from "@/shell/menuRow";
 import { useShellT } from "@/shared/i18n/shell";
@@ -36,7 +36,7 @@ export function AccountMenu() {
   useEffect(() => {
     if (workspaces.length === 0) return;
     if (workspaces.some((ws) => ws.workspaceId === activeWorkspaceId)) return;
-    setActiveWorkspaceId(workspaces[0].workspaceId);
+    setActiveWorkspaceId(preferredWorkspaceId(workspaces));
   }, [workspaces, activeWorkspaceId]);
 
   useEffect(() => {

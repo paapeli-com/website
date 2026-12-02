@@ -281,9 +281,9 @@ export default function Workspaces() {
       <AlertDialog.Root open={!!deleting} onOpenChange={(o) => !o && !deleteWorkspace.isPending && setDeleting(null)}>
         <AlertDialog.Portal>
           <AlertDialog.Overlay className="fixed inset-0 z-[100] bg-black/60" />
-          <AlertDialog.Content className="fixed left-1/2 top-1/2 z-[100] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-background p-6 shadow-lg">
+          <AlertDialog.Content data-uniform-type className="fixed left-1/2 top-1/2 z-[100] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-background p-5 text-sm shadow-lg">
             <div className="flex items-start justify-between gap-4">
-              <AlertDialog.Title className="text-lg font-semibold text-foreground">{t("Delete workspace?")}</AlertDialog.Title>
+              <AlertDialog.Title className="text-base font-semibold text-foreground">{t("Delete workspace?")}</AlertDialog.Title>
               <AlertDialog.Cancel
                 aria-label={t("Close")}
                 className="-me-2 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -295,7 +295,7 @@ export default function Workspaces() {
               <span dir="auto" className="font-medium text-foreground">{deleting?.name}</span>{" "}
               {t("will no longer be available to you or any of its members.")}
             </AlertDialog.Description>
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <AlertDialog.Cancel className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-muted">
                 {t("Cancel")}
               </AlertDialog.Cancel>

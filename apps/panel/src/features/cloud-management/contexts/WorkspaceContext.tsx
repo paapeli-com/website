@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useListActiveWorkspacesQuery, type UserWorkspace } from "@paapeli/api";
-import { setActiveWorkspaceId, useActiveWorkspaceId } from "@paapeli/brand/workspace";
+import { preferredWorkspaceId, setActiveWorkspaceId, useActiveWorkspaceId } from "@paapeli/brand/workspace";
 
 interface WorkspaceContextValue {
   workspaces: UserWorkspace[];
@@ -25,7 +25,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   // The account menu falls back to the first workspace when the stored one is
   // not this user's; read the same fallback so both agree before it lands.
-  const selected = workspaces.find((w) => w.workspaceId === activeId) ?? workspaces[0] ?? null;
+  const selected = workspaces.find((w) => w.workspaceId === activeId)
+    ?? workspaces.find((w) => w.workspaceId === preferredWorkspaceId(workspaces))
+    ?? null;
   const selectedId = selected?.workspaceId ?? null;
 
   return (

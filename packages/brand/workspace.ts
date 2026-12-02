@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getCurrentUserId } from "./session";
 
 /* ------------------------------------------------------------------ */
 /* Active workspace — shared by the host shell and every remote.       */
@@ -62,9 +63,51 @@ export function getActiveWorkspaceId(): string | null {
   return read();
 }
 
+/* The last workspace each person was in, by user id. KEY holds one selection for
+   the whole browser, so signing in as someone else replaced it, and the next
+   sign-in started from the first workspace of the list again. */
+const LAST_KEY = "paapeli_last_workspace";
+
+function readLast(): Record<string, string> {
+  try {
+    const all = JSON.parse(window.localStorage.getItem(LAST_KEY) ?? "{}");
+    return all && typeof all === "object" ? all : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberLast(id: string | null): void {
+  const user = getCurrentUserId();
+  if (!user || !id) return;
+  try {
+    window.localStorage.setItem(LAST_KEY, JSON.stringify({ ...readLast(), [user]: id }));
+  } catch {
+    /* private window: the selection still holds for this session */
+  }
+}
+
+/**
+ * Where the signed-in person belongs among their workspaces: the one they were
+ * last in, else the browser's current selection, else one they own, else the
+ * first. Null when they have none.
+ */
+export function preferredWorkspaceId(workspaces: { workspaceId: string; role?: string }[]): string | null {
+  const mine = (id?: string | null) => (id && workspaces.some((w) => w.workspaceId === id) ? id : null);
+  const user = getCurrentUserId();
+  return (
+    mine(user ? readLast()[user] : null) ??
+    mine(read()) ??
+    workspaces.find((w) => w.role === "OWNER")?.workspaceId ??
+    workspaces[0]?.workspaceId ??
+    null
+  );
+}
+
 /** Select the active workspace. Host-owned — remotes read, they don't set. */
 export function setActiveWorkspaceId(id: string | null): void {
   if (typeof window === "undefined") return;
+  rememberLast(id);
   if (read() === id) return;
   mirror = id;
   try {

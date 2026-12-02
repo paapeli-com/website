@@ -53,7 +53,7 @@ export const D: Record<string, Record<Lang, string>> = {
   statusPending: { en: "Pending", ar: "قيد الانتظار", fa: "در انتظار" },
   statusAccepted: { en: "Accepted", ar: "مقبولة", fa: "پذیرفته‌شده" },
   statusDeclined: { en: "Declined", ar: "مرفوضة", fa: "رد‌شده" },
-  statusExpired: { en: "Expired", ar: "منتهية", fa: "منقضی" },
+  statusExpired: { en: "Cancelled or expired", ar: "ملغاة أو منتهية", fa: "لغو یا منقضی‌شده" },
 
   // Roles & access
   sectionWorkspaceRoles: { en: "Workspace roles", ar: "أدوار مساحة العمل", fa: "نقش‌های فضای کاری" },
@@ -114,6 +114,15 @@ export const D: Record<string, Record<Lang, string>> = {
     en: "You will join this workspace and it will appear in your workspace switcher.",
     ar: "ستنضم إلى مساحة العمل هذه وستظهر في مبدّل مساحات العمل لديك.",
     fa: "به این فضای کاری می‌پیوندید و در سوییچر فضاهای کاری شما دیده می‌شود.",
+  },
+  cancelInvitation: { en: "Cancel invitation", ar: "إلغاء الدعوة", fa: "لغو دعوت" },
+  cancelInvitationDone: { en: "The invitation was cancelled", ar: "أُلغيت الدعوة", fa: "دعوت لغو شد" },
+  cancelInvitationFailed: { en: "Could not cancel the invitation", ar: "تعذر إلغاء الدعوة", fa: "لغو دعوت انجام نشد" },
+  confirmCancelTitle: { en: "Cancel this invitation?", ar: "إلغاء هذه الدعوة؟", fa: "این دعوت لغو شود؟" },
+  confirmCancelDesc: {
+    en: "It disappears from this person's panel. You can invite them again later:",
+    ar: "ستختفي من لوحة هذا الشخص. يمكنك دعوته مرة أخرى لاحقاً:",
+    fa: "دعوت‌نامه از پنل این فرد برداشته می‌شود و بعداً می‌توانید دوباره دعوتش کنید:",
   },
   confirmDeclineTitle: { en: "Decline this invitation?", ar: "رفض هذه الدعوة؟", fa: "این دعوت‌نامه رد شود؟" },
   confirmDeclineDesc: {

@@ -77,11 +77,25 @@ export function useRejectWorkspaceInvitationMutation() {
     });
 }
 
+export function useCancelWorkspaceInvitationMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: ['cancelWorkspaceInvitation'],
+        mutationFn: ({ workspaceId, userId }: { workspaceId: string; userId: string }) =>
+            workspacesService.cancelInvitation(workspaceId, userId),
+        // Settled, not only done: a refusal means someone answered it meanwhile.
+        onSettled: (_data, _error, { workspaceId }) => {
+            queryClient.invalidateQueries({ queryKey: ['sentInvitations', workspaceId] });
+        },
+    });
+}
+
 export function useAcceptWorkspaceInvitationMutation() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationKey: ['acceptWorkspaceInvitation'],
-        mutationFn: (workspaceId: string) => workspacesService.acceptInvitation(workspaceId),
+        mutationFn: ({ workspaceId, language }: { workspaceId: string; language?: string }) =>
+            workspacesService.acceptInvitation(workspaceId, language),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['workspaceInvitations'] });
             queryClient.invalidateQueries({ queryKey: ['workspaces'] });
