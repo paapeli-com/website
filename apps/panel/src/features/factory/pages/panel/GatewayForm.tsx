@@ -44,7 +44,7 @@ import {
   LayoutGrid,
   X as XIcon,
 } from "lucide-react";
-import { ShareWithUsers } from "@/features/factory/components/panel/ShareWithUsers";
+import { MembersWithAccess } from "@/features/factory/components/panel/MembersWithAccess";
 import { SecurityConfig, emptySecurity, type SecurityValue } from "@/features/factory/components/panel/SecurityConfig";
 import { TemplatePicker } from "@/features/factory/components/panel/TemplatePicker";
 import { GATEWAY_TEMPLATES } from "@/features/factory/lib/formOptions";
@@ -138,7 +138,6 @@ const GatewayForm = () => {
   const [location, setLocation] = useState(() => getDefaultLocationPath());
   const [protocol, setProtocol] = useState("MQTT");
   const [model, setModel] = useState("Generic");
-  const [sharedUsers, setSharedUsers] = useState<string[]>([]);
   const [security, setSecurity] = useState<SecurityValue>(() => emptySecurity());
   // Tags are added one at a time with Enter or a comma, like the device form.
   // The gateway store keeps them as one comma-separated string.
@@ -180,7 +179,6 @@ const GatewayForm = () => {
         authClientId: security.method === "basic" ? security.clientId : undefined,
         sslCert: security.method === "ssl" ? security.sslCert : undefined,
         pairingKey: security.method === "accessToken" ? security.accessToken : undefined,
-        sharedUsers,
       });
       sessionStorage.setItem(
         "paapeli.newGatewayCredentials",
@@ -359,8 +357,8 @@ const GatewayForm = () => {
                 </div>
               </div>
               <div className="mt-5 pt-5 border-t border-border">
-                <FieldLabel optional>{t("shareWithUsers")}</FieldLabel>
-                <ShareWithUsers value={sharedUsers} onChange={setSharedUsers} subject="gateway" />
+                <FieldLabel>{t("shareWithUsers")}</FieldLabel>
+                <MembersWithAccess subject="gateway" />
               </div>
             </CollapsibleContent>
           </Card>

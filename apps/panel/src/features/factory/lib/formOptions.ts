@@ -1,20 +1,6 @@
 // Shared option data for the Create Device / Create Gateway forms.
 // Kept as plain data so the forms, list and settings views stay in sync.
 
-export interface OrgUser {
-  id: string;
-  name: string;
-  email: string;
-}
-
-// The people a device or gateway can be shared with: the workspace's members.
-// There is no endpoint that lists them yet, so the list is empty rather than
-// the sample names it used to hold, which read as real colleagues. Fill it
-// from the members API once one exists.
-export const ORG_USERS: OrgUser[] = [];
-
-export const userById = (id: string) => ORG_USERS.find((u) => u.id === id);
-
 // ---- Popular sensors (Device form only) ----
 export type SensorCategory = "environment" | "electrical" | "mechanical" | "flow" | "other";
 

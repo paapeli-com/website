@@ -63,7 +63,12 @@ import {
   type Channel, type DeviceProfileKey,
 } from "@/features/factory/lib/deviceProfiles";
 import { SecurityConfig, type SecurityValue } from "@/features/factory/components/panel/SecurityConfig";
-import { ShareWithUsers } from "@/features/factory/components/panel/ShareWithUsers";
+import { MembersWithAccess } from "@/features/factory/components/panel/MembersWithAccess";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
+import { UniformPage } from "@/features/factory/components/UniformPage";
+import { activityActor, activityText } from "@/shared/lib/deviceActivity";
+import { downloadCsv } from "@/shared/lib/downloadCsv";
+import { apiErrorMessage } from "@/shared/lib/apiError";
 import { getLocationOptions } from "@/features/factory/lib/locations";
 
 const hasPersian = (v: string) => /[\u0600-\u06FF]/.test(v || "");
@@ -102,11 +107,8 @@ import { localizedPath } from "@/features/factory/lib/localizedPath";
 /** One page of a device's activity is all either table on this page shows. */
 const ACTIVITY_PAGE_SIZE = 50;
 
-/* The feed carries its own server-rendered description; the enum is the
-   fallback when one is missing. These strings arrive from the gateway as-is
-   and are not translated. */
-const activityLabel = (a: DeviceActivityResponse) =>
-  a.description || a.type.replace(/_/g, " ").toLowerCase();
+/** The panel's standard table box, the Devices page's sizes. */
+const TABLE_BOX = "overflow-hidden rounded-lg border text-sm [&_th]:h-10 [&_th]:text-xs [&_td]:p-3 [&_td]:text-sm";
 
 const channelIcon = (key: string) => {
   switch (key) {
@@ -168,7 +170,7 @@ const StatCard = ({
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-xs text-muted-foreground">{label}</div>
-        <div className="text-base font-semibold truncate">{value}</div>
+        <div className="text-sm font-semibold truncate">{value}</div>
       </div>
       {trailing}
     </CardContent>
@@ -181,18 +183,19 @@ const ALARM_PAGE_SIZE = 50;
 
 /* `severity` and `status` come back as free strings — the spec documents no
    enum for either — so these map the values the backend actually emits onto
-   the three buckets the badges render, and pass anything unrecognised through
+   the four levels the panel shows, and pass anything unrecognised through
    rather than silently mislabelling it. */
 const normalizeSeverity = (raw: string): string => {
   switch (raw?.toUpperCase()) {
     case "CRITICAL":
+      return "Critical";
     case "MAJOR":
     case "HIGH":
       return "High";
     case "MINOR":
-    case "WARNING":
     case "MEDIUM":
       return "Medium";
+    case "WARNING":
     case "INDETERMINATE":
     case "LOW":
       return "Low";
@@ -316,9 +319,8 @@ const DeviceDetails = () => {
   const [rawOpen, setRawOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [restartOpen, setRestartOpen] = useState(false);
-  const [insightDetail, setInsightDetail] = useState<any | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [eventSearch, setEventSearch] = useState("");
 
   if (!device) {
     // Don't call it missing until the fetch has actually come back.
@@ -350,48 +352,17 @@ const DeviceDetails = () => {
   const seed = (device.id?.charCodeAt(0) || 1) * 7;
 
 
-  const aiInsights = [
-    {
-      id: "ai-bearing",
-      title: "Bearing Wear Detected",
-      icon: Cpu,
-      confidence: 87,
-      severity: "warning",
-      summary: "Vibration RMS trending upward over the last 72h.",
-      recommendation: "Inspect bearing lubrication. Schedule maintenance within 2 weeks.",
-      details: [
-        "Vibration RMS increased 23% over 7 days.",
-        "Frequency spectrum shows new peak at 47Hz.",
-        "Correlated with ambient temperature rise of 4°C.",
-      ],
-    },
-    {
-      id: "ai-drift",
-      title: "Sensor Calibration Drift",
-      icon: Sparkles,
-      confidence: 64,
-      severity: "info",
-      summary: "Slow baseline drift suggests recalibration in 14 days.",
-      recommendation: "Run calibration routine during next maintenance window.",
-      details: [
-        "Baseline shifted +1.2% in 30 days.",
-        "Within tolerance but trending.",
-      ],
-    },
-    {
-      id: "ai-cycle",
-      title: "Duty Cycle Optimization",
-      icon: Brain,
-      confidence: 78,
-      severity: "success",
-      summary: "Operating profile suggests 8% energy saving potential.",
-      recommendation: "Reduce reporting interval from 5s to 15s during idle periods.",
-      details: [
-        "Idle periods detected between 02:00–05:00.",
-        "Estimated savings: 8% / month.",
-      ],
-    },
-  ];
+  // The newest of the last reading and the last change to the device's record.
+  const lastReading = Math.max(0, ...latestTelemetry.flatMap((r) => r.points.map((p) => Number(p.ts) || 0)));
+  const lastUpdate = new Date(Math.max(lastReading, Date.parse(device.lastActivity || device.createdAt) || 0)).toISOString();
+
+  const shownEvents = events.filter((e) =>
+    `${activityText(e, language)} ${activityActor(e, language)}`.toLowerCase().includes(eventSearch.trim().toLowerCase()));
+  const exportEvents = () =>
+    downloadCsv("device-events", ["time", "activity", "triggered_by"],
+      shownEvents.map((e) => [e.occurredAt, activityText(e, language), activityActor(e, language)]));
+
+  const token = credentials?.credentialType === "ACCESS_TOKEN" ? credentials.credentialsId ?? undefined : undefined;
 
   const copy = async (val: string, key: string) => {
     try { await navigator.clipboard.writeText(val); setCopied(key); setTimeout(() => setCopied(null), 1500); } catch {}
@@ -414,7 +385,7 @@ const DeviceDetails = () => {
   };
 
   return (
-    <>
+    <UniformPage>
       <TooltipProvider>
         {/* Breadcrumb */}
         <Breadcrumb className="mb-4">
@@ -442,7 +413,7 @@ const DeviceDetails = () => {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className={`text-2xl font-bold truncate ${fa(device.name)}`}>{device.name}</h1>
+                <h1 className={`text-lg font-bold truncate ${fa(device.name)}`}>{device.name}</h1>
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditOpen(true)}>
                   <Edit className="h-4 w-4" />
                 </Button>
@@ -492,12 +463,12 @@ const DeviceDetails = () => {
         {/* Stat strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           <StatCard icon={Wifi} label={t("status")} value={statusLabel} tone={status === "online" ? "emerald" : "rose"} />
-          <StatCard icon={Clock} label={t("lastUpdate")} value={formatRelativeTime(device.lastActivity || device.createdAt, t, formatNumber)} tone="blue" />
+          <StatCard icon={Clock} label={t("lastUpdate")} value={formatRelativeTime(lastUpdate, t, formatNumber)} tone="blue" />
           <StatCard icon={Network} label={t("gateway")} value={device.gateway || t("noData")} tone="violet" />
           <StatCard
             icon={Bell}
             label={t("activeAlarms")}
-            value={alarms.filter((a) => a.status === "Active").length}
+            value={formatNumber(alarms.filter((a) => a.status === "Active").length)}
             tone="rose"
             trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
             onClick={() => setActiveTab("alarms")}
@@ -530,7 +501,7 @@ const DeviceDetails = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Device Information */}
               <Card dir={isRTL ? "rtl" : "ltr"}>
-                <CardHeader><CardTitle className="text-base">{t("deviceInformation")}</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-sm font-semibold">{t("deviceInformation")}</CardTitle></CardHeader>
                 <CardContent className="space-y-2.5 text-sm">
                   <InfoRow label={t("deviceId")} value={device.deviceId} />
                   <InfoRow label={t("type")} value={profileLabelT(profile, t)} />
@@ -560,7 +531,7 @@ const DeviceDetails = () => {
 
               {/* Latest Values — last 5 telemetry keys (same data as the Latest Data tab) */}
               <Card>
-                <CardHeader><CardTitle className="text-base">{t("latestValues")}</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-sm font-semibold">{t("latestValues")}</CardTitle></CardHeader>
                 <CardContent>
                   {status === "offline" ? <OfflineNotice /> : (
                     <>
@@ -604,7 +575,7 @@ const DeviceDetails = () => {
                   "6 hours ago" lands to the left of the words after it, so
                   the time column read back to front. */}
               <Card dir={isRTL ? "rtl" : "ltr"}>
-                <CardHeader><CardTitle className="text-base">{t("recentActivity")}</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-sm font-semibold">{t("recentActivity")}</CardTitle></CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
@@ -616,7 +587,7 @@ const DeviceDetails = () => {
                       {events.slice(0, 5).map((e) => (
                         <TableRow key={e.id}>
                           <TableCell className="text-muted-foreground">{formatRelativeTime(e.occurredAt, t, formatNumber)}</TableCell>
-                          <TableCell>{activityLabel(e)}</TableCell>
+                          <TableCell>{activityText(e, language)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -631,7 +602,7 @@ const DeviceDetails = () => {
                   English column order. No-op in English. */}
               <Card dir={isRTL ? "rtl" : "ltr"}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                  <CardTitle className="text-base">{t("recentAlarms")}</CardTitle>
+                  <CardTitle className="text-sm font-semibold">{t("recentAlarms")}</CardTitle>
                   <Button variant="link" className="text-primary h-auto p-0" onClick={() => setActiveTab("alarms")}>{t("viewAll")}</Button>
                 </CardHeader>
                 <CardContent>
@@ -661,7 +632,7 @@ const DeviceDetails = () => {
 
             <div className="text-xs text-muted-foreground px-1">
               {t("created")}: {formatDateTime(device.createdAt, language)} &nbsp;·&nbsp;
-              {t("lastUpdate")}: {formatRelativeTime(device.lastActivity || device.createdAt, t, formatNumber)}
+              {t("lastUpdate")}: {formatRelativeTime(lastUpdate, t, formatNumber)}
             </div>
           </TabsContent>
 
@@ -690,38 +661,40 @@ const DeviceDetails = () => {
                 the card would flip them back. */}
             <Card dir={isRTL ? "rtl" : "ltr"}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-base">{t("activityHistory")}</CardTitle>
+                <CardTitle className="text-sm font-semibold">{t("activityHistory")}</CardTitle>
                 <div className="flex items-center gap-2">
                   <div className="relative" dir={isRTL ? "rtl" : "ltr"}>
                     <Search className={`h-4 w-4 absolute ${isRTL ? "right-2.5" : "start-2.5"} top-1/2 -translate-y-1/2 text-muted-foreground`} />
-                    <Input placeholder={t("searchEvents")} className={`${isRTL ? "pr-8 w-56 h-9 text-right placeholder:text-right" : "ps-8 w-56 h-9 text-left placeholder:text-left"}`} />
+                    <Input value={eventSearch} onChange={(e) => setEventSearch(e.target.value)} placeholder={t("searchEvents")} className={`${isRTL ? "pr-8 w-56 h-9 text-sm text-right placeholder:text-right" : "ps-8 w-56 h-9 text-sm text-left placeholder:text-left"}`} />
                   </div>
-                  <Button variant="outline" size="sm"><Download className="h-4 w-4 me-2" /> {t("export")}</Button>
+                  <Button variant="outline" size="sm" className="h-9" disabled={shownEvents.length === 0} onClick={exportEvents}><Download className="h-4 w-4 me-2" /> {t("export")}</Button>
                 </div>
               </CardHeader>
               <CardContent>
+                <div className={TABLE_BOX}>
                 <Table>
                   <TableHeader>
-                    <TableRow>
+                    <TableRow className="bg-muted/40 hover:bg-muted/40">
                       <TableHead>{t("time")}</TableHead><TableHead>{t("activity")}</TableHead><TableHead>{t("triggeredBy")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {activitiesLoading ? (
                       <TableRowsSkeleton rows={4} columns={3} />
-                    ) : events.length === 0 ? (
+                    ) : shownEvents.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center text-muted-foreground">{t("noActivityYet")}</TableCell>
+                        <TableCell colSpan={3} className="text-center text-muted-foreground">{t(events.length === 0 ? "noActivityYet" : "noResults")}</TableCell>
                       </TableRow>
-                    ) : events.map((e) => (
+                    ) : shownEvents.map((e) => (
                       <TableRow key={e.id}>
                         <TableCell className="text-muted-foreground">{formatRelativeTime(e.occurredAt, t, formatNumber)}</TableCell>
-                        <TableCell>{activityLabel(e)}</TableCell>
-                        <TableCell className="text-muted-foreground">{e.actorName || e.actorType}</TableCell>
+                        <TableCell>{activityText(e, language)}</TableCell>
+                        <TableCell className="text-muted-foreground"><bdi>{activityActor(e, language)}</bdi></TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -733,7 +706,7 @@ const DeviceDetails = () => {
                 title, the tag row and the buttons on the wrong side. */}
             <Card dir={isRTL ? "rtl" : "ltr"}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-base">{t("basicSettings")}</CardTitle>
+                <CardTitle className="text-sm font-semibold">{t("basicSettings")}</CardTitle>
                 <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                   <Edit className="h-4 w-4 me-2" /> {t("edit")}
                 </Button>
@@ -758,52 +731,33 @@ const DeviceDetails = () => {
               </CardContent>
             </Card>
 
-            <DeviceCredentialsCard deviceId={device.id} credentials={credentials} />
-
+            {/* What a person copies into the device. An access-token device signs
+                in to the broker with the token as its username and no password.
+                Other credential types keep their own login, below. */}
             <Card dir={isRTL ? "rtl" : "ltr"}>
-              <CardHeader><CardTitle className="text-base">{t("shareWithUsers")}</CardTitle></CardHeader>
-              <CardContent>
-                <ShareWithUsers value={device.sharedUsers || []} readOnly />
+              <CardHeader>
+                <CardTitle className="text-sm font-semibold flex items-center gap-2"><Network className="h-4 w-4" /> {t("deviceConnection" as any)}</CardTitle>
+                <p className="text-xs text-muted-foreground">{t("deviceConnectionDesc" as any)}</p>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <CredentialRow label={t("deviceId")} value={device.deviceId} onCopy={() => copy(device.deviceId, "did")} copied={copied === "did"} />
+                {token && <CredentialRow label={t("accessToken")} value={token} mask onCopy={() => copy(token, "tok")} copied={copied === "tok"} />}
+                <CredentialRow label={t("mqttHost")} value="mqtt.paapeli.com" onCopy={() => copy("mqtt.paapeli.com", "host")} copied={copied === "host"} />
+                <CredentialRow label={t("mqttPort")} value={credentials?.credentialType === "X509_CERTIFICATE" ? "8883 (TLS)" : "8883 (TLS), 1883"} />
+                <CredentialRow label={t("mqttTopic" as any)} value="v1/devices/me/telemetry" onCopy={() => copy("v1/devices/me/telemetry", "topic")} copied={copied === "topic"} />
+                {token && <CredentialRow label={t("mqttUsername")} value={t("mqttUsernameIsToken" as any)} plain />}
               </CardContent>
             </Card>
 
-            <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-              <Card dir={isRTL ? "rtl" : "ltr"}>
-                <CollapsibleTrigger asChild>
-                  <CardHeader className="cursor-pointer flex flex-row items-center justify-between space-y-0">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Lock className="h-4 w-4" /> {t("advancedSettings")}
-                    </CardTitle>
-                    <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <CardContent className="space-y-4">
-                    <CredentialRow label={t("deviceId")} value={device.deviceId} onCopy={() => copy(device.deviceId, "did")} copied={copied === "did"} />
-                    <CredentialRow label={t("accessToken")} value={device.apiKey} mask onCopy={() => copy(device.apiKey, "tok")} copied={copied === "tok"} />
-                    <Separator />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <CredentialRow label={t("mqttHost")} value="mqtt.paapeli.com" />
-                      <CredentialRow label={t("mqttPort")} value={device.useSsl ? "8883" : "1883"} />
-                      {/* An access-token device signs in to the broker with the
-                          token as its username and no password, the same as the
-                          settings shown when it was created. The device ID is not
-                          a broker credential, so offering it here sent people off
-                          to connect with a login the broker refuses. Other
-                          credential types keep their own login, which this page
-                          does not hold, so for them only host and port show. */}
-                      {(device.protocol ?? "ACCESS_TOKEN") === "ACCESS_TOKEN" && (
-                        <>
-                          <CredentialRow label={t("mqttUsername")} value={device.apiKey} mask onCopy={() => copy(device.apiKey, "user")} copied={copied === "user"} />
-                          <CredentialRow label={t("mqttPassword")} value="" />
-                        </>
-                      )}
-                    </div>
-                  </CardContent>
+            <DeviceCredentialsCard deviceId={device.id} credentials={credentials} />
 
-                </CollapsibleContent>
-              </Card>
-            </Collapsible>
+            <Card dir={isRTL ? "rtl" : "ltr"}>
+              <CardHeader><CardTitle className="text-sm font-semibold">{t("shareWithUsers")}</CardTitle></CardHeader>
+              <CardContent>
+                <MembersWithAccess />
+              </CardContent>
+            </Card>
+
           </TabsContent>
         </Tabs>
 
@@ -844,41 +798,8 @@ const DeviceDetails = () => {
           </AlertDialogContent>
         </AlertDialog>
 
-
-        {/* AI insight detail */}
-        <Dialog open={!!insightDetail} onOpenChange={(v) => !v && setInsightDetail(null)}>
-          <DialogContent className="max-w-lg">
-            {insightDetail && (
-              <>
-                <DialogHeader>
-                  <DialogTitle>{insightDetail.title}</DialogTitle>
-                  <DialogDescription>Confidence {insightDetail.confidence}%</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-3">
-                  <p className="text-sm">{insightDetail.summary}</p>
-                  <div>
-                    <h4 className="text-sm font-semibold mb-1">Signals</h4>
-                    <ul className="list-disc ps-5 space-y-1 text-sm text-muted-foreground">
-                      {insightDetail.details.map((d: string, i: number) => <li key={i}>{d}</li>)}
-                    </ul>
-                  </div>
-                  <div className="bg-primary/5 border border-primary/20 rounded-md p-3">
-                    <div className="text-xs uppercase tracking-wide text-primary font-semibold mb-1">Recommendation</div>
-                    <p className="text-sm">{insightDetail.recommendation}</p>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setInsightDetail(null)}>Close</Button>
-                  <Button onClick={() => { toast({ title: "Work order created" }); setInsightDetail(null); }}>
-                    Create Work Order
-                  </Button>
-                </DialogFooter>
-              </>
-            )}
-          </DialogContent>
-        </Dialog>
       </TooltipProvider>
-    </>
+    </UniformPage>
   );
 };
 
@@ -896,35 +817,42 @@ const OfflineNotice = ({ compact = false }: { compact?: boolean }) => {
 };
 
 const InfoRow = ({ label, value, className = "" }: { label: string; value: React.ReactNode; className?: string }) => {
-  const { language } = useLanguage();
-  const size = language === "en" ? "text-sm" : "text-[15px]";
   /* No hand-flipping here: the row inherits its direction from its card,
      and text-start keeps the value against the label either way. A card
      holding InfoRows has to spell its dir out — see the ones below. */
   return (
-    <div className={`flex items-start gap-3 ${size}`}>
+    <div className="flex items-start gap-3 text-sm">
       <span className="text-muted-foreground w-24 shrink-0">{label}</span>
       <span className={`flex-1 text-start ${className}`}>{value}</span>
     </div>
   );
 };
 
+/* A dot and a word, as on the alarm rules and the Devices list. */
+const DotLabel = ({ dot, label }: { dot: string; label: string }) => (
+  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <span className={`h-2 w-2 rounded-full ${dot}`} />
+    {label}
+  </span>
+);
+
+const SEVERITY_DOT: Record<string, string> = {
+  Critical: "bg-destructive", High: "bg-orange-500", Medium: "bg-yellow-500", Low: "bg-blue-500",
+};
 const SeverityBadge = ({ severity }: { severity: string }) => {
   const { t } = useLanguage();
-  const cls = severity === "High" ? "bg-rose-500/10 text-rose-600 hover:bg-rose-500/10"
-    : severity === "Medium" ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/10"
-    : "bg-sky-500/10 text-sky-600 hover:bg-sky-500/10";
-  const label = severity === "High" ? t("high") : severity === "Medium" ? t("medium") : t("low");
-  return <Badge className={cls}><AlertTriangle className="h-3 w-3 me-1" />{label}</Badge>;
+  const known = severity in SEVERITY_DOT;
+  return <DotLabel dot={SEVERITY_DOT[severity] ?? "bg-muted-foreground"} label={known ? t(`alert${severity}` as any) : severity} />;
 };
 
 const StatusBadge = ({ status }: { status: string }) => {
   const { t } = useLanguage();
-  const cls = status === "Active" ? "bg-rose-500/10 text-rose-600 hover:bg-rose-500/10"
-    : status === "Acknowledged" ? "bg-sky-500/10 text-sky-600 hover:bg-sky-500/10"
-    : "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/10";
-  const label = status === "Active" ? t("active") : status === "Acknowledged" ? t("acknowledged") : t("cleared");
-  return <Badge className={cls}>{label}</Badge>;
+  return (
+    <DotLabel
+      dot={status === "Active" ? "bg-destructive" : status === "Acknowledged" ? "bg-sky-500" : "bg-emerald-500"}
+      label={status === "Active" ? t("active") : status === "Acknowledged" ? t("acknowledged") : t("cleared")}
+    />
+  );
 };
 
 /* When the device last sent data, how many keys it reports, and how often it
@@ -968,7 +896,7 @@ function DataReportingCard({ rows, loading, language }: { rows: TelemetryRow[]; 
 
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">{L.title}</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-sm font-semibold">{L.title}</CardTitle></CardHeader>
       <CardContent className="space-y-3">
         {loading ? (
           <div className="py-6 text-center text-sm text-muted-foreground">…</div>
@@ -1097,7 +1025,7 @@ const DeviceCredentialsCard = ({ deviceId, credentials }: { deviceId: string; cr
   return (
     <Card dir={isRTL ? "rtl" : "ltr"}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base flex items-center gap-2"><Lock className="h-4 w-4" /> {t("credentialsSecurity")}</CardTitle>
+        <CardTitle className="text-sm font-semibold flex items-center gap-2"><Lock className="h-4 w-4" /> {t("credentialsSecurity")}</CardTitle>
         {!editing && (
           <Button variant="outline" size="sm" onClick={() => setEditing(true)} disabled={!credentials}>
             <Edit className="h-4 w-4 me-2" /> {t("editCredentials")}
@@ -1131,7 +1059,7 @@ const DeviceCredentialsCard = ({ deviceId, credentials }: { deviceId: string; cr
   );
 };
 
-const CredentialRow = ({ label, value, mask, onCopy, copied }: { label: string; value?: string; mask?: boolean; onCopy?: () => void; copied?: boolean }) => {
+const CredentialRow = ({ label, value, mask, plain, onCopy, copied }: { label: string; value?: string; mask?: boolean; /** Words rather than a value to copy. */ plain?: boolean; onCopy?: () => void; copied?: boolean }) => {
   const [show, setShow] = useState(false);
   // A credential the API never returns (e.g. the access token after creation)
   // arrives undefined; showing a dash beats crashing on its length.
@@ -1141,9 +1069,9 @@ const CredentialRow = ({ label, value, mask, onCopy, copied }: { label: string; 
     <div>
       <Label className="text-xs text-muted-foreground">{label}</Label>
       <div className="flex items-center gap-2 mt-1">
-        <Input value={display} readOnly className="font-mono text-xs" dir="ltr" />
-        {mask && !!text && <Button variant="outline" size="icon" onClick={() => setShow(!show)}><KeyRound className="h-4 w-4" /></Button>}
-        {onCopy && !!text && <Button variant="outline" size="icon" onClick={onCopy}>{copied ? <CheckCheck className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}</Button>}
+        <Input value={display} readOnly className={`h-9 ${plain ? "text-xs" : "font-mono text-xs"}`} dir={plain ? undefined : "ltr"} />
+        {mask && !!text && <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label={label} onClick={() => setShow(!show)}><KeyRound className="h-4 w-4" /></Button>}
+        {onCopy && !!text && <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label={label} onClick={onCopy}>{copied ? <CheckCheck className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}</Button>}
       </div>
     </div>
   );
@@ -1457,7 +1385,7 @@ const TelemetryTab = ({ deviceId }: { deviceId: string }) => {
       <Card dir={isRTL ? "rtl" : "ltr"}>
         {/* Toolbar (search + export), matching the Events tab */}
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-          <CardTitle className="text-base">{L.title}</CardTitle>
+          <CardTitle className="text-sm font-semibold">{L.title}</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={range} onValueChange={(v) => { setRange(v); setCurrentPage(1); }}>
               <SelectTrigger className="h-9 w-40"><SelectValue /></SelectTrigger>
@@ -1473,7 +1401,7 @@ const TelemetryTab = ({ deviceId }: { deviceId: string }) => {
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setCurrentPage(1); }}
                 placeholder={L.search}
-                className={`${isRTL ? "pr-8 w-56 h-9 text-right placeholder:text-right" : "ps-8 w-56 h-9 text-left placeholder:text-left"}`}
+                className={`${isRTL ? "pr-8 w-56 h-9 text-sm text-right placeholder:text-right" : "ps-8 w-56 h-9 text-sm text-left placeholder:text-left"}`}
               />
             </div>
             <DropdownMenu>
@@ -1671,6 +1599,17 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
     (status === "all" || a.status.toLowerCase() === status)
   );
   const { toast } = useToast();
+  const selection = useRowSelection(filtered.filter((a) => a.status !== "Cleared").map((a) => a.id));
+  const picked = filtered.filter((a) => selection.ids.includes(a.id));
+
+  const runPicked = async (kind: AlarmAction) => {
+    const targets = picked.filter((a) => kind === "clear" || a.status === "Active");
+    if (targets.length === 0) return;
+    const { done, failedIds, firstError } = await alarmActions.runMany(kind, targets.map((a) => ({ id: a.id, deviceId: device.id })));
+    selection.set(failedIds);
+    if (done > 0) toast({ title: kind === "ack" ? t("alarmAcknowledged") : t("alarmCleared"), description: formatNumber(done) });
+    if (firstError) toast({ title: t("error"), description: apiErrorMessage(firstError, t("error")), variant: "destructive" });
+  };
 
   const runAlarmAction = async (
     kind: AlarmAction,
@@ -1689,7 +1628,7 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
     } catch (error) {
       toast({
         title: t("error"),
-        description: error instanceof Error ? error.message : t("error"),
+        description: apiErrorMessage(error, t("error")),
         variant: "destructive",
       });
     }
@@ -1700,19 +1639,30 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
        on the wrong side and the table in English column order. */
     <Card dir={isRTL ? "rtl" : "ltr"}>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-        <CardTitle className="text-base">{t("alarms")}</CardTitle>
-        <div className="flex gap-2">
+        <CardTitle className="text-sm font-semibold">{t("alarms")}</CardTitle>
+        <div className="flex flex-wrap gap-2">
+          {selection.count > 0 && (
+            <>
+              <Button variant="outline" size="sm" className="h-9" disabled={alarmActions.bulkBusy || !picked.some((a) => a.status === "Active")} onClick={() => void runPicked("ack")}>
+                {t("acknowledge")} ({formatNumber(picked.filter((a) => a.status === "Active").length)})
+              </Button>
+              <Button variant="outline" size="sm" className="h-9" disabled={alarmActions.bulkBusy} onClick={() => void runPicked("clear")}>
+                {t("clearAlarm")} ({formatNumber(selection.count)})
+              </Button>
+            </>
+          )}
           <Select value={severity} onValueChange={setSeverity}>
-            <SelectTrigger className="h-9 w-32"><SelectValue placeholder={t("severity")} /></SelectTrigger>
+            <SelectTrigger className="h-9 w-36 text-sm"><SelectValue placeholder={t("severity")} /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("allSeverity")}</SelectItem>
-              <SelectItem value="high">{t("high")}</SelectItem>
-              <SelectItem value="medium">{t("medium")}</SelectItem>
-              <SelectItem value="low">{t("low")}</SelectItem>
+              <SelectItem value="critical">{t("alertCritical")}</SelectItem>
+              <SelectItem value="high">{t("alertHigh")}</SelectItem>
+              <SelectItem value="medium">{t("alertMedium")}</SelectItem>
+              <SelectItem value="low">{t("alertLow")}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="h-9 w-32"><SelectValue placeholder={t("status")} /></SelectTrigger>
+            <SelectTrigger className="h-9 w-40 text-sm"><SelectValue placeholder={t("status")} /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("allStatus")}</SelectItem>
               <SelectItem value="active">{t("active")}</SelectItem>
@@ -1723,9 +1673,11 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
         </div>
       </CardHeader>
       <CardContent>
+        <div className={TABLE_BOX}>
         <Table>
           <TableHeader>
-            <TableRow>
+            <TableRow className="bg-muted/40 hover:bg-muted/40">
+              <SelectAllHead selection={selection} label={t("selectAll" as any)} />
               <TableHead>{t("time")}</TableHead><TableHead>{t("severity")}</TableHead>
               <TableHead>{t("rule")}</TableHead><TableHead>{t("status")}</TableHead>
               <TableHead className="text-end">{t("actions")}</TableHead>
@@ -1734,6 +1686,7 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
           <TableBody>
             {filtered.map(a => (
               <TableRow key={a.id}>
+                <SelectCell selection={selection} id={a.id} label={a.name} disabled={a.status === "Cleared"} />
                 <TableCell className="text-muted-foreground">{formatRelativeTime(a.time, t, formatNumber)}</TableCell>
                 <TableCell><SeverityBadge severity={a.severity} /></TableCell>
                 <TableCell>{a.name}</TableCell>
@@ -1759,12 +1712,13 @@ const DeviceAlarms = ({ device }: { device: UserDevice }) => {
                 </TableCell>
               </TableRow>
             ))}
-            {isLoading && <TableRowsSkeleton rows={4} columns={5} />}
+            {isLoading && <TableRowsSkeleton rows={4} columns={6} />}
             {!isLoading && filtered.length === 0 && (
-              <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">{t("noAlarms")}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{t("noAlarms")}</TableCell></TableRow>
             )}
           </TableBody>
         </Table>
+        </div>
       </CardContent>
     </Card>
   );
@@ -1787,13 +1741,11 @@ export const EditDeviceDialog = ({ open, onOpenChange, device }: any) => {
   const [tags, setTags] = useState<string[]>(
     device?.tags?.split(",").map((t: string) => t.trim()).filter(Boolean) || [],
   );
-  const [shared, setShared] = useState<string[]>(device?.sharedUsers || []);
 
   useEffect(() => {
     setName(device?.name || "");
     setDesc(device?.description || "");
     setTags(device?.tags?.split(",").map((t: string) => t.trim()).filter(Boolean) || []);
-    setShared(device?.sharedUsers || []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [device, open]);
 
@@ -1845,14 +1797,13 @@ export const EditDeviceDialog = ({ open, onOpenChange, device }: any) => {
               a confirmation, on the Settings tab. */}
           <div>
             <Label className="mb-2 block">{t("shareWithUsers")}</Label>
-            <ShareWithUsers value={shared} onChange={setShared} />
+            <MembersWithAccess />
           </div>
         </div>
         <SheetFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel")}</Button>
           {/* PUT /devices/{ws}/{pk} takes name, label and description; the
-              tags go in `label`. Sharing still has no endpoint, so it is not
-              saved. */}
+              tags go in `label`. */}
           <Button
             disabled={editDevice.isPending || !name.trim()}
             onClick={async () => {
@@ -2137,7 +2088,7 @@ const CommandCatalogManager = ({ deviceType, commands }: { deviceType: string; c
 };
 
 export const SendCommandDialog = ({ open, onOpenChange, device }: any) => {
-  const { isRTL, t, formatNumber } = useLanguage();
+  const { isRTL, t, formatNumber, language } = useLanguage();
   const [cmd, setCmd] = useState("");
   const [params, setParams] = useState("");
   const { toast } = useToast();
@@ -2271,7 +2222,7 @@ export const SendCommandDialog = ({ open, onOpenChange, device }: any) => {
                   ) : commandHistory.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell className="text-muted-foreground text-xs">{formatRelativeTime(c.occurredAt, t, formatNumber)}</TableCell>
-                      <TableCell className="text-xs">{activityLabel(c)}</TableCell>
+                      <TableCell className="text-xs">{activityText(c, language)}</TableCell>
                       <TableCell>
                         <Badge className={c.type === "COMMAND_FAILED"
                           ? "bg-rose-500/10 text-rose-600 hover:bg-rose-500/10"

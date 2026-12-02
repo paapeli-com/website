@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDeleteAlarmRuleMutation, useGetAlarmRulesQuery } from "@paapeli/api";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
-import { Badge } from "@/features/factory/components/ui/badge";
 import { Button } from "@/features/factory/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/factory/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
@@ -20,7 +19,7 @@ import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey } from "@/features/factory/lib/product";
 import { AlertRuleWizard } from "./AlertRuleWizard";
 import {
-  severityColors, stateColors, stateLabelKeys, toRow, triggerIcons, triggerLabelKeys, type RuleRow,
+  severityDots, stateDots, stateLabelKeys, toRow, triggerIcons, triggerLabelKeys, type RuleRow,
 } from "./AlertRulesList";
 
 /* One page covers a device: the API clamps page size to 1–100 and counts
@@ -81,10 +80,10 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
   return (
     <Card dir={isRTL ? "rtl" : "ltr"}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base">
+        <CardTitle className="text-sm font-semibold">
           {tt("rules")}
           {!loading && !isError && (
-            <span className="ms-2 text-sm font-normal text-muted-foreground">
+            <span className="ms-2 text-xs font-normal text-muted-foreground">
               {formatNumber(data?.totalElements ?? rules.length)} {tt("alertRulesUnit")}
             </span>
           )}
@@ -103,7 +102,7 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => { void refetch(); }} disabled={isFetching} aria-label={tt("refresh")}>
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
-          <Button size="sm" onClick={() => setWizardOpen(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground h-9 gap-2">
+          <Button onClick={() => setWizardOpen(true)} className="bg-primary text-sm hover:bg-primary/90 text-primary-foreground h-9 gap-2">
             <Plus className="h-4 w-4" /> {tt("alertCreateRule")}
           </Button>
         </div>
@@ -148,21 +147,23 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
                         {rule.triggerType ? (
                           <div className="flex items-center gap-1.5">
                             <TypeIcon className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-xs">{tt(triggerLabelKeys[rule.triggerType])}</span>
+                            <span>{tt(triggerLabelKeys[rule.triggerType])}</span>
                           </div>
                         ) : <span className="text-xs text-muted-foreground">{tt("noData")}</span>}
                       </TableCell>
                       <TableCell>
                         {rule.severity ? (
-                          <Badge className={severityColors[rule.severity]}>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className={`h-2 w-2 rounded-full ${severityDots[rule.severity]}`} />
                             {tt(`alert${rule.severity.charAt(0).toUpperCase() + rule.severity.slice(1)}`)}
-                          </Badge>
+                          </span>
                         ) : <span className="text-xs text-muted-foreground">{tt("noData")}</span>}
                       </TableCell>
                       <TableCell>
-                        <Badge className={stateColors[rule.state] ?? "bg-muted text-muted-foreground"}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className={`h-2 w-2 rounded-full ${stateDots[rule.state] ?? "bg-muted-foreground"}`} />
                           {stateLabelKeys[rule.state] ? tt(stateLabelKeys[rule.state]) : rule.state}
-                        </Badge>
+                        </span>
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end">

@@ -64,7 +64,7 @@ const markOnboardingDismissed = (id?: string) => {
 
 import { formatRelativeTime } from "@/features/factory/lib/relativeTime";
 import { SecurityConfig, type SecurityValue } from "@/features/factory/components/panel/SecurityConfig";
-import { ShareWithUsers } from "@/features/factory/components/panel/ShareWithUsers";
+import { MembersWithAccess } from "@/features/factory/components/panel/MembersWithAccess";
 import { getLocationOptions } from "@/features/factory/lib/locations";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 
@@ -575,7 +575,7 @@ const GatewayDetails = () => {
             <Card>
               <CardHeader><CardTitle className="text-base">{t("shareWithUsers")}</CardTitle></CardHeader>
               <CardContent>
-                <ShareWithUsers value={gateway.sharedUsers || []} readOnly subject="gateway" />
+                <MembersWithAccess subject="gateway" />
               </CardContent>
             </Card>
             <DeploymentCard gateway={gateway} t={t} toast={toast} />
@@ -1152,14 +1152,12 @@ const EditGatewaySheet = ({ open, onOpenChange, gateway, isRTL }: any) => {
     sslCert: g?.sslCert || "",
   });
   const [security, setSecurity] = useState<SecurityValue>(() => buildSecurity(gateway));
-  const [shared, setShared] = useState<string[]>(gateway.sharedUsers || []);
   useEffect(() => {
     setName(gateway.name);
     setDesc(gateway.description || "");
     setTags(gateway.tags?.split(",").map((s: string) => s.trim()).filter(Boolean) || []);
     setTagInput("");
     setSecurity(buildSecurity(gateway));
-    setShared(gateway.sharedUsers || []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gateway, open]);
   const addTag = (v: string) => {
@@ -1205,7 +1203,7 @@ const EditGatewaySheet = ({ open, onOpenChange, gateway, isRTL }: any) => {
           </div>
           <div>
             <Label className="mb-2 block">{t("shareWithUsers")}</Label>
-            <ShareWithUsers value={shared} onChange={setShared} subject="gateway" />
+            <MembersWithAccess subject="gateway" />
           </div>
         </div>
         <SheetFooter className="gap-2">
@@ -1219,7 +1217,6 @@ const EditGatewaySheet = ({ open, onOpenChange, gateway, isRTL }: any) => {
               sslCert: security.method === "ssl" ? security.sslCert : gateway.sslCert,
               pairingKey: security.method === "accessToken" ? security.accessToken : gateway.pairingKey,
               useSsl: security.method === "ssl",
-              sharedUsers: shared,
             });
             toast({ title: t("gatewayUpdated") });
             onOpenChange(false);

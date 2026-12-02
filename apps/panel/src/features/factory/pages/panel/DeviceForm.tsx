@@ -43,7 +43,7 @@ import {
   FlaskConical,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ShareWithUsers } from "@/features/factory/components/panel/ShareWithUsers";
+import { MembersWithAccess } from "@/features/factory/components/panel/MembersWithAccess";
 import { SecurityConfig, emptySecurity, type SecurityValue } from "@/features/factory/components/panel/SecurityConfig";
 import { useAssetLocations } from "@/features/factory/hooks/useAssetLocations";
 import {
@@ -231,7 +231,6 @@ const DeviceForm = () => {
   const [searchParams] = useSearchParams();
   const [assetId, setAssetId] = useState(() => searchParams.get("assetId") ?? "");
   const protocol = "MQTT";
-  const [sharedUsers, setSharedUsers] = useState<string[]>([]);
   const [security, setSecurity] = useState<SecurityValue>(() => emptySecurity());
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
@@ -523,8 +522,8 @@ const DeviceForm = () => {
             <CollapsibleContent>
               <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div>
-              <FieldLabel optional>{t("shareWithUsers")}</FieldLabel>
-              <ShareWithUsers value={sharedUsers} onChange={setSharedUsers} />
+              <FieldLabel>{t("shareWithUsers")}</FieldLabel>
+              <MembersWithAccess />
             </div>
             <div>
               <FieldLabel optional>{t("tagsLabel")}</FieldLabel>

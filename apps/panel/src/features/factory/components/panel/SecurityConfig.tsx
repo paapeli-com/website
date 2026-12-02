@@ -135,7 +135,7 @@ export const SecurityConfig = ({ value, onChange, readOnly: viewOnly = false, lo
       </div>
 
       {/* Config for the active method only */}
-      {!locked && <div className="rounded-lg border border-border p-3 bg-muted/30">
+      {!locked && !(viewOnly && value.method === "accessToken") && <div className="rounded-lg border border-border p-3 bg-muted/30">
         {value.method === "accessToken" && (
           <p className="text-xs leading-5 text-muted-foreground">{t("authAccessTokenHint")}</p>
         )}

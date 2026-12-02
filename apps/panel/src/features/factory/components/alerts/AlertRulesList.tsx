@@ -85,14 +85,14 @@ export const severityColors: Record<AlertSeverity, string> = {
 
 /* The table reads like the Devices list: a dot and a word for each state,
    not a filled badge per cell. */
-const stateDots: Record<AlarmRuleProvisioningState, string> = {
+export const stateDots: Record<AlarmRuleProvisioningState, string> = {
   ACTIVE: "bg-emerald-500",
   PROVISIONING: "bg-sky-500",
   DELETING: "bg-muted-foreground",
   FAILED: "bg-rose-500",
 };
 
-const severityDots: Record<AlertSeverity, string> = {
+export const severityDots: Record<AlertSeverity, string> = {
   critical: "bg-destructive",
   high: "bg-orange-500",
   medium: "bg-yellow-500",

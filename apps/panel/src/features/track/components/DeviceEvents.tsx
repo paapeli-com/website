@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Download, Search } from "lucide-react";
 import { useGetDeviceActivitiesQuery, type DeviceActivityResponse } from "@paapeli/api";
 import { useLanguage } from "@/features/track/i18n/LanguageContext";
+import { activityActor, activityText } from "@/shared/lib/deviceActivity";
 import { PRODUCT_KEY } from "@/features/track/lib/product";
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/track/components/ui/card";
 import { Button } from "@/features/track/components/ui/button";
@@ -13,16 +14,13 @@ import { Button } from "@/features/track/components/ui/button";
 
 const PAGE_SIZE = 50;
 
-/* Server-rendered and untranslated; the enum is the fallback. */
-const activityLabel = (a: DeviceActivityResponse) => a.description || a.type.replace(/_/g, " ").toLowerCase();
-const actorLabel = (a: DeviceActivityResponse) => a.actorName || a.actorType;
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
-function downloadCsv(events: DeviceActivityResponse[], deviceName: string) {
+function downloadCsv(events: DeviceActivityResponse[], deviceName: string, language: string) {
   const lines = [
     ["time", "type", "activity", "triggered_by"],
-    ...events.map((e) => [e.occurredAt, e.type, activityLabel(e), actorLabel(e)]),
+    ...events.map((e) => [e.occurredAt, e.type, activityText(e, language), activityActor(e, language)]),
   ].map((row) => row.map(csvCell).join(","));
   // BOM so Excel reads Persian/Arabic descriptions as UTF-8.
   const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
@@ -46,7 +44,7 @@ export function DeviceEvents({
   deviceId: string;
   deviceName: string;
 }) {
-  const { t, relTime } = useLanguage();
+  const { t, relTime, language } = useLanguage();
   const [search, setSearch] = useState("");
 
   const { data, isLoading } = useGetDeviceActivitiesQuery(workspaceId ?? "", PRODUCT_KEY, deviceId, 0, PAGE_SIZE);
@@ -56,9 +54,9 @@ export function DeviceEvents({
     const q = search.trim().toLowerCase();
     if (!q) return events;
     return events.filter((e) =>
-      [activityLabel(e), e.type, actorLabel(e)].some((s) => s.toLowerCase().includes(q)),
+      [activityText(e, language), e.type, activityActor(e, language)].some((s) => s.toLowerCase().includes(q)),
     );
-  }, [events, search]);
+  }, [events, search, language]);
 
   return (
     <Card>
@@ -74,7 +72,7 @@ export function DeviceEvents({
               className="h-9 w-56 max-w-[50vw] rounded-lg border border-border bg-card ps-8 pe-3 text-sm outline-none transition-colors focus:border-primary"
             />
           </div>
-          <Button variant="outline" size="sm" disabled={shown.length === 0} onClick={() => downloadCsv(shown, deviceName)}>
+          <Button variant="outline" size="sm" disabled={shown.length === 0} onClick={() => downloadCsv(shown, deviceName, language)}>
             <Download className="size-4" />
             {t("export")}
           </Button>
@@ -113,8 +111,8 @@ export function DeviceEvents({
                     <td className={`${td} whitespace-nowrap text-muted-foreground`} title={new Date(e.occurredAt).toLocaleString()}>
                       {relTime(e.occurredAt)}
                     </td>
-                    <td className={td}>{activityLabel(e)}</td>
-                    <td className={`${td} text-muted-foreground`}>{actorLabel(e)}</td>
+                    <td className={td}>{activityText(e, language)}</td>
+                    <td className={`${td} text-muted-foreground`}>{activityActor(e, language)}</td>
                   </tr>
                 ))
               )}
