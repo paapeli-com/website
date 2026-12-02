@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { alarmService, AlarmEscalationChainRequest, CreateAlarmRuleRequest, NotificationChannelRequest } from './alarms';
+import { alarmService, AlarmEscalationChainRequest, AlarmRuleItem, CreateAlarmRuleRequest, NotificationChannelRequest } from './alarms';
 
 type InProduct = { workspaceId: string; productKey: string };
 
@@ -121,6 +121,29 @@ export function useClearAlarmMutation() {
     });
 }
 
+/**
+ * Creating and deleting a rule are accepted (202) before the list shows them:
+ * a workflow does the work. Waits, for a few seconds at most, until the list
+ * says what the caller expects, so the refresh that follows is not a moment
+ * too early. Never fails: the rule was accepted either way.
+ */
+async function untilListed(
+    workspaceId: string,
+    productKey: string,
+    deviceId: string,
+    settled: (rules: AlarmRuleItem[]) => boolean,
+) {
+    for (let attempt = 0; attempt < 10; attempt++) {
+        try {
+            const page = await alarmService.getWorkspaceAlarmRules(workspaceId, productKey, 0, 100, deviceId);
+            if (settled(page.data ?? [])) return;
+        } catch {
+            return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+}
+
 export function useCreateAlarmRuleMutation() {
     const queryClient = useQueryClient();
     return useMutation({
@@ -132,7 +155,8 @@ export function useCreateAlarmRuleMutation() {
             ...req
         }: CreateAlarmRuleRequest & { workspaceId: string; productKey: string; deviceId: string }) =>
             alarmService.createAlarmRule(workspaceId, productKey, deviceId, req),
-        onSuccess: (_data, { workspaceId, productKey }) => {
+        onSuccess: async (created, { workspaceId, productKey, deviceId }) => {
+            await untilListed(workspaceId, productKey, deviceId, (rules) => rules.some((r) => r.id === created.id));
             // Prefix match: refreshes both the per-device and the workspace lists.
             queryClient.invalidateQueries({ queryKey: ['alarmRules', workspaceId, productKey] });
         },
@@ -177,7 +201,9 @@ export function useDeleteAlarmRuleMutation() {
             alarmRuleId: string;
             deviceId: string;
         }) => alarmService.deleteAlarmRule(workspaceId, productKey, alarmRuleId, deviceId),
-        onSuccess: (_data, { workspaceId, productKey }) => {
+        onSuccess: async (_data, { workspaceId, productKey, alarmRuleId, deviceId }) => {
+            await untilListed(workspaceId, productKey, deviceId, (rules) =>
+                !rules.some((r) => r.id === alarmRuleId && r.provisioningState !== 'DELETING'));
             // Prefix match: refreshes both the per-device and the workspace lists.
             queryClient.invalidateQueries({ queryKey: ['alarmRules', workspaceId, productKey] });
         },

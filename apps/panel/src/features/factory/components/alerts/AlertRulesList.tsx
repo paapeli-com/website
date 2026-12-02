@@ -19,6 +19,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/features/factory/components/ui/alert-dialog";
 import { Trash2, Zap, Clock, Repeat, Download, ClipboardList, ChevronDown, ChevronUp, MoreHorizontal, Pencil, BellRing } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/features/factory/components/ui/dropdown-menu";
@@ -172,7 +173,7 @@ export const AlertRulesList = ({
   const [inFlight, setInFlight] = useState(false);
   const rulesQuery = useGetWorkspaceAlarmRulesQuery(
     workspaceId ?? "", currentProductKey(), RULES_PAGE, RULES_PAGE_SIZE,
-    { refetchInterval: inFlight ? 5000 : false },
+    { refetchInterval: inFlight ? 2000 : false },
   );
   const { data, isLoading, isError, error, isFetching, refetch } = rulesQuery;
   const rulesLoad = queryLoad(rulesQuery);
@@ -204,7 +205,7 @@ export const AlertRulesList = ({
   const [deviceFilter, setDeviceFilter] = useState("all");
   const [severityFilter, setSeverityFilter] = useState("all");
   const [triggerTypeFilter, setTriggerTypeFilter] = useState("all");
-  const [sortKey, setSortKey] = useState("nameAsc");
+  const [sortKey, setSortKey] = useState("newest");
   const [listView, setListView] = useState<"table" | "grid" | "compact" | "board">("table");
 
   const filtered = useMemo(() => {
@@ -221,7 +222,8 @@ export const AlertRulesList = ({
       .sort((a, b) => {
         switch (sortKey) {
           case "nameDesc": return b.name.localeCompare(a.name);
-          case "lastUpdated": return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+          case "newest": return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+          case "oldest": return Date.parse(a.createdAt) - Date.parse(b.createdAt);
           case "severity": return (b.severity ? SEVERITY_RANK[b.severity] : 0) - (a.severity ? SEVERITY_RANK[a.severity] : 0);
           case "nameAsc":
           default: return a.name.localeCompare(b.name);
@@ -262,10 +264,12 @@ export const AlertRulesList = ({
     },
   ];
 
+  const byDate = sortKey === "newest" || sortKey === "oldest";
   const sortOptions: SortOption[] = [
+    { key: "newest", label: tt("sortNewest") },
+    { key: "oldest", label: tt("sortOldest") },
     { key: "nameAsc", label: tt("sortNameAsc") },
     { key: "nameDesc", label: tt("sortNameDesc") },
-    { key: "lastUpdated", label: tt("sortLastUpdated") },
     { key: "severity", label: tt("sortSeverity") },
   ];
 
@@ -375,7 +379,18 @@ export const AlertRulesList = ({
               <TableHead className="hidden md:table-cell">{tt("triggerType")}</TableHead>
               <TableHead>{tt("alertSeverity")}</TableHead>
               <TableHead>{tt("status")}</TableHead>
-              <TableHead className="hidden md:table-cell">{tt("created")}</TableHead>
+              <TableHead className="hidden md:table-cell" aria-sort={sortKey === "newest" ? "descending" : sortKey === "oldest" ? "ascending" : "none"}>
+                <button
+                  type="button"
+                  onClick={() => setSortKey(sortKey === "newest" ? "oldest" : "newest")}
+                  className={cn("inline-flex items-center gap-1 transition-colors hover:text-foreground", byDate && "text-foreground")}
+                >
+                  {tt("created")}
+                  {sortKey === "oldest"
+                    ? <ChevronUp className="h-3 w-3" />
+                    : <ChevronDown className={cn("h-3 w-3", !byDate && "opacity-50")} />}
+                </button>
+              </TableHead>
               <TableHead className="text-end">{tt("actions")}</TableHead>
             </TableRow>
           </TableHeader>

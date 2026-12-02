@@ -17,10 +17,11 @@ import { AlertRuleWizard } from "@/features/factory/components/alerts/AlertRuleW
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey } from "@/features/factory/lib/product";
+import { Loader2 } from "lucide-react";
 import { LoadingSpinner } from "@/shared/components/LoadingSpinner";
 import { LoadFailed } from "@/shared/components/LoadFailed";
 
-type Action = { label: string; onClick: () => void; disabled?: boolean };
+type Action = { label: string; onClick: () => void; disabled?: boolean; busy?: boolean };
 
 /* Creates a rule, or edits one at /alarms/rules/:alarmRuleId/edit. The rule is
    read from the same workspace list the Rules tab shows (one page of 100), so
@@ -111,7 +112,7 @@ const AlertRuleForm = () => {
           <Button
             variant="outline"
             onClick={actions?.secondary?.onClick}
-            disabled={!formReady || !actions?.secondary}
+            disabled={!formReady || !actions?.secondary || actions.primary.busy}
             className="min-w-[100px]"
           >
             {actions?.secondary?.label ?? tt("back")}
@@ -119,8 +120,9 @@ const AlertRuleForm = () => {
           <Button
             onClick={actions?.primary.onClick}
             disabled={!formReady || actions?.primary.disabled}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[140px]"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[140px] gap-2"
           >
+            {actions?.primary.busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {actions?.primary.label ?? tt("create")}
           </Button>
         </div>

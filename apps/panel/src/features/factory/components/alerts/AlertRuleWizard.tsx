@@ -19,7 +19,8 @@ import { Badge } from "@/features/factory/components/ui/badge";
 import { Checkbox } from "@/features/factory/components/ui/checkbox";
 import { Textarea } from "@/features/factory/components/ui/textarea";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/features/factory/components/ui/sheet";
-import { Check, Plus, Trash2, ChevronLeft, ChevronRight, DatabaseZap } from "lucide-react";
+import { Loader2, Check, Plus, Trash2, ChevronLeft, ChevronRight, DatabaseZap } from "lucide-react";
+import { LoadingOverlay } from "@/shared/components/LoadingOverlay";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FieldLabel } from "@/features/factory/components/FieldLabel";
 import type { AlertRuleWizardStep, ConditionOperator, AlertSeverity, LogicOperator } from "@/features/factory/types/alerts";
@@ -70,7 +71,7 @@ interface AlertRuleWizardProps {
   inline?: boolean;
   hideActions?: boolean;
   onActionsChange?: (a: {
-    primary: { label: string; onClick: () => void; disabled?: boolean };
+    primary: { label: string; onClick: () => void; disabled?: boolean; busy?: boolean };
     secondary?: { label: string; onClick: () => void };
     tertiary?: { label: string; onClick: () => void };
   }) => void;
@@ -250,7 +251,9 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
   const { items: devices, isLoading: devicesLoading } = useDevices();
   const createAlarmRule = useCreateAlarmRuleMutation();
   const updateAlarmRule = useUpdateAlarmRuleMutation();
-  const saving = createAlarmRule.isPending || updateAlarmRule.isPending;
+  // Its own state: with several devices, isPending follows only the last request.
+  const [saving, setSaving] = useState(false);
+  const savingLabel = tt(editRule ? "saving" : "creating");
 
   /* Editing: the most severe level is the one the form shows. Any other
      levels the rule defines are carried over untouched, as long as their
@@ -465,8 +468,17 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
 
   // The parent keeps the action it was handed, so route Create through a ref:
   // it must submit the form as it is now, not as it was when the step changed.
-  const handleCreateRef = useRef(handleCreate);
-  handleCreateRef.current = handleCreate;
+  const submit = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await handleCreate();
+    } finally {
+      setSaving(false);
+    }
+  };
+  const handleCreateRef = useRef(submit);
+  handleCreateRef.current = submit;
 
   /* What "done" means per step. Scope needs a name and a device, conditions
      need every row valid; the rest have a default or are optional, so being
@@ -485,7 +497,7 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
     if (!hideActions || !onActionsChange) return;
     onActionsChange({
       primary: isLastStep || editRule
-        ? { label: editRule ? t("saveChanges") : t("alertCreateRule"), onClick: () => { void handleCreateRef.current(); }, disabled: saving }
+        ? { label: saving ? savingLabel : editRule ? t("saveChanges") : t("alertCreateRule"), onClick: () => { void handleCreateRef.current(); }, disabled: saving, busy: saving }
         : { label: t("next"), onClick: () => setCurrentStep(p => p + 1) },
       secondary: currentStep > 0 ? { label: t("back"), onClick: () => setCurrentStep(p => p - 1) } : undefined,
       tertiary: { label: t("cancel"), onClick: handleClose },
@@ -517,7 +529,8 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
        the form is rendered. Without it the unscoped [lang="fa"]/[lang="ar"]
        rules in src/index.css outrank the Tailwind steps and every card here
        comes out a size larger in Persian and Arabic. */
-    <div data-uniform-type>
+    <div data-uniform-type className="relative" aria-busy={saving}>
+      {saving && <LoadingOverlay className="z-10" />}
         {!inline && (
           <SheetHeader>
             <SheetTitle>{editRule ? tt("alertEditRule") : t("alertCreateRule")}</SheetTitle>
@@ -771,7 +784,10 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
                 <NextIcon className="h-4 w-4 ms-1" />
               </Button>
             ) : (
-              <Button onClick={() => { void handleCreate(); }} disabled={saving}>{editRule ? t("saveChanges") : t("alertCreateRule")}</Button>
+              <Button onClick={() => { void submit(); }} disabled={saving} className="gap-2">
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                {saving ? savingLabel : editRule ? t("saveChanges") : t("alertCreateRule")}
+              </Button>
             )}
           </div>
         )}
