@@ -1,3 +1,4 @@
+import { csvCell } from "@/shared/lib/csv";
 import { CropContextChip } from "@/features/greenhouse/components/CropContext";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useMemo, useState } from "react";
@@ -256,7 +257,7 @@ const AIoTAnalyzeTrends = () => {
   const handleExport = () => {
     const header = ["key", "category", "device", "location", "window", "direction", "changePct", "confidence", "pValue", "slopePerDay"];
     const rows = filtered.map((r) => [r.key, r.category, r.deviceName, r.location, r.window, r.direction, r.changePct, r.confidence, r.pValue, r.slopePerDay]);
-    const csv = [header.join(","), ...rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+    const csv = [header.join(","), ...rows.map((r) => r.map(csvCell).join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

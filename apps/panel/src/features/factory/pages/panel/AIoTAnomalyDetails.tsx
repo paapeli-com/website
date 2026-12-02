@@ -1,7 +1,8 @@
 import { CropContextChip } from "@/features/greenhouse/components/CropContext";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useMemo, useState } from "react";
-import { formatDateTime } from "@/shared/lib/formatDate";
+import { ChartLegend } from "@/features/factory/components/ai/ChartLegend";
+import { formatAxisTime, formatDateTime } from "@/shared/lib/formatDate";
 import { useNavigate, useParams } from "react-router-dom";
 import type { AiAnomalyStatus } from "@paapeli/api";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
@@ -44,7 +45,8 @@ import {
   ComposedChart,
 } from "recharts";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
-import { apiErrorMessage } from "@/shared/lib/apiError";
+import { apiErrorMessage, isMissing } from "@/shared/lib/apiError";
+import { LoadFailed } from "@/shared/components/LoadFailed";
 import { useAiActions, useAiAnomaly, useAiCompletedActions } from "@/features/factory/hooks/useAi";
 import { useAiText } from "@/features/factory/i18n/aiText";
 import {
@@ -60,14 +62,14 @@ import {
 const AIoTAnomalyDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { language, formatNumber, t } = useLanguage();
+  const { language, formatNumber, isRTL, t } = useLanguage();
   const tt = t as (k: string) => string;
   const ai = useAiText();
   const { toast } = useToast();
   const lp = (p: string) => localizedPath(p, language);
   const pathOf = useLocationPath();
 
-  const { data: anomaly, isLoading } = useAiAnomaly(id);
+  const { data: anomaly, isPending: isLoading, error, refetch } = useAiAnomaly(id);
   const completed = useAiCompletedActions("ANOMALY", id);
   const { toggleAction, setAnomalyStatus } = useAiActions();
   const workOrders = useWorkOrdersFor(id);
@@ -82,19 +84,18 @@ const AIoTAnomalyDetails = () => {
   const series = useMemo(
     () =>
       (anomaly?.series ?? []).map((p) => ({
-        t: formatDateTime(p.ts, language),
-        ts: p.ts,
+        t: p.ts,
         actual: p.actual ?? undefined,
         expected: p.expected ?? undefined,
         expectedMin: p.expectedLow ?? undefined,
         expectedMax: p.expectedHigh ?? undefined,
       })),
-    [anomaly?.series, language],
+    [anomaly?.series],
   );
   const peak = useMemo(() => {
     if (!anomaly) return undefined;
     const at = Date.parse(anomaly.peakAt);
-    return series.find((p) => p.ts === at);
+    return series.find((p) => p.t === at);
   }, [anomaly, series]);
 
   if (isLoading) {
@@ -104,6 +105,9 @@ const AIoTAnomalyDetails = () => {
       </UniformPage>
     );
   }
+
+  // A missing one is named below; anything else can be tried again.
+  if (!anomaly && error && !isMissing(error)) return <LoadFailed onRetry={() => void refetch()} />;
 
   if (!anomaly) {
     return (
@@ -120,6 +124,7 @@ const AIoTAnomalyDetails = () => {
   const location = pathOf(anomaly.assetId);
   const text = ai.anomalyText(anomaly);
   const done = new Set((completed.data ?? []).map((c) => c.code));
+  const saving = setAnomalyStatus.isPending;
   const isResolved = !ACTIVE_ANOMALY.includes(anomaly.status);
 
   const handleStatus = (s: AiAnomalyStatus, label: string) =>
@@ -127,7 +132,7 @@ const AIoTAnomalyDetails = () => {
       { id: anomaly.id, status: s },
       {
         onSuccess: () => toast({ title: label, description: anomaly.deviceName }),
-        onError: (e) => toast({ title: label, description: apiErrorMessage(e, label), variant: "destructive" }),
+        onError: (e) => toast({ title: t("error"), description: apiErrorMessage(e, t("error")), variant: "destructive" }),
       },
     );
 
@@ -181,7 +186,7 @@ const AIoTAnomalyDetails = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <Button variant="ghost" size="sm" className="h-8 gap-1" onClick={() => navigate(lp("/aiot/detect-anomalies"))}>
-            <ChevronLeft className="h-4 w-4" /> {t("back")}
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
           </Button>
           <div>
             <h1 className="text-lg font-bold">{anomaly.deviceName}</h1>
@@ -231,20 +236,23 @@ const AIoTAnomalyDetails = () => {
                 <p className="text-xs text-muted-foreground">{t("sensorTrendDesc")}</p>
               </div>
             </div>
+            <div dir="ltr">
             <ResponsiveContainer width="100%" height={320}>
               <ComposedChart data={series}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={32} />
+                <XAxis dataKey="t" tickFormatter={(ts: number) => formatAxisTime(ts, language)} stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={32} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={["auto", "auto"]} />
                 <Tooltip
+                  labelFormatter={(ts) => formatDateTime(Number(ts), language)}
                   contentStyle={{
+                    direction: isRTL ? "rtl" : "ltr",
                     background: "hsl(var(--card))",
                     border: "1px solid hsl(var(--border))",
                     borderRadius: 6,
                     fontSize: 12,
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend content={<ChartLegend />} />
                 <Area type="monotone" dataKey="expectedMax" stroke="none" fill="hsl(var(--primary))" fillOpacity={0.12} name={t("expectedRange")} />
                 <Area type="monotone" dataKey="expectedMin" stroke="none" fill="hsl(var(--background))" fillOpacity={1} name=" " legendType="none" />
                 <Line type="monotone" dataKey="expected" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 4" strokeWidth={1.5} dot={false} name={ai.tr("expectedValue")} />
@@ -254,6 +262,7 @@ const AIoTAnomalyDetails = () => {
                 )}
               </ComposedChart>
             </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
@@ -262,7 +271,7 @@ const AIoTAnomalyDetails = () => {
             <div className="font-semibold mb-3">{t("aiExplanation")}</div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
               <Stat label={t("confidence")} value={`${formatNumber(anomaly.confidence)}%`} />
-              <Stat label={t("detectionWindow")} value={`${formatNumber(text.windowHours)} h`} />
+              <Stat label={t("detectionWindow")} value={ai.tr("hoursValue", { n: formatNumber(text.windowHours) })} />
               <Stat label={t("anomalyScore")} value={ai.num(anomaly.score)} />
               <Stat label={ai.tr("zScore")} value={ai.tr("zScoreValue", { z: ai.num(Math.abs(anomaly.zScore), 1) })} />
             </div>
@@ -366,7 +375,7 @@ const AIoTAnomalyDetails = () => {
 
       <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-3 bg-background border-t flex flex-wrap items-center justify-end gap-2">
         {isResolved ? (
-          <Button variant="outline" className="gap-1.5" onClick={() => handleStatus("OPEN", statusLabel("OPEN"))}>
+          <Button variant="outline" className="gap-1.5" disabled={saving} onClick={() => handleStatus("OPEN", statusLabel("OPEN"))}>
             <Undo2 className="h-4 w-4" /> {statusLabel("OPEN")}
           </Button>
         ) : (
@@ -374,7 +383,7 @@ const AIoTAnomalyDetails = () => {
             <Button
               variant="outline"
               className="gap-1.5"
-              disabled={anomaly.status === "ACKNOWLEDGED"}
+              disabled={saving || anomaly.status === "ACKNOWLEDGED"}
               onClick={() => handleStatus("ACKNOWLEDGED", t("acknowledgedToast"))}
             >
               <Check className="h-4 w-4" /> {t("acknowledge")}
@@ -382,18 +391,18 @@ const AIoTAnomalyDetails = () => {
             <Button
               variant="outline"
               className="gap-1.5"
-              disabled={anomaly.status === "INVESTIGATING"}
+              disabled={saving || anomaly.status === "INVESTIGATING"}
               onClick={() => handleStatus("INVESTIGATING", t("investigationStarted"))}
             >
               <Bell className="h-4 w-4" /> {t("investigate")}
             </Button>
-            <Button variant="outline" className="gap-1.5" onClick={() => handleStatus("FALSE_POSITIVE", t("chipFalsePositive"))}>
+            <Button variant="outline" className="gap-1.5" disabled={saving} onClick={() => handleStatus("FALSE_POSITIVE", t("chipFalsePositive"))}>
               <X className="h-4 w-4" /> {t("chipFalsePositive")}
             </Button>
-            <Button variant="outline" className="gap-1.5" onClick={() => handleStatus("DISMISSED", t("dismissedToast"))}>
+            <Button variant="outline" className="gap-1.5" disabled={saving} onClick={() => handleStatus("DISMISSED", t("dismissedToast"))}>
               <X className="h-4 w-4" /> {t("dismiss")}
             </Button>
-            <Button className="gap-1.5" onClick={() => handleStatus("RESOLVED", t("markedResolved"))}>
+            <Button className="gap-1.5" disabled={saving} onClick={() => handleStatus("RESOLVED", t("markedResolved"))}>
               <Check className="h-4 w-4" /> {t("resolve")}
             </Button>
           </>

@@ -333,7 +333,7 @@ const DeviceDetails = () => {
         <div className="flex flex-col items-center justify-center py-24 gap-4">
           <p className="text-muted-foreground">{t("deviceNotFound")}</p>
           <Button onClick={() => navigate(lp("/devices"))}>
-            <ArrowLeft className="h-4 w-4 me-2" /> {t("backToDevices")}
+            <ArrowLeft className="h-4 w-4 me-2 rtl:rotate-180" /> {t("backToDevices")}
           </Button>
         </div>
       </>

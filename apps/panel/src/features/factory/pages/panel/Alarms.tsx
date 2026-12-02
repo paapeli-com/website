@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useGetWorkspaceAlarmRulesQuery } from "@paapeli/api";
+import { useGetWorkspaceAlarmRulesQuery, useGetWorkspaceAlarmsQuery } from "@paapeli/api";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/features/factory/components/ui/tabs";
 import { Button } from "@/features/factory/components/ui/button";
@@ -9,7 +9,8 @@ import { AlertRulesList } from "@/features/factory/components/alerts/AlertRulesL
 import { AlertAnalytics } from "@/features/factory/components/alerts/AlertAnalytics";
 import { AlertSettings, type SettingsView } from "@/features/factory/components/alerts/AlertSettings";
 import { PageHeader } from "@/features/factory/components/PageHeader";
-import { BarChart3, Bell, Plus, SlidersHorizontal, Settings2 } from "lucide-react";
+import { UniformPage } from "@/features/factory/components/UniformPage";
+import { BarChart3, Bell, Copy, Plus, SlidersHorizontal, Settings2 } from "lucide-react";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey, currentSolution } from "@/features/factory/lib/product";
@@ -73,10 +74,13 @@ const Alarms = () => {
   );
   const ruleCount = rulesData?.totalElements ?? rulesData?.data?.length ?? null;
 
-  /* No alarms endpoint yet — the header used to count a fixed set of invented
-     alarms. PageHeader hides the count entirely when it is null, and the
-     Alert Center tab below says "no data" in its place. */
-  const activeAlarmCount = null;
+  /* The title says how many of what the open tab lists, as the Devices page
+     does. The same query the Alert Center reads, so it costs no request. */
+  const { data: alarmsData } = useGetWorkspaceAlarmsQuery(workspaceId ?? "", currentProductKey());
+  const header =
+    activeTab === "all" ? { count: alarmsData?.length ?? null, unit: "alertAlarmsUnit" }
+    : activeTab === "rules" ? { count: ruleCount, unit: "alertRulesUnit" }
+    : { count: null, unit: "alertAlarmsUnit" };
 
   /* A template rides along as a query param so the rule form opens with the
      tag and comparison already set — picking one has to change something. */
@@ -92,17 +96,25 @@ const Alarms = () => {
   const showCreate = activeTab === "all" || activeTab === "rules";
 
   return (
-    <>
+    <UniformPage>
       <PageHeader
         title={tt("alarms")}
-        count={activeAlarmCount}
-        countLabel={tt("activeAlarmsLabel") || "Active Alarms"}
+        count={header.count}
+        countLabel={tt(header.unit)}
         actions={
           showCreate ? (
-            <Button onClick={() => goCreateRule()} className="h-9 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary/90">
-              <Plus className="h-4 w-4" />
-              {tt("alertCreateRule")}
-            </Button>
+            <>
+              {activeTab === "rules" && !rulesTemplates && (
+                <Button variant="outline" onClick={() => setRulesTemplates(true)} className="h-10 gap-2 rounded-md px-5">
+                  <Copy className="h-4 w-4" />
+                  {tt("alertTemplatesButton")}
+                </Button>
+              )}
+              <Button onClick={() => goCreateRule()} className="h-10 gap-2 rounded-md bg-primary px-5 text-primary-foreground hover:bg-primary/90">
+                <Plus className="h-4 w-4" />
+                {tt("alertCreateRule")}
+              </Button>
+            </>
           ) : undefined
         }
       />
@@ -164,7 +176,7 @@ const Alarms = () => {
           />
         </TabsContent>
       </Tabs>
-    </>
+    </UniformPage>
   );
 };
 

@@ -46,7 +46,8 @@ import {
 } from "lucide-react";
 import { WorkOrderSheet, type WorkOrderSource } from "@/features/factory/components/anomalies/WorkOrderSheet";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
-import { apiErrorMessage } from "@/shared/lib/apiError";
+import { apiErrorMessage, isMissing } from "@/shared/lib/apiError";
+import { LoadFailed } from "@/shared/components/LoadFailed";
 import { useAiActions, useAiCompletedActions, useAiOpportunity } from "@/features/factory/hooks/useAi";
 import { useAiText } from "@/features/factory/i18n/aiText";
 import {
@@ -65,7 +66,7 @@ const AIoTOpportunityDetails = () => {
   const lp = (p: string) => localizedPath(p, language);
   const pathOf = useLocationPath();
 
-  const { data: opp, isLoading } = useAiOpportunity(id);
+  const { data: opp, isPending: isLoading, error, refetch } = useAiOpportunity(id);
   const completed = useAiCompletedActions("OPPORTUNITY", id);
   const { toggleAction, setOpportunityStatus } = useAiActions();
   const [woOpen, setWoOpen] = useState(false);
@@ -79,6 +80,9 @@ const AIoTOpportunityDetails = () => {
       </UniformPage>
     );
   }
+
+  // A missing one is named below; anything else can be tried again.
+  if (!opp && error && !isMissing(error)) return <LoadFailed onRetry={() => void refetch()} />;
 
   if (!opp) {
     return (
@@ -156,7 +160,7 @@ const AIoTOpportunityDetails = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <Button variant="ghost" size="sm" className="h-8 gap-1" onClick={() => navigate(lp("/aiot/analyze-trends?tab=opportunities"))}>
-            <ChevronLeft className="h-4 w-4" /> {t("back")}
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
           </Button>
           <div>
             <h1 className="text-lg font-bold flex items-center gap-2">

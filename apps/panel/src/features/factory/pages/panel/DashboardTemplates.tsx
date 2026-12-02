@@ -170,7 +170,7 @@ const DashboardTemplates = () => {
         <div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => navigate(lp("/dashboard"))} className="gap-1.5 -ml-2">
-              <ArrowLeft className="h-4 w-4" />{tt("back")}
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />{tt("back")}
             </Button>
           </div>
           <h1 className="text-2xl font-bold text-foreground mt-2">{tt("title")}</h1>

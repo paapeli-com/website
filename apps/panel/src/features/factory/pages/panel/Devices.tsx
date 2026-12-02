@@ -1,3 +1,4 @@
+import { csvCell } from "@/shared/lib/csv";
 import { useState, useEffect, Fragment as FragmentWithKey } from "react";
 import { formatDate } from "@/shared/lib/formatDate";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -569,7 +570,7 @@ const Devices = () => {
                 type: getDeviceTypeStr(d),
               }));
               const header = ['name','id','protocol','status','location','type'];
-              const csv = [header.join(','), ...rows.map(r => header.map(h => `"${String((r as any)[h] ?? '').replace(/"/g,'""')}"`).join(','))].join('\n');
+              const csv = [header.join(','), ...rows.map(r => header.map(h => csvCell((r as any)[h])).join(','))].join('\n');
               const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');

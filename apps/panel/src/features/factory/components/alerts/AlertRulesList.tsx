@@ -1,3 +1,4 @@
+import { csvCell } from "@/shared/lib/csv";
 import { alarmRuleName } from "@/features/factory/i18n/solutionText";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,12 +12,13 @@ import {
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
 import { Badge } from "@/features/factory/components/ui/badge";
 import { Button } from "@/features/factory/components/ui/button";
+import { Checkbox } from "@/features/factory/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/features/factory/components/ui/alert-dialog";
-import { Trash2, Copy, Zap, Clock, Repeat, Download, ClipboardList, ChevronDown, ChevronUp, MoreHorizontal, Pencil, BellRing } from "lucide-react";
+import { Trash2, Zap, Clock, Repeat, Download, ClipboardList, ChevronDown, ChevronUp, MoreHorizontal, Pencil, BellRing } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/features/factory/components/ui/dropdown-menu";
@@ -24,7 +26,6 @@ import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { formatDate } from "@/shared/lib/formatDate";
 import { RuleWorkOrderDialog } from "@/features/factory/components/alerts/RuleWorkOrderDialog";
 import { AlertTemplates } from "@/features/factory/components/alerts/AlertTemplates";
-import { SectionHead } from "@/features/factory/components/alerts/AlertSection";
 import { NoData } from "@/features/factory/components/NoData";
 import { TableRowsSkeleton } from "@/features/factory/components/panel/DetailPageSkeleton";
 import type { AlertSeverity } from "@/features/factory/types/alerts";
@@ -97,10 +98,11 @@ const severityDots: Record<AlertSeverity, string> = {
   low: "bg-blue-500",
 };
 
-const ExpandField = ({ label, value, mono }: { label: string; value: string; mono?: boolean }) => (
-  <div className="rounded-lg border bg-background px-4 py-3">
-    <div className="text-xs text-muted-foreground mb-1">{label}</div>
-    <div className={`text-sm break-words ${mono ? "font-mono" : "font-medium"}`} dir={mono ? "ltr" : "auto"}>{value}</div>
+const ExpandField = ({ label, value, code }: { label: string; value: string; code?: boolean }) => (
+  <div className="min-w-0 rounded-lg border bg-background px-3 py-2">
+    <div className="text-xs text-muted-foreground">{label}</div>
+    {/* One face for every value; code and ids only keep their direction. */}
+    <div className="mt-0.5 break-words text-sm font-medium"><bdi dir={code ? "ltr" : "auto"}>{value}</bdi></div>
   </div>
 );
 
@@ -192,7 +194,9 @@ export const AlertRulesList = ({
   }, [rules]);
 
   const deleteRule = useDeleteAlarmRuleMutation();
-  const [confirmDelete, setConfirmDelete] = useState<RuleRow | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<RuleRow[] | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState(false);
   const [workOrderRule, setWorkOrderRule] = useState<RuleRow | null>(null);
 
   const [search, setSearch] = useState("");
@@ -267,9 +271,8 @@ export const AlertRulesList = ({
 
   const handleExport = () => {
     const header = ["id", "name", "device", "triggerType", "severity", "state", "expression", "createdAt"];
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = filtered.map((r) =>
-      [r.id, r.name, deviceName(r.deviceId), r.triggerType ?? "", r.severity ?? "", r.state, r.expression, r.createdAt].map(esc).join(","),
+      [r.id, r.name, deviceName(r.deviceId), r.triggerType ?? "", r.severity ?? "", r.state, r.expression, r.createdAt].map(csvCell).join(","),
     );
     const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -278,20 +281,38 @@ export const AlertRulesList = ({
     URL.revokeObjectURL(url);
   };
 
+  // Only what the list still shows under its filters, and not already on its way out.
+  const selectedRules = filtered.filter((r) => selected.includes(r.id));
+  const deletable = selectedRules.filter((r) => r.state !== "DELETING");
+
   const actionItems: ActionItem[] = [
     { key: "export", label: tt("export"), icon: Download, onSelect: handleExport },
+    {
+      key: "delete", label: tt("delete"), icon: Trash2, destructive: true,
+      disabled: deleting || deletable.length === 0,
+      onSelect: () => setConfirmDelete(deletable),
+    },
   ];
 
   const doDelete = async () => {
     if (!confirmDelete || !workspaceId) return;
-    const rule = confirmDelete;
-    try {
-      await deleteRule.mutateAsync({ workspaceId, productKey: currentProductKey(), alarmRuleId: rule.id, deviceId: rule.deviceId });
-      toast({ title: tt("alertRuleDeleted"), description: rule.name });
-    } catch (error) {
-      toast({ title: tt("error"), description: error instanceof Error ? error.message : tt("error"), variant: "destructive" });
-    } finally {
-      setConfirmDelete(null);
+    const targets = confirmDelete;
+    setConfirmDelete(null);
+    setDeleting(true);
+    // Each delete is its own request; one refusal does not stop the others.
+    const results = await Promise.allSettled(targets.map((rule) =>
+      deleteRule.mutateAsync({ workspaceId, productKey: currentProductKey(), alarmRuleId: rule.id, deviceId: rule.deviceId })));
+    setDeleting(false);
+    const failed = targets.filter((_, i) => results[i].status === "rejected");
+    const reason = results.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+    // What failed stays ticked, ready to be tried again.
+    setSelected(failed.map((r) => r.id));
+    const names = (list: RuleRow[]) => (list.length === 1 ? list[0].name : `${formatNumber(list.length)} ${tt("alertRulesUnit")}`);
+    if (failed.length < targets.length) {
+      toast({ title: tt("alertRuleDeleted"), description: names(targets.filter((r) => !failed.includes(r))) });
+    }
+    if (failed.length > 0) {
+      toast({ title: `${tt("error")}: ${names(failed)}`, description: apiErrorMessage(reason, tt("error")), variant: "destructive" });
     }
   };
 
@@ -317,20 +338,6 @@ export const AlertRulesList = ({
 
   return (
     <div className="space-y-4" dir={isRTL ? "rtl" : "ltr"}>
-      {/* Creating a rule is the page's primary action and lives in the header;
-          what belongs here is what this tab is, and the shortcut into the
-          templates that start one. */}
-      <SectionHead
-        title={tt("alertTabRules")}
-        subtitle={`${formatNumber(data?.totalElements ?? rules.length)} ${tt("alertRulesCount")}`}
-        actions={
-          <Button variant="outline" size="sm" className="h-9 gap-2" onClick={() => onShowTemplatesChange?.(true)}>
-            <Copy className="h-4 w-4" />
-            {tt("alertTemplatesButton")}
-          </Button>
-        }
-      />
-
       {/* Toolbar, table and pagination in one card, the shape every other
           list page on the panel uses. */}
       <Card>
@@ -344,7 +351,7 @@ export const AlertRulesList = ({
         filter={{ fields: filterFields, activeCount: activeFilterCount, onClear: () => { setStatusFilter("all"); setDeviceFilter("all"); setSeverityFilter("all"); setTriggerTypeFilter("all"); } }}
         sort={{ options: sortOptions, value: sortKey, onChange: setSortKey }}
         actions={actionItems}
-        selectionCount={0}
+        selectionCount={selectedRules.length}
       />
 
       {/* data-uniform-type: the table is set in Tailwind steps and reads at
@@ -354,6 +361,14 @@ export const AlertRulesList = ({
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
+              <TableHead className="w-[44px] text-center">
+                <div className="flex justify-center">
+                  <Checkbox
+                    checked={paged.length > 0 && paged.every((r) => selected.includes(r.id))}
+                    onCheckedChange={(c) => setSelected(c ? paged.map((r) => r.id) : [])}
+                  />
+                </div>
+              </TableHead>
               <TableHead className="w-[36px]"></TableHead>
               <TableHead>{tt("alertRuleName")}</TableHead>
               <TableHead className="hidden lg:table-cell">{tt("alertRuleDevice")}</TableHead>
@@ -365,10 +380,10 @@ export const AlertRulesList = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pageLoad.status === "loading" && <TableRowsSkeleton rows={4} columns={8} />}
+            {pageLoad.status === "loading" && <TableRowsSkeleton rows={4} columns={9} />}
             {pageLoad.status === "ready" && paged.length === 0 && (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={8} className="p-0">
+                <TableCell colSpan={9} className="p-0">
                   {/* Nothing on the server is "no data"; nothing matching the
                       current search/filters is an empty result set. */}
                   {rules.length === 0 ? (
@@ -386,6 +401,14 @@ export const AlertRulesList = ({
               return (
                 <Fragment key={rule.id}>
                   <TableRow className="cursor-pointer hover:bg-muted/30 border-b" onClick={() => toggleExpand(rule.id)}>
+                    <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex justify-center">
+                        <Checkbox
+                          checked={selected.includes(rule.id)}
+                          onCheckedChange={(c) => setSelected((prev) => (c ? [...prev, rule.id] : prev.filter((x) => x !== rule.id)))}
+                        />
+                      </div>
+                    </TableCell>
                     <TableCell>
                       {isExpanded
                         ? <ChevronUp className="h-4 w-4 text-muted-foreground" />
@@ -396,7 +419,7 @@ export const AlertRulesList = ({
                         <span className="h-7 w-7 shrink-0 rounded-md bg-primary/10 text-primary inline-flex items-center justify-center">
                           <BellRing className="h-4 w-4" />
                         </span>
-                        <span className="text-sm truncate" dir="auto">{rule.name}</span>
+                        <span className="truncate text-sm">{rule.name}</span>
                       </div>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">{deviceName(rule.deviceId)}</TableCell>
@@ -451,7 +474,7 @@ export const AlertRulesList = ({
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
-                              onClick={() => setConfirmDelete(rule)}
+                              onClick={() => setConfirmDelete([rule])}
                               disabled={rule.state === "DELETING"}
                             >
                               <Trash2 className="h-4 w-4 me-2" />{tt("delete")}
@@ -463,12 +486,12 @@ export const AlertRulesList = ({
                   </TableRow>
                   {isExpanded && (
                     <TableRow className="bg-muted/20 hover:bg-muted/20">
-                      <TableCell colSpan={8} className="p-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <TableCell colSpan={9} className="p-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           <ExpandField label={tt("description")} value={rule.description || tt("noData")} />
-                          <ExpandField label={tt("alertRuleExpression")} value={rule.expression || tt("noData")} mono />
+                          <ExpandField label={tt("alertRuleExpression")} value={rule.expression || tt("noData")} code={!!rule.expression} />
                           <ExpandField label={tt("alertRuleDevice")} value={deviceName(rule.deviceId)} />
-                          <ExpandField label={tt("alertRuleId")} value={rule.id} mono />
+                          <ExpandField label={tt("alertRuleId")} value={rule.id} code />
                         </div>
                         {rule.state === "FAILED" && rule.lastError && (
                           <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs text-destructive">{rule.lastError}</p>
@@ -501,7 +524,9 @@ export const AlertRulesList = ({
             <AlertDialogDescription>
               {tt("alertRuleDeleteDesc")}{" "}
               <span className="font-medium text-foreground">
-                {confirmDelete ? `${confirmDelete.name} · ${deviceName(confirmDelete.deviceId)}` : ""}
+                {confirmDelete?.length === 1
+                  ? `${confirmDelete[0].name} · ${deviceName(confirmDelete[0].deviceId)}`
+                  : confirmDelete ? `${formatNumber(confirmDelete.length)} ${tt("alertRulesUnit")}` : ""}
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -510,7 +535,7 @@ export const AlertRulesList = ({
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={doDelete}
-              disabled={deleteRule.isPending}
+              disabled={deleting}
             >
               {tt("delete")}
             </AlertDialogAction>

@@ -1,3 +1,4 @@
+import { csvCell } from "@/shared/lib/csv";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -341,7 +342,7 @@ const AIoTForecastFailures = () => {
         const handleExport = () => {
           const header = ["name", "devId", "location", "type", "health", "risk", "rulDays", "predictedFailure", "probability30d", "cause", "status"];
           const rows = filtered.map((r) => [r.name, r.devId, r.location, r.type, r.health, r.risk, r.rulDays ?? "", r.forecast.predictedFailureAt ?? "", r.forecast.probability30d, r.forecast.causeKey, r.forecast.status]);
-          const csv = [header.join(","), ...rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+          const csv = [header.join(","), ...rows.map((row) => row.map(csvCell).join(","))].join("\n");
           const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");

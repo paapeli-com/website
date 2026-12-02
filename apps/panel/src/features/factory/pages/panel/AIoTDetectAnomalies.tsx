@@ -1,3 +1,4 @@
+import { csvCell } from "@/shared/lib/csv";
 import { CropContextChip } from "@/features/greenhouse/components/CropContext";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useMemo, useState } from "react";
@@ -367,7 +368,7 @@ const AIoTDetectAnomalies = () => {
     const handleExport = () => {
       const header = ["device", "key", "kind", "severity", "status", "confidence", "peakAt", "peakValue", "expectedValue", "location"];
       const rows = applyFilters(pool).map((a) => [a.deviceName, a.key, a.kind, a.severity, a.status, a.confidence, a.peakAt, a.peakValue, a.expectedValue ?? "", a.location]);
-      const csv = [header.join(","), ...rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+      const csv = [header.join(","), ...rows.map((r) => r.map(csvCell).join(","))].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");

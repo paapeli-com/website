@@ -59,8 +59,10 @@ import {
   ReferenceLine,
 } from "recharts";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
-import { formatDateTime } from "@/shared/lib/formatDate";
-import { apiErrorMessage } from "@/shared/lib/apiError";
+import { ChartLegend } from "@/features/factory/components/ai/ChartLegend";
+import { formatAxisTime, formatDateTime } from "@/shared/lib/formatDate";
+import { apiErrorMessage, isMissing } from "@/shared/lib/apiError";
+import { LoadFailed } from "@/shared/components/LoadFailed";
 import { useAiActions, useAiCompletedActions, useAiTrend, useAiTrends } from "@/features/factory/hooks/useAi";
 import { useAiText } from "@/features/factory/i18n/aiText";
 import { DIRECTION_BADGE, useLocationPath } from "@/features/factory/components/ai/aiShared";
@@ -68,13 +70,13 @@ import { DIRECTION_BADGE, useLocationPath } from "@/features/factory/components/
 const AIoTTrendDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { language, formatNumber, t } = useLanguage();
+  const { language, formatNumber, t, isRTL } = useLanguage();
   const ai = useAiText();
   const { toast } = useToast();
   const lp = (p: string) => localizedPath(p, language);
   const pathOf = useLocationPath();
 
-  const { data: trend, isLoading } = useAiTrend(id);
+  const { data: trend, isPending: isLoading, error, refetch } = useAiTrend(id);
   const allTrends = useAiTrends();
   const completed = useAiCompletedActions("TREND", id);
   const { toggleAction } = useAiActions();
@@ -86,19 +88,19 @@ const AIoTTrendDetails = () => {
   const series = useMemo(
     () =>
       (trend?.series ?? []).map((p) => ({
-        t: formatDateTime(p.ts, language),
+        t: p.ts,
         actual: p.actual ?? undefined,
         projected: p.projected ?? undefined,
         bandHigh: p.projectedHigh ?? undefined,
         bandLow: p.projectedLow ?? undefined,
         baseline: trend?.baseline,
       })),
-    [trend, language],
+    [trend],
   );
   const now = useMemo(() => {
     const last = (trend?.series ?? []).filter((p) => p.actual != null).pop();
-    return last ? formatDateTime(last.ts, language) : undefined;
-  }, [trend, language]);
+    return last?.ts;
+  }, [trend]);
 
   const candidates = useMemo(
     () => (allTrends.data ?? []).filter((x) => trend && x.id !== trend.id && x.window === trend.window),
@@ -121,8 +123,8 @@ const AIoTTrendDetails = () => {
     const a = normalise(trend);
     const b = normalise(compareTrend);
     const stamps = Array.from(new Set([...a.keys(), ...b.keys()])).sort((x, y) => x - y);
-    return stamps.map((ts) => ({ t: formatDateTime(ts, language), a: a.get(ts), b: b.get(ts) }));
-  }, [trend, compareTrend, language]);
+    return stamps.map((ts) => ({ t: ts, a: a.get(ts), b: b.get(ts) }));
+  }, [trend, compareTrend]);
 
   if (isLoading) {
     return (
@@ -131,6 +133,9 @@ const AIoTTrendDetails = () => {
       </UniformPage>
     );
   }
+
+  // A missing one is named below; anything else can be tried again.
+  if (!trend && error && !isMissing(error)) return <LoadFailed onRetry={() => void refetch()} />;
 
   if (!trend) {
     return (
@@ -214,7 +219,7 @@ const AIoTTrendDetails = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <Button variant="ghost" size="sm" className="h-8 gap-1" onClick={() => navigate(lp("/aiot/analyze-trends"))}>
-            <ChevronLeft className="h-4 w-4" /> {t("back")}
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
           </Button>
           <div>
             <h1 className="text-lg font-bold">{title}</h1>
@@ -266,20 +271,23 @@ const AIoTTrendDetails = () => {
                 <GitCompare className="h-3.5 w-3.5" /> {t("compareBtn")}
               </Button>
             </div>
+            <div dir="ltr">
             <ResponsiveContainer width="100%" height={320}>
               <ComposedChart data={series}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={32} />
+                <XAxis dataKey="t" tickFormatter={(ts: number) => formatAxisTime(ts, language)} stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={32} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={["auto", "auto"]} />
                 <Tooltip
+                  labelFormatter={(ts) => formatDateTime(Number(ts), language)}
                   contentStyle={{
+                    direction: isRTL ? "rtl" : "ltr",
                     background: "hsl(var(--card))",
                     border: "1px solid hsl(var(--border))",
                     borderRadius: 6,
                     fontSize: 12,
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend content={<ChartLegend />} />
                 {now && <ReferenceLine x={now} stroke="hsl(var(--muted-foreground))" strokeDasharray="4 4" />}
                 <Area type="monotone" dataKey="bandHigh" stroke="none" fill="hsl(var(--destructive))" fillOpacity={0.1} name={ai.tr("projectionBand")} />
                 <Area type="monotone" dataKey="bandLow" stroke="none" fill="hsl(var(--background))" fillOpacity={1} name=" " legendType="none" />
@@ -288,6 +296,7 @@ const AIoTTrendDetails = () => {
                 <Line type="monotone" dataKey="projected" stroke="hsl(var(--destructive))" strokeWidth={2} strokeDasharray="6 4" dot={false} name={t("projectedTrendLine")} />
               </ComposedChart>
             </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
@@ -388,24 +397,28 @@ const AIoTTrendDetails = () => {
             </Select>
             {compareTrend && (
               <div className="border rounded-md p-2">
+                <div dir="ltr">
                 <ResponsiveContainer width="100%" height={280}>
                   <ComposedChart data={mergedCompare}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={32} />
+                    <XAxis dataKey="t" tickFormatter={(ts: number) => formatAxisTime(ts, language)} stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={32} />
                     <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} unit="%" />
                     <Tooltip
-                      contentStyle={{
+                      labelFormatter={(ts) => formatDateTime(Number(ts), language)}
+                  contentStyle={{
+                    direction: isRTL ? "rtl" : "ltr",
                         background: "hsl(var(--card))",
                         border: "1px solid hsl(var(--border))",
                         borderRadius: 6,
                         fontSize: 12,
                       }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Legend content={<ChartLegend />} />
                     <Line type="monotone" dataKey="a" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} connectNulls name={`${trend.key} · ${trend.deviceName}`} />
                     <Line type="monotone" dataKey="b" stroke="hsl(var(--destructive))" strokeWidth={2} dot={false} connectNulls name={`${compareTrend.key} · ${compareTrend.deviceName}`} />
                   </ComposedChart>
                 </ResponsiveContainer>
+                </div>
                 <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t mt-2">
                   {[trend, compareTrend].map((x) => (
                     <div key={x.id}>

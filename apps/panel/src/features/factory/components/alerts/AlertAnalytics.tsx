@@ -14,6 +14,7 @@ import { currentProductKey } from "@/features/factory/lib/product";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { LoadFailed } from "@/shared/components/LoadFailed";
 import { cn } from "@/shared/lib/utils";
+import { dateLocale } from "@/shared/lib/formatDate";
 
 /* Alarm analytics, every figure aggregated by the gateway
  * (GET /alarms/{ws}/{pk}/analytics). The page asks for one window and gets a
@@ -95,7 +96,15 @@ const LEVEL_FILL: Record<Level, string> = {
   low: "var(--sev-low)",
 };
 
-const LOCALE: Record<Lang, string> = { en: "en-US", ar: "ar", fa: "fa-IR" };
+/* A date read out in order: Persian and Arabic put the weekday first and the
+   year last, where Intl's own pattern for "fa" starts with the year. */
+const readDate = (fmt: Intl.DateTimeFormat, date: Date, lang: Lang) => {
+  if (lang === "en") return fmt.format(date);
+  const part = Object.fromEntries(fmt.formatToParts(date).map((p) => [p.type, p.value]));
+  const day = [part.weekday, part.day, part.month, part.year].filter(Boolean).join(" ");
+  const time = part.hour && [part.hour, part.minute].join(":") + (part.dayPeriod ? ` ${part.dayPeriod}` : "");
+  return time ? `${day} ${lang === "fa" ? "ساعت" : "الساعة"} ${time}` : day;
+};
 
 /* The browser's zone, so a day bucket is the viewer's day. */
 const viewerZone = (() => {
@@ -201,9 +210,9 @@ export const AlertAnalytics = () => {
                 <span className="text-xs truncate">{k.label}</span>
               </div>
               {k.value === null ? (
-                <Skeleton className="h-8 w-20 my-0.5" />
+                <Skeleton className="h-7 w-20" />
               ) : (
-                <p className="text-2xl font-bold text-foreground">{k.value}</p>
+                <p className="text-xl font-bold text-foreground">{k.value}</p>
               )}
               <p className="mt-0.5 text-xs text-muted-foreground truncate">{k.sub || " "}</p>
             </CardContent>
@@ -386,12 +395,12 @@ const Timeline = ({ data, lang, isRTL, levelLabel, totalLabel, formatNumber }: {
 
   const { points, tick, title } = useMemo(() => {
     const opts = { timeZone: data.timeZone };
-    const tickFmt = new Intl.DateTimeFormat(LOCALE[lang], data.bucket === "HOUR"
+    const tickFmt = new Intl.DateTimeFormat(dateLocale(lang), data.bucket === "HOUR"
       ? { ...opts, hour: "2-digit", minute: "2-digit" }
       : { ...opts, month: "short", day: "numeric" });
-    const titleFmt = new Intl.DateTimeFormat(LOCALE[lang], data.bucket === "HOUR"
+    const titleFmt = new Intl.DateTimeFormat(dateLocale(lang), data.bucket === "HOUR"
       ? { ...opts, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
-      : { ...opts, weekday: data.bucket === "DAY" ? "short" : undefined, year: "numeric", month: "short", day: "numeric" });
+      : { ...opts, weekday: data.bucket === "DAY" ? (lang === "en" ? "short" : "long") : undefined, year: "numeric", month: lang === "en" ? "short" : "long", day: "numeric" });
     return {
       points: data.timeline.map((p) => {
         const row: Record<Level, number> = { critical: 0, high: 0, medium: 0, low: 0 };
@@ -399,7 +408,7 @@ const Timeline = ({ data, lang, isRTL, levelLabel, totalLabel, formatNumber }: {
         return { start: p.start, total: p.total, ...row };
       }),
       tick: (iso: string) => tickFmt.format(new Date(iso)),
-      title: (iso: string) => titleFmt.format(new Date(iso)),
+      title: (iso: string) => readDate(titleFmt, new Date(iso), lang),
     };
   }, [data, lang]);
 

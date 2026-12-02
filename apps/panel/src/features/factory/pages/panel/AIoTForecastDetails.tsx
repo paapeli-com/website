@@ -1,6 +1,7 @@
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useMemo, useState } from "react";
-import { formatDateTime } from "@/shared/lib/formatDate";
+import { ChartLegend } from "@/features/factory/components/ai/ChartLegend";
+import { formatAxisTime, formatDateTime } from "@/shared/lib/formatDate";
 import { useNavigate, useParams } from "react-router-dom";
 import type { AiForecastStatus } from "@paapeli/api";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
@@ -46,7 +47,8 @@ import {
   ReferenceLine,
 } from "recharts";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
-import { apiErrorMessage } from "@/shared/lib/apiError";
+import { apiErrorMessage, isMissing } from "@/shared/lib/apiError";
+import { LoadFailed } from "@/shared/components/LoadFailed";
 import { useAiActions, useAiCompletedActions, useAiForecast } from "@/features/factory/hooks/useAi";
 import { useAiText } from "@/features/factory/i18n/aiText";
 import {
@@ -61,14 +63,14 @@ import {
 const AIoTForecastDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { language, formatNumber, t } = useLanguage();
+  const { language, formatNumber, isRTL, t } = useLanguage();
   const tt = t as (k: string) => string;
   const ai = useAiText();
   const { toast } = useToast();
   const lp = (p: string) => localizedPath(p, language);
   const pathOf = useLocationPath();
 
-  const { data: forecast, isLoading } = useAiForecast(id);
+  const { data: forecast, isPending: isLoading, error, refetch } = useAiForecast(id);
   const completed = useAiCompletedActions("FORECAST", id);
   const { toggleAction, setForecastStatus } = useAiActions();
   const workOrders = useWorkOrdersFor(id);
@@ -77,16 +79,16 @@ const AIoTForecastDetails = () => {
   const series = useMemo(
     () =>
       (forecast?.healthSeries ?? []).map((p) => ({
-        t: formatDateTime(p.ts, language),
+        t: p.ts,
         health: p.health ?? undefined,
         projected: p.projected ?? undefined,
       })),
-    [forecast?.healthSeries, language],
+    [forecast?.healthSeries],
   );
   const today = useMemo(() => {
     const last = (forecast?.healthSeries ?? []).filter((p) => p.health != null).pop();
-    return last ? formatDateTime(last.ts, language) : undefined;
-  }, [forecast?.healthSeries, language]);
+    return last?.ts;
+  }, [forecast?.healthSeries]);
 
   if (isLoading) {
     return (
@@ -95,6 +97,9 @@ const AIoTForecastDetails = () => {
       </UniformPage>
     );
   }
+
+  // A missing one is named below; anything else can be tried again.
+  if (!forecast && error && !isMissing(error)) return <LoadFailed onRetry={() => void refetch()} />;
 
   if (!forecast) {
     return (
@@ -174,7 +179,7 @@ const AIoTForecastDetails = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <Button variant="ghost" size="sm" className="h-8 gap-1" onClick={() => navigate(lp("/aiot/forecast-failures"))}>
-            <ChevronLeft className="h-4 w-4" /> {t("back")}
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
           </Button>
           <div>
             <h1 className="text-lg font-bold">{forecast.deviceName}</h1>
@@ -313,20 +318,23 @@ const AIoTForecastDetails = () => {
                 <p className="text-xs text-muted-foreground">{t("healthTrendDesc")}</p>
               </div>
             </div>
+            <div dir="ltr">
             <ResponsiveContainer width="100%" height={320}>
               <ComposedChart data={series}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={24} />
+                <XAxis dataKey="t" tickFormatter={(ts: number) => formatAxisTime(ts, language)} stroke="hsl(var(--muted-foreground))" fontSize={11} minTickGap={24} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={[0, 100]} />
                 <Tooltip
+                  labelFormatter={(ts) => formatDateTime(Number(ts), language)}
                   contentStyle={{
+                    direction: isRTL ? "rtl" : "ltr",
                     background: "hsl(var(--card))",
                     border: "1px solid hsl(var(--border))",
                     borderRadius: 6,
                     fontSize: 12,
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend content={<ChartLegend />} />
                 {today && <ReferenceLine x={today} stroke="hsl(var(--muted-foreground))" strokeDasharray="4 4" />}
                 <Line type="monotone" dataKey="health" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} name={t("healthScore")} />
                 <Line
@@ -340,6 +348,7 @@ const AIoTForecastDetails = () => {
                 />
               </ComposedChart>
             </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 

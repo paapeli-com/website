@@ -1,3 +1,4 @@
+import { csvCell } from "@/shared/lib/csv";
 import { alarmRuleName } from "@/features/factory/i18n/solutionText";
 import { useEffect, useMemo, useState } from "react";
 import { formatDateTime } from "@/shared/lib/formatDate";
@@ -230,7 +231,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
       await alarmActions.run(kind, alert.id, alert.deviceId);
       toast({ title: tt(kind === "ack" ? "alarmAcknowledged" : "alarmCleared"), description: alert.ruleName });
     } catch (error) {
-      toast({ title: tt("error"), description: error instanceof Error ? error.message : tt("error"), variant: "destructive" });
+      toast({ title: tt("error"), description: apiErrorMessage(error, tt("error")), variant: "destructive" });
     }
   };
 
@@ -487,7 +488,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
         const activeFilterCount = [severity, location, assignee, statusFilter].filter(v => v !== "all").length;
         const handleExport = () => {
           const header = ["id", "ruleName", "severity", "status", "deviceName", "locationName", "assignedTo"];
-          const csv = [header.join(","), ...filtered.map(a => header.map(h => `"${String((a as any)[h] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+          const csv = [header.join(","), ...filtered.map(a => header.map(h => csvCell((a as any)[h])).join(","))].join("\n");
           const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
@@ -640,7 +641,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
                   </TableCell>
                   <TableCell>
                     <div className="font-medium text-foreground">{a.ruleName}</div>
-                    <div className="text-xs text-muted-foreground font-mono">{a.id}</div>
+                    <div className="text-xs text-muted-foreground" dir="ltr">{a.id}</div>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className={cn("font-medium", severityBadge[a.severity])}>
@@ -655,7 +656,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
                   </TableCell>
                   <TableCell>
                     <div className="text-sm text-foreground">{a.deviceName}</div>
-                    <div className="text-xs text-muted-foreground font-mono">{a.deviceId}</div>
+                    <div className="text-xs text-muted-foreground" dir="ltr">{a.deviceId}</div>
                   </TableCell>
                   <TableCell className="max-w-[200px]">
                     <LocationCell path={a.locationName} />

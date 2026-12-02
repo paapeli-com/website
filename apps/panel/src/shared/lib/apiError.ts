@@ -51,6 +51,12 @@ export function apiProblem(error: unknown): {
   };
 }
 
+/** Whether the thing asked for does not exist, or its id is not one at all. */
+export const isMissing = (error: unknown): boolean => {
+  const status = (error as { response?: { status?: number } } | null)?.response?.status;
+  return status === 404 || status === 400;
+};
+
 export function apiErrorMessage(error: unknown, fallback: string): string {
   const data = (error as { response?: { data?: ProblemDetail } })?.response?.data;
   const said = data && (asText(data.detail) ?? asText(data.message) ?? asText(data.title));

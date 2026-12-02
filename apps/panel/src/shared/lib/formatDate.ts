@@ -35,6 +35,14 @@ const LOCALE: Record<Lang, string> = {
 export const dateLocale = (language: string = getAppLanguage()): string =>
   LOCALE[(language as Lang) in LOCALE ? (language as Lang) : "en"];
 
+/* A bare "1405/09/11, 01:00" leaves the reader to work out which number is the
+   time, so Persian and Arabic name it. */
+const HOUR_WORD: Partial<Record<Lang, string>> = { fa: "ساعت", ar: "الساعة" };
+
+/* Right-to-left isolate: keeps date, word and time in reading order wherever
+   the text lands, including a left-to-right chart. */
+const isolate = (text: string) => `\u2067${text}\u2069`;
+
 const toDate = (value: string | number | Date | undefined | null): Date | null => {
   if (value === null || value === undefined || value === "") return null;
   const d = value instanceof Date ? value : new Date(value);
@@ -59,14 +67,20 @@ export function formatDateTime(
 ): string {
   const d = toDate(value);
   if (!d) return fallback;
-  return d.toLocaleString(dateLocale(language), {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    ...(seconds ? { second: "2-digit" } : {}),
-  });
+  const locale = dateLocale(language);
+  const day = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
+  const time = { hour: "2-digit", minute: "2-digit", ...(seconds ? { second: "2-digit" } as const : {}) } as const;
+  const word = HOUR_WORD[(language ?? getAppLanguage()) as Lang];
+  if (!word) return d.toLocaleString(locale, { ...day, ...time });
+  return isolate(`${d.toLocaleDateString(locale, day)} ${word} ${d.toLocaleTimeString(locale, time)}`);
+}
+
+/** A moment on a chart axis: short month, day and time, no year. */
+export function formatAxisTime(value: string | number | Date | undefined | null, language?: string): string {
+  const d = toDate(value);
+  if (!d) return "";
+  const text = d.toLocaleString(dateLocale(language), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return HOUR_WORD[(language ?? getAppLanguage()) as Lang] ? isolate(text) : text;
 }
 
 /** Time of day alone, for a row that already says which day it is. */
