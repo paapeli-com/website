@@ -103,6 +103,15 @@ export function useGetAlarmAnalyticsQuery(
     });
 }
 
+/** Who is told when an alarm is raised: the product's notification channels. */
+export function useGetNotificationChannelsQuery(workspaceId: string, productKey: string, enabled = true) {
+    return useQuery({
+        queryKey: ['notificationChannels', workspaceId, productKey],
+        queryFn: () => alarmService.getNotificationChannels(workspaceId, productKey),
+        enabled: enabled && !!workspaceId && !!productKey,
+    });
+}
+
 /** The workspace's alarm texts today and in the last 30 days, with the limits. */
 export function useGetSmsUsageQuery(workspaceId: string, productKey: string, enabled = true) {
     return useQuery({

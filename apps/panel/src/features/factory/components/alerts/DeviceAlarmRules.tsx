@@ -10,6 +10,8 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/features/factory/components/ui/alert-dialog";
 import { Plus, RefreshCw, Trash2, Zap } from "lucide-react";
+import { apiErrorMessage } from "@/shared/lib/apiError";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
 import { NoData } from "@/features/factory/components/NoData";
 import { TableRowsSkeleton } from "@/features/factory/components/panel/DetailPageSkeleton";
 import { LoadFailed } from "@/shared/components/LoadFailed";
@@ -32,7 +34,7 @@ const RULES_PAGE_SIZE = 100;
  * Creating reuses the Alerts wizard, opened on this device.
  */
 export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, formatNumber } = useLanguage();
   const tt = t as (k: string) => string;
   const { toast } = useToast();
   const workspaceId = useWorkspaceId();
@@ -51,18 +53,26 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
 
   const [wizardOpen, setWizardOpen] = useState(false);
   const deleteRule = useDeleteAlarmRuleMutation();
-  const [confirmDelete, setConfirmDelete] = useState<RuleRow | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<RuleRow[] | null>(null);
+  // A rule on its way out cannot be deleted again.
+  const selection = useRowSelection(rules.filter((r) => r.state !== "DELETING").map((r) => r.id));
+  const namesOf = (list: RuleRow[]) =>
+    list.length === 1 ? list[0].name : `${formatNumber(list.length)} ${tt("alertRulesUnit")}`;
 
   const doDelete = async () => {
     if (!confirmDelete || !workspaceId) return;
-    const rule = confirmDelete;
-    try {
-      await deleteRule.mutateAsync({ workspaceId, productKey: currentProductKey(), alarmRuleId: rule.id, deviceId });
-      toast({ title: tt("alertRuleDeleted"), description: rule.name });
-    } catch (error) {
-      toast({ title: tt("error"), description: error instanceof Error ? error.message : tt("error"), variant: "destructive" });
-    } finally {
-      setConfirmDelete(null);
+    const targets = confirmDelete;
+    setConfirmDelete(null);
+    // One request a rule. What failed stays ticked, ready to be tried again.
+    const results = await Promise.allSettled(targets.map((rule) =>
+      deleteRule.mutateAsync({ workspaceId, productKey: currentProductKey(), alarmRuleId: rule.id, deviceId })));
+    const failed = targets.filter((_, i) => results[i].status === "rejected");
+    const done = targets.filter((r) => !failed.includes(r));
+    selection.set(failed.map((r) => r.id));
+    if (done.length > 0) toast({ title: tt("alertRuleDeleted"), description: namesOf(done) });
+    if (failed.length > 0) {
+      const reason = results.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+      toast({ title: `${tt("error")}: ${namesOf(failed)}`, description: apiErrorMessage(reason, tt("error")), variant: "destructive" });
     }
   };
 
@@ -75,11 +85,21 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
           {tt("rules")}
           {!loading && !isError && (
             <span className="ms-2 text-sm font-normal text-muted-foreground">
-              {data?.totalElements ?? rules.length} {tt("alertRulesCount")}
+              {formatNumber(data?.totalElements ?? rules.length)} {tt("alertRulesUnit")}
             </span>
           )}
         </CardTitle>
         <div className="flex items-center gap-2">
+          {selection.count > 0 && (
+            <Button
+              variant="outline" size="sm"
+              className="h-9 gap-2 text-destructive hover:text-destructive"
+              onClick={() => setConfirmDelete(rules.filter((r) => selection.ids.includes(r.id)))}
+              disabled={deleteRule.isPending}
+            >
+              <Trash2 className="h-4 w-4" /> {tt("delete")} ({formatNumber(selection.count)})
+            </Button>
+          )}
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => { void refetch(); }} disabled={isFetching} aria-label={tt("refresh")}>
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
@@ -96,6 +116,7 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <SelectAllHead selection={selection} label={tt("selectAll")} />
                   <TableHead>{tt("alertRuleName")}</TableHead>
                   <TableHead>{tt("triggerType")}</TableHead>
                   <TableHead>{tt("alertSeverity")}</TableHead>
@@ -105,15 +126,16 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRowsSkeleton rows={3} columns={5} />
+                  <TableRowsSkeleton rows={3} columns={6} />
                 ) : rules.length === 0 ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={5} className="p-0"><NoData /></TableCell>
+                    <TableCell colSpan={6} className="p-0"><NoData /></TableCell>
                   </TableRow>
                 ) : rules.map((rule) => {
                   const TypeIcon = rule.triggerType ? triggerIcons[rule.triggerType] : Zap;
                   return (
                     <TableRow key={rule.id}>
+                      <SelectCell selection={selection} id={rule.id} label={rule.name} disabled={rule.state === "DELETING"} />
                       <TableCell>
                         <p className="font-medium">{rule.name}</p>
                         {rule.description && <p className="text-xs text-muted-foreground">{rule.description}</p>}
@@ -148,7 +170,7 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
                             variant="ghost"
                             size="icon"
                             className="text-muted-foreground hover:text-destructive"
-                            onClick={() => setConfirmDelete(rule)}
+                            onClick={() => setConfirmDelete([rule])}
                             disabled={rule.state === "DELETING"}
                             aria-label={tt("delete")}
                           >
@@ -173,7 +195,7 @@ export const DeviceAlarmRules = ({ deviceId }: { deviceId: string }) => {
             <AlertDialogTitle>{tt("alertRuleDeleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
               {tt("alertRuleDeleteDesc")}{" "}
-              <span className="font-medium text-foreground">{confirmDelete?.name}</span>
+              <span className="font-medium text-foreground">{confirmDelete ? namesOf(confirmDelete) : ""}</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

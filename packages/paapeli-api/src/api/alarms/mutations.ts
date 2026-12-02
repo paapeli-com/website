@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { alarmService, AlarmEscalationChainRequest, CreateAlarmRuleRequest } from './alarms';
+import { alarmService, AlarmEscalationChainRequest, CreateAlarmRuleRequest, NotificationChannelRequest } from './alarms';
+
+type InProduct = { workspaceId: string; productKey: string };
 
 export function useDeleteEscalationChainMutation() {
     const queryClient = useQueryClient();
@@ -33,6 +35,42 @@ export function usePutEscalationChainMutation() {
             alarmService.putEscalationChain(workspaceId, productKey, alarmRuleId, req),
         onSuccess: (_data, { workspaceId, productKey, alarmRuleId }) => {
             queryClient.invalidateQueries({ queryKey: ['escalationChain', workspaceId, productKey, alarmRuleId] });
+        },
+    });
+}
+
+export function useCreateNotificationChannelMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: ['createNotificationChannel'],
+        mutationFn: ({ workspaceId, productKey, ...req }: NotificationChannelRequest & InProduct) =>
+            alarmService.createNotificationChannel(workspaceId, productKey, req),
+        onSuccess: (_data, { workspaceId, productKey }) => {
+            queryClient.invalidateQueries({ queryKey: ['notificationChannels', workspaceId, productKey] });
+        },
+    });
+}
+
+export function useUpdateNotificationChannelMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: ['updateNotificationChannel'],
+        mutationFn: ({ workspaceId, productKey, channelId, ...req }: NotificationChannelRequest & InProduct & { channelId: string }) =>
+            alarmService.updateNotificationChannel(workspaceId, productKey, channelId, req),
+        onSuccess: (_data, { workspaceId, productKey }) => {
+            queryClient.invalidateQueries({ queryKey: ['notificationChannels', workspaceId, productKey] });
+        },
+    });
+}
+
+export function useDeleteNotificationChannelMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: ['deleteNotificationChannel'],
+        mutationFn: ({ workspaceId, productKey, channelId }: InProduct & { channelId: string }) =>
+            alarmService.deleteNotificationChannel(workspaceId, productKey, channelId),
+        onSuccess: (_data, { workspaceId, productKey }) => {
+            queryClient.invalidateQueries({ queryKey: ['notificationChannels', workspaceId, productKey] });
         },
     });
 }

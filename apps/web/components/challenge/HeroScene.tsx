@@ -20,8 +20,7 @@ import board from "@/src/assets/aiot-challenge-board.jpg";
 /* every width, and runs downwards where the two stack on a phone.     */
 /*                                                                    */
 /* It plays a few readings when first seen and then rests. After that  */
-/* the visitor sends the readings. The numbers are made up, and the    */
-/* "sample data" label says so at all times.                           */
+/* the visitor sends the readings. The numbers are made up.            */
 /* ------------------------------------------------------------------ */
 
 /** The grid's pitch in pixels. The hero paints its background with the same value. */
@@ -189,15 +188,10 @@ export function HeroScene({
         </div>
 
         <div ref={dashRef} dir={language === "en" ? "ltr" : "rtl"} className="relative border border-white/15 bg-[#101d33] p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-white/70">{copy.metric}</p>
-              <p className="mt-1 text-3xl font-bold tabular-nums">
-                <bdi dir="ltr">{reading} °C</bdi>
-              </p>
-            </div>
-            <span className="shrink-0 border border-white/20 px-2 py-1 text-xs text-white/75">{copy.sample}</span>
-          </div>
+          <p className="text-sm text-white/70">{copy.metric}</p>
+          <p className="mt-1 text-3xl font-bold tabular-nums">
+            <bdi dir="ltr">{reading} °C</bdi>
+          </p>
 
           <Chart points={points} limitLabel={copy.limit} locale={locale} />
 
@@ -210,11 +204,11 @@ export function HeroScene({
             onClick={sendOne}
             aria-disabled={busy}
             className={cn(
-              "mt-2 inline-flex min-h-10 items-center gap-2 border border-primary px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              "mx-auto mt-2 flex min-h-9 items-center gap-2 border border-primary px-3.5 text-[13px] font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
               busy && "opacity-60",
             )}
           >
-            <Send className="size-4 rtl:-scale-x-100" />
+            <Send className="size-3.5 rtl:-scale-x-100" />
             {copy.send}
           </button>
         </div>

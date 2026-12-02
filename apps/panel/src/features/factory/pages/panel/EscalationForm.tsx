@@ -33,9 +33,6 @@ type Step = {
   rest: Action[];
 };
 
-/* Phone calls are not offered: nothing places them, and the gateway refuses a
-   new chain with one. A saved step that still says CALL opens as in-app. */
-const offered = (type: EscalationActionType | undefined): EscalationActionType => (type === "SMS" ? "SMS" : "IN_APP");
 
 /** The waiting time's ceiling: a day, so a slip of the hand cannot silence a step. */
 const MAX_MINUTES = 1440;
@@ -69,9 +66,9 @@ const EscalationForm = () => {
     setSteps(editing.chain.steps.map((s) => ({
       key: stepKey++,
       userId: s.actions[0]?.userId ?? me,
-      channel: offered(s.actions[0]?.actionType),
+      channel: s.actions[0]?.actionType ?? "IN_APP",
       minutes: Math.round(s.delaySeconds / 60),
-      rest: s.actions.slice(1).map((a) => ({ actionType: offered(a.actionType), userId: a.userId })),
+      rest: s.actions.slice(1).map((a) => ({ actionType: a.actionType, userId: a.userId })),
     })));
   }, [editing, me]);
 
@@ -89,6 +86,7 @@ const EscalationForm = () => {
         workspaceId, productKey, alarmRuleId: ruleId,
         // Editing a switched-off escalation leaves it off.
         enabled: editing?.chain?.enabled ?? true,
+        language,
         steps: steps.map((s) => ({
           delaySeconds: (s.minutes || 0) * 60,
           actions: [{ actionType: s.channel, userId: s.userId }, ...s.rest],
@@ -188,6 +186,7 @@ const EscalationForm = () => {
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="IN_APP">{tt("escalationChannelInApp")}</SelectItem>
+                            <SelectItem value="EMAIL">{tt("channelEmail")}</SelectItem>
                             <SelectItem value="SMS">{tt("escalationChannelSms")}</SelectItem>
                           </SelectContent>
                         </Select>

@@ -103,7 +103,6 @@ const DICT: Record<string, Record<Lang, string>> = {
   high: { en: "High", ar: "مرتفع", fa: "بالا" },
   viewAllRecommendations: { en: "View all recommendations", ar: "عرض جميع التوصيات", fa: "مشاهده همه توصیه‌ها" },
 
-  recentActivity: { en: "Recent Activity", ar: "النشاط الأخير", fa: "فعالیت‌های اخیر" },
   newAlarm: { en: "New alarm generated", ar: "تم إنشاء إنذار جديد", fa: "هشدار جدید ایجاد شد" },
   aiRecCreated: { en: "AI recommendation created", ar: "تم إنشاء توصية ذكاء اصطناعي", fa: "توصیه هوش مصنوعی ایجاد شد" },
   workOrderCompleted: { en: "Work order completed", ar: "تم إكمال أمر العمل", fa: "دستورکار تکمیل شد" },
@@ -111,7 +110,6 @@ const DICT: Record<string, Record<Lang, string>> = {
   minAgo: { en: "min ago", ar: "دقيقة مضت", fa: "دقیقه پیش" },
   hourAgo: { en: "hour ago", ar: "ساعة مضت", fa: "ساعت پیش" },
   hoursAgo: { en: "hours ago", ar: "ساعات مضت", fa: "ساعت پیش" },
-  viewAllActivity: { en: "View all activity", ar: "عرض كل النشاط", fa: "مشاهده همه فعالیت‌ها" },
 
   systemStatus: { en: "System Status", ar: "حالة النظام", fa: "وضعیت سیستم" },
   online: { en: "Online", ar: "متصل", fa: "آنلاین" },
@@ -191,7 +189,6 @@ const ExecutiveDashboard = () => {
   const systemStatus: { label: string }[] = [];
   const aiServices: { label: string; icon: typeof AlertTriangle }[] = [];
   const forecast: { label: string; count: number; pct: number; color: string }[] = [];
-  const recentActivity: { icon: typeof Bell; color: string; title: string; sub: string; time: string }[] = [];
 
   const toneBg = (tone: string) => {
     switch (tone) {
@@ -453,37 +450,6 @@ const ExecutiveDashboard = () => {
                 </button>
               </Card>
             </div>
-
-            {/* Recent Activity */}
-            <Card className="p-4">
-              <button
-                onClick={() => navigate(lp("/activities"))}
-                className="font-semibold text-sm mb-3 hover:text-primary text-start block"
-              >
-                {tr("recentActivity")}
-              </button>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                {recentActivity.length === 0 && <NoData size="sm" />}
-                {recentActivity.map((a, i) => (
-                  <div key={i} className="flex items-start gap-2">
-                    <div className={`h-8 w-8 rounded-md flex items-center justify-center shrink-0 ${a.color}`}>
-                      <a.icon className="h-4 w-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-medium truncate">{a.title}</div>
-                      <div className="text-[11px] text-muted-foreground truncate">{a.sub}</div>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground whitespace-nowrap">{a.time}</div>
-                  </div>
-                ))}
-              </div>
-              <button
-                onClick={() => navigate(lp("/activities"))}
-                className="mt-3 pt-2 border-t border-border w-full text-xs text-muted-foreground hover:text-primary text-center"
-              >
-                {tr("viewAllActivity")}
-              </button>
-            </Card>
           </div>
 
           {/* RIGHT SIDEBAR */}

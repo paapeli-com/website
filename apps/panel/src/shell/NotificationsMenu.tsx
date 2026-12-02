@@ -116,6 +116,7 @@ const WORK_ORDER_HEADLINE: Record<NotificationResponse["type"], string> = {
   WORK_ORDER_STATUS_CHANGED: "Work order status changed",
   WORK_ORDER_RAISED: "A work order was raised from an alarm",
   ALARM_ESCALATED: "An alarm was escalated to you",
+  ALARM_RAISED: "A new alarm was raised",
   OTA_DEPLOYMENT_COMPLETED: "A firmware update finished",
   OTA_DEPLOYMENT_FAILED: "A firmware update failed",
   SMS_DAILY_LIMIT_REACHED: "Today's alarm text limit was reached",
@@ -155,13 +156,13 @@ const fromServer = (
   const detail = n.type === "WORK_ORDER_STATUS_CHANGED"
     ? (n.detail && STATUS_PHRASE[n.detail] ? t(STATUS_PHRASE[n.detail]) : "")
     : n.detail ?? "";
-  const escalated = n.type === "ALARM_ESCALATED";
+  const alarm = n.type === "ALARM_ESCALATED" || n.type === "ALARM_RAISED";
   const firmware = n.type === "OTA_DEPLOYMENT_COMPLETED" || n.type === "OTA_DEPLOYMENT_FAILED";
   // The daily SMS limit: detail is the limit; until tomorrow, alerts arrive here.
   const smsLimit = n.type === "SMS_DAILY_LIMIT_REACHED";
   return {
     id: n.id,
-    category: escalated || smsLimit ? "alarm" : firmware ? "system" : "workOrder",
+    category: alarm || smsLimit ? "alarm" : firmware ? "system" : "workOrder",
     tone: n.type === "OTA_DEPLOYMENT_FAILED" || smsLimit ? "warning" : priorityTone(n.priority),
     title: t(WORK_ORDER_HEADLINE[n.type] ?? "Work Orders"),
     source: smsLimit
@@ -171,7 +172,7 @@ const fromServer = (
     at: new Date(n.createdAt).getTime() || 0,
     unread: !n.read,
     productKey: n.productKey,
-    path: escalated || smsLimit ? alarmsPath(n.productKey)
+    path: alarm || smsLimit ? alarmsPath(n.productKey)
       : firmware ? deploymentsPath(n.productKey)
       : workOrderPath(n.productKey, n.workOrderId),
   };

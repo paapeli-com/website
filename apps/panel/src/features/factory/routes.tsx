@@ -39,9 +39,7 @@ import EscalationForm from "./pages/panel/EscalationForm";
 import Locations from "./pages/panel/Locations";
 import OTA from "./pages/panel/OTA";
 import FirmwareForm from "./pages/panel/FirmwareForm";
-import Members from "./pages/panel/Members";
-import InviteMemberForm from "./pages/panel/InviteMemberForm";
-import Activities from "./pages/panel/Activities";
+import NotificationChannelForm from "./pages/panel/NotificationChannelForm";
 import Pricing from "./pages/Pricing";
 import AIoTPlatform from "./pages/products/AIoTPlatform";
 import DDoSProtection from "./pages/products/DDoSProtection";
@@ -77,6 +75,10 @@ import WorkOrderDetails from "./pages/panel/WorkOrderDetails";
    `relative="path"` + ".." drops exactly one URL segment, so "/home" → the
    solution root and "/fa/home" → "/fa". An absolute "/" would instead resolve
    against the whole app root, and would drop the language too. */
+const AlarmsRedirect = () => {
+  const { language } = useLanguage();
+  return <Navigate to={localizedPath("/alarms", language)} replace />;
+};
 const HomeRedirect = () => <Navigate to=".." relative="path" replace />;
 
 /* A page only Smart Factory offers: its overview, OTA and failure forecasts
@@ -179,8 +181,9 @@ export default function FactoryRoutes() {
                       {/* "/home" kept as an alias → redirects to the clean root URL. */}
                       <Route path="/home" element={<HomeRedirect />} />
                       <Route path="/:lang/home" element={<HomeRedirect />} />
-                      <Route path="/activities" element={<ProtectedRoute><Activities /></ProtectedRoute>} />
-                      <Route path="/:lang/activities" element={<ProtectedRoute><Activities /></ProtectedRoute>} />
+                      {/* Links to pages that were retired still land somewhere real. */}
+                      <Route path="/activities" element={<AlarmsRedirect />} />
+                      <Route path="/:lang/activities" element={<AlarmsRedirect />} />
                       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                       <Route path="/:lang/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                      <Route path="/dashboard/new" element={<ProtectedRoute><DashboardForm /></ProtectedRoute>} />
@@ -219,6 +222,10 @@ export default function FactoryRoutes() {
                       <Route path="/:lang/alarms/rules/new" element={<ProtectedRoute><AlertRuleForm /></ProtectedRoute>} />
                       <Route path="/alarms/rules/:alarmRuleId/edit" element={<ProtectedRoute><AlertRuleForm /></ProtectedRoute>} />
                       <Route path="/:lang/alarms/rules/:alarmRuleId/edit" element={<ProtectedRoute><AlertRuleForm /></ProtectedRoute>} />
+                      <Route path="/alarms/channels/new" element={<ProtectedRoute><NotificationChannelForm /></ProtectedRoute>} />
+                      <Route path="/:lang/alarms/channels/new" element={<ProtectedRoute><NotificationChannelForm /></ProtectedRoute>} />
+                      <Route path="/alarms/channels/:channelId/edit" element={<ProtectedRoute><NotificationChannelForm /></ProtectedRoute>} />
+                      <Route path="/:lang/alarms/channels/:channelId/edit" element={<ProtectedRoute><NotificationChannelForm /></ProtectedRoute>} />
                       <Route path="/alarms/escalation/new" element={<ProtectedRoute><EscalationForm /></ProtectedRoute>} />
                       <Route path="/:lang/alarms/escalation/new" element={<ProtectedRoute><EscalationForm /></ProtectedRoute>} />
                       <Route path="/alarms/escalation/:alarmRuleId/edit" element={<ProtectedRoute><EscalationForm /></ProtectedRoute>} />
@@ -252,10 +259,10 @@ export default function FactoryRoutes() {
                       <Route path="/firmware/:id/edit" element={<ProtectedRoute><FactoryOnly><FirmwareForm /></FactoryOnly></ProtectedRoute>} />
                       <Route path="/:lang/firmware/:id/edit" element={<ProtectedRoute><FactoryOnly><FirmwareForm /></FactoryOnly></ProtectedRoute>} />
 
-                      <Route path="/members" element={<ProtectedRoute><Members /></ProtectedRoute>} />
-                      <Route path="/:lang/members" element={<ProtectedRoute><Members /></ProtectedRoute>} />
-                      <Route path="/members/invite" element={<ProtectedRoute><InviteMemberForm /></ProtectedRoute>} />
-                      <Route path="/:lang/members/invite" element={<ProtectedRoute><InviteMemberForm /></ProtectedRoute>} />
+                      <Route path="/members" element={<Navigate to="/CloudManagement/members" replace />} />
+                      <Route path="/:lang/members" element={<Navigate to="/CloudManagement/members" replace />} />
+                      <Route path="/members/invite" element={<Navigate to="/CloudManagement/members" replace />} />
+                      <Route path="/:lang/members/invite" element={<Navigate to="/CloudManagement/members" replace />} />
               
                       {/* AIoT Routes */}
                       <Route path="/aiot/forecast-failures" element={<ProtectedRoute><FactoryOnly><AIoTForecastFailures /></FactoryOnly></ProtectedRoute>} />

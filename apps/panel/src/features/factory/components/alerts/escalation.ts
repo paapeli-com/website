@@ -58,8 +58,9 @@ export const useEscalationChains = () => {
  *  listed even if the roster cannot be read. */
 export const useEscalationMembers = (youLabel: string) => {
   const workspaceId = useWorkspaceId();
-  const { data } = useListWorkspaceMembersQuery(workspaceId ?? "", "", 1, MEMBERS_PAGE_SIZE);
-  return useMemo(() => {
+  const query = useListWorkspaceMembersQuery(workspaceId ?? "", "", 1, MEMBERS_PAGE_SIZE);
+  const { data } = query;
+  const roster = useMemo(() => {
     const me = getCurrentUserId() ?? "";
     const user = getCurrentUser();
     const own = user?.name || user?.email;
@@ -70,4 +71,12 @@ export const useEscalationMembers = (youLabel: string) => {
     const names = new Map(members.map((m) => [m.id, m.name]));
     return { me, members, nameOf: (id: string) => names.get(id) };
   }, [data, youLabel]);
+  return {
+    ...roster,
+    /** Whether every member was read, so a name missing here is a member gone. */
+    complete: !!data && (data.totalElements ?? 0) <= MEMBERS_PAGE_SIZE,
+    loading: query.isPending,
+    failed: query.isError,
+    refetch: () => void query.refetch(),
+  };
 };

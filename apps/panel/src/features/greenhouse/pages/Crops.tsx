@@ -2,10 +2,12 @@ import { BackToGreenhouses } from "../components/BackToGreenhouses";
 import { TableRowsSkeleton } from "@/features/factory/components/panel/DetailPageSkeleton";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Sprout } from "lucide-react";
+import { Download, Plus, Sprout } from "lucide-react";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { ListToolbar } from "@/features/factory/components/panel/ListToolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
+import { downloadCsv } from "@/shared/lib/downloadCsv";
 import { LoadFailed } from "@/shared/components/LoadFailed";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { Button } from "@/features/factory/components/ui/button";
@@ -54,7 +56,13 @@ export default function Crops() {
       );
   }, [all, search, status, sort, growingBy, named, language]);
   const nothingAtAll = !profiles.isLoading && all.length === 0 && status === "active";
-  const COLUMNS = 5;
+  const COLUMNS = 6;
+  const selection = useRowSelection(rows.map((c) => c.id));
+  const exportCsv = () =>
+    downloadCsv("crops", ["crop", "variety", "stages", "growing", "cycleDays", "archived"],
+      rows.filter((c) => selection.ids.includes(c.id)).map((c) => [
+        named(c.names, c.name), c.variety, c.stages.length, growingBy.get(c.id) ?? 0, c.cycleDays, c.archived,
+      ]));
 
   return (
     <UniformPage>
@@ -103,6 +111,8 @@ export default function Crops() {
                 value: sort,
                 onChange: setSort,
               }}
+              actions={[{ key: "export", label: g("exportCsv"), icon: Download, onSelect: exportCsv }]}
+              selectionCount={selection.count}
             />
 
             {profiles.isError ? (
@@ -112,6 +122,7 @@ export default function Crops() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/40 hover:bg-muted/40">
+                      <SelectAllHead selection={selection} />
                       <TableHead>{g("crop")}</TableHead>
                       <TableHead>{g("growthStages")}</TableHead>
                       <TableHead>{g("growing")}</TableHead>
@@ -151,6 +162,7 @@ export default function Crops() {
                             className="cursor-pointer hover:bg-muted/30"
                             onClick={() => navigate(localizedPath(`/crops/${crop.id}`, language))}
                           >
+                            <SelectCell selection={selection} id={crop.id} label={named(crop.names, crop.name)} />
                             <TableCell>
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <span className="h-8 w-8 shrink-0 rounded-md bg-emerald-50 dark:bg-emerald-950/30 inline-flex items-center justify-center">

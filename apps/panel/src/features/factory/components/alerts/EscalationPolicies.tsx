@@ -24,6 +24,7 @@ import { LoadFailed } from "@/shared/components/LoadFailed";
 import { apiErrorMessage } from "@/shared/lib/apiError";
 import { useToast } from "@/features/factory/hooks/use-toast";
 import { SmsRulesNote } from "@/features/factory/components/alerts/SmsRulesNote";
+import { methodLabel } from "@/features/factory/components/alerts/channels";
 import { useEscalationChains, useEscalationMembers } from "@/features/factory/components/alerts/escalation";
 
 type Row = { id: string; name: string; chain: AlarmEscalationChain };
@@ -114,8 +115,7 @@ export const EscalationPolicies = ({ onCreateClick, onEditClick }: EscalationPol
     { key: "delete", label: tt("delete"), icon: Trash2, destructive: true, disabled: busy, onSelect: () => setConfirmDelete(picked) },
   ];
 
-  const channel = (type: string) =>
-    tt(type === "SMS" ? "escalationChannelSms" : type === "CALL" ? "escalationChannelCall" : "escalationChannelInApp");
+  const channel = (type: string) => tt(methodLabel(type));
 
   if (pageLoad.status === "failed") return <LoadFailed onRetry={pageLoad.retry} />;
 

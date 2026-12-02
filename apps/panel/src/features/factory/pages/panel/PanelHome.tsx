@@ -69,9 +69,7 @@ const D: Record<string, Record<Lang, string>> = {
   systemHealth: { en: "System Health", ar: "صحة النظام", fa: "سلامت سیستم" },
 
   thingsNeedAttention: { en: "Things Need Attention", ar: "أمور تحتاج اهتمامًا", fa: "موارد نیازمند توجه" },
-  recentActivity: { en: "Recent Activity", ar: "النشاط الأخير", fa: "فعالیت اخیر" },
   viewAll: { en: "View all", ar: "عرض الكل", fa: "مشاهده همه" },
-  viewAllActivity: { en: "View all activity", ar: "عرض كل النشاط", fa: "مشاهده همه فعالیت‌ها" },
 
   noData: { en: "—", ar: "—", fa: "—" },
 };
@@ -321,16 +319,6 @@ export default function PanelHome() {
             <div className="mt-3 text-center">
               <button onClick={() => navigate(lp("/alarms"))} className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1">
                 {tr("viewAll")} <ChevronRight className={`h-3 w-3 ${isRTL ? "rotate-180" : ""}`} />
-              </button>
-            </div>
-          </Card>
-
-          <Card className="p-5">
-            <h2 className="text-sm font-semibold text-foreground mb-3 text-start">{tr("recentActivity")}</h2>
-            <NoData size="sm" />
-            <div className="mt-3 text-center">
-              <button onClick={() => navigate(lp("/activities"))} className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1">
-                {tr("viewAllActivity")} <ChevronRight className={`h-3 w-3 ${isRTL ? "rotate-180" : ""}`} />
               </button>
             </div>
           </Card>

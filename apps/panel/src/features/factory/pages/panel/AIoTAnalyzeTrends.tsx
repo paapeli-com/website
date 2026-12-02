@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import type { AiTrendDirection } from "@paapeli/api";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { NoData, NoDataValue } from "@/features/factory/components/NoData";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
 import { LocationCell } from "@/features/factory/components/panel/LocationCell";
 import { SmartPagination } from "@/features/factory/components/SmartPagination";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
@@ -254,9 +255,11 @@ const AIoTAnalyzeTrends = () => {
   const safePage = Math.min(page, totalPages);
   const slice = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const handleExport = () => {
+  const selection = useRowSelection(filtered.map((r) => r.id));
+
+  const exportTrends = (list: typeof filtered) => {
     const header = ["key", "category", "device", "location", "window", "direction", "changePct", "confidence", "pValue", "slopePerDay"];
-    const rows = filtered.map((r) => [r.key, r.category, r.deviceName, r.location, r.window, r.direction, r.changePct, r.confidence, r.pValue, r.slopePerDay]);
+    const rows = list.map((r) => [r.key, r.category, r.deviceName, r.location, r.window, r.direction, r.changePct, r.confidence, r.pValue, r.slopePerDay]);
     const csv = [header.join(","), ...rows.map((r) => r.map(csvCell).join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -319,7 +322,7 @@ const AIoTAnalyzeTrends = () => {
       { key: "confidence", label: tt("sortHighestConfidence") },
       { key: "name", label: tt("sortNameAZ") },
     ];
-    const actionItems: ActionItem[] = [{ key: "export", label: tt("exportCsv"), icon: Download, onSelect: handleExport }];
+    const actionItems: ActionItem[] = [{ key: "export", label: tt("exportCsv"), icon: Download, onSelect: () => exportTrends(filtered.filter((r) => selection.ids.includes(r.id))) }];
     const activeFilterCount = [dirFilter, locFilter, typeFilter, metricFilter].filter((v) => v !== "all").length;
 
     return (
@@ -341,12 +344,14 @@ const AIoTAnalyzeTrends = () => {
           }}
           sort={{ options: sortOptions, value: sortKey, onChange: setSortKey }}
           actions={actionItems}
+          selectionCount={selection.count}
         />
 
-        <div className="overflow-x-auto border rounded-md bg-card">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+            <thead className="bg-muted/40 text-xs text-muted-foreground">
               <tr>
+                <SelectAllHead selection={selection} label={tt("selectAll")} />
                 <th className="px-3 py-2 text-start font-medium">{tt("colTrend")}</th>
                 <th className="px-3 py-2 text-start font-medium">{tt("colAsset")}</th>
                 <th className="px-3 py-2 text-start font-medium hidden md:table-cell">{tt("colLocation")}</th>
@@ -359,7 +364,7 @@ const AIoTAnalyzeTrends = () => {
             <tbody>
               {slice.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-12 text-center">
+                  <td colSpan={8} className="px-3 py-12 text-center">
                     {TRENDS.length === 0 ? <NoData /> : (
                       <>
                         <p className="font-medium">{tt("noTrendsFound")}</p>
@@ -378,6 +383,7 @@ const AIoTAnalyzeTrends = () => {
                     onClick={() => openTrend(r.id)}
                     className={`${DIRECTION_ROW_BORDER[r.direction]} border-b hover:bg-muted/40 cursor-pointer`}
                   >
+                    <SelectCell selection={selection} id={r.id} label={r.key} />
                     <td className="px-3 py-2.5">
                       <div className="font-medium">{r.key}</div>
                       <div className="text-xs text-muted-foreground">{ai.category(r.category)}</div>
@@ -419,7 +425,7 @@ const AIoTAnalyzeTrends = () => {
                             <DropdownMenuItem onClick={() => openTrend(r.id)}>
                               <Eye className="h-4 w-4 me-2" /> {tt("viewTrendAction")}
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={handleExport}>
+                            <DropdownMenuItem onClick={() => exportTrends([r])}>
                               <Download className="h-4 w-4 me-2" /> {tt("export")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>

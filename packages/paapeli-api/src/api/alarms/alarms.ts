@@ -157,11 +157,40 @@ export interface AlarmRuleItem {
 
 /**
  * IN_APP: a notification in the panel. SMS: a text to the member's verified
- * phone, falling back to the panel when it cannot go. CALL: a phone call;
- * refused for new chains until something places calls, but older chains may
- * still carry it.
+ * phone. EMAIL: an email to the member's address. A text or an email that
+ * cannot go arrives in the panel instead.
  */
-export type EscalationActionType = 'CALL' | 'IN_APP' | 'SMS';
+export type EscalationActionType = 'IN_APP' | 'SMS' | 'EMAIL';
+
+/** The same three ways, for the members told as soon as an alarm is raised. */
+export type NotificationChannelType = EscalationActionType;
+
+/** Body of creating or replacing a notification channel. */
+export interface NotificationChannelRequest {
+    /** Up to 100 characters. */
+    name: string;
+    type: NotificationChannelType;
+    enabled: boolean;
+    /** 1 to 50 active members of the workspace. */
+    recipientUserIds: string[];
+    /** The rules it covers; left out or empty is every rule. */
+    alarmRuleIds?: string[];
+    /** fa, en or ar: the language of its emails and texts. */
+    language?: string | null;
+}
+
+/** Who is told when an alarm is raised, and how. */
+export interface NotificationChannel {
+    id: string;
+    name: string;
+    type: NotificationChannelType;
+    enabled: boolean;
+    recipientUserIds: string[];
+    alarmRuleIds: string[];
+    language?: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
 
 /** GET /sms/{ws}/{pk}/usage: the workspace's alarm texts and their limits. */
 export interface SmsUsage {
@@ -209,6 +238,8 @@ export interface AlarmEscalationChainRequest {
         delaySeconds: number;
         actions: { actionType: EscalationActionType; userId: string }[];
     }[];
+    /** fa, en or ar: the language of its emails. Left out, it stays as it was. */
+    language?: string;
 }
 
 export interface CreateAlarmRuleRequest {
@@ -242,6 +273,39 @@ export const alarmService = {
             { page, size },
         );
         return data;
+    },
+    /** The product's notification channels. All four channel calls need administer access. */
+    async getNotificationChannels(workspaceId: string, productKey: string): Promise<NotificationChannel[]> {
+        const { data } = await napiHttpHandler.get<NotificationChannel[]>(
+            `/api/v1/aiot/alarms/${workspaceId}/${productKey}/channels`,
+        );
+        return data;
+    },
+    async createNotificationChannel(
+        workspaceId: string,
+        productKey: string,
+        req: NotificationChannelRequest,
+    ): Promise<NotificationChannel> {
+        const { data } = await napiHttpHandler.post<NotificationChannel>(
+            `/api/v1/aiot/alarms/${workspaceId}/${productKey}/channels`,
+            req,
+        );
+        return data;
+    },
+    async updateNotificationChannel(
+        workspaceId: string,
+        productKey: string,
+        channelId: string,
+        req: NotificationChannelRequest,
+    ): Promise<NotificationChannel> {
+        const { data } = await napiHttpHandler.put<NotificationChannel>(
+            `/api/v1/aiot/alarms/${workspaceId}/${productKey}/channels/${channelId}`,
+            req,
+        );
+        return data;
+    },
+    async deleteNotificationChannel(workspaceId: string, productKey: string, channelId: string): Promise<void> {
+        await napiHttpHandler.del(`/api/v1/aiot/alarms/${workspaceId}/${productKey}/channels/${channelId}`);
     },
     /** How many alarm texts the workspace has sent, and the limits. */
     async getSmsUsage(workspaceId: string, productKey: string): Promise<SmsUsage> {

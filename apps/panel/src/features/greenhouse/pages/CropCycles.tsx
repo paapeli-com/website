@@ -1,10 +1,12 @@
 import { BackToGreenhouses } from "../components/BackToGreenhouses";
 import { TableRowsSkeleton } from "@/features/factory/components/panel/DetailPageSkeleton";
 import { useMemo, useState } from "react";
-import { CalendarRange, Plus } from "lucide-react";
+import { CalendarRange, Download, Plus } from "lucide-react";
 import type { CropCycle, CropCycleStatus } from "@paapeli/api";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { ListToolbar } from "@/features/factory/components/panel/ListToolbar";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
+import { downloadCsv } from "@/shared/lib/downloadCsv";
 import { LoadFailed } from "@/shared/components/LoadFailed";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { Button } from "@/features/factory/components/ui/button";
@@ -20,7 +22,7 @@ import { daysSince, daysUntil, useCropCycles, useCropProfiles, useGreenhouses } 
 import { useGreenhouseText, type GreenhouseTextKey } from "../i18n";
 
 const STATUSES: (CropCycleStatus | "ALL")[] = ["ACTIVE", "COMPLETED", "ARCHIVED", "ALL"];
-const COLUMNS = 7;
+const COLUMNS = 8;
 
 /** Every crop cycle, growing ones first by default, filtered by greenhouse, crop and status. */
 export default function CropCycles() {
@@ -52,6 +54,13 @@ export default function CropCycles() {
         .some((v) => (v as string).toLowerCase().includes(q)),
     );
   }, [cycles.data, search, named]);
+  const selection = useRowSelection(rows.map((c) => c.id));
+  const exportCsv = () =>
+    downloadCsv("crop-cycles", ["crop", "variety", "greenhouse", "place", "stage", "planted", "expectedHarvest", "status"],
+      rows.filter((c) => selection.ids.includes(c.id)).map((c) => [
+        named(c.crop.names, c.crop.name), c.variety, c.greenhouseName, c.assetName, named(c.stage.names, c.stage.name),
+        c.plantedOn, c.expectedHarvestOn, c.status,
+      ]));
   const nothingAtAll = (everything.data?.length ?? 0) === 0;
 
   const STATUS_TONE: Record<CropCycleStatus, string> = {
@@ -115,6 +124,8 @@ export default function CropCycles() {
                   setCropId("all");
                 },
               }}
+              actions={[{ key: "export", label: g("exportCsv"), icon: Download, onSelect: exportCsv }]}
+              selectionCount={selection.count}
             />
 
             {cycles.isError ? (
@@ -124,6 +135,7 @@ export default function CropCycles() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/40 hover:bg-muted/40">
+                      <SelectAllHead selection={selection} />
                       <TableHead>{g("crop")}</TableHead>
                       <TableHead>{g("where")}</TableHead>
                       <TableHead>{g("stage")}</TableHead>
@@ -160,6 +172,7 @@ export default function CropCycles() {
                         const toHarvest = c.expectedHarvestOn ? daysUntil(c.expectedHarvestOn) : null;
                         return (
                           <TableRow key={c.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setOpen(c)}>
+                            <SelectCell selection={selection} id={c.id} label={named(c.crop.names, c.crop.name)} />
                             <TableCell>
                               <div className="flex items-center gap-2 min-w-0">
                                 <CropIcon icon={c.crop.icon} className="h-7 w-7 shrink-0" />

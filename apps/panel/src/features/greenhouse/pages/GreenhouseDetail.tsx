@@ -13,7 +13,7 @@ import {
   MapPin,
   MoreHorizontal,
   Pencil,
-  Plus,
+  Download, Plus,
   Repeat,
   Settings2,
   Sprout,
@@ -27,6 +27,8 @@ import {
 import { assetsService, cropCycleService, type CropCycle, type DeviceResponse, type Greenhouse, type GreenhouseZone } from "@paapeli/api";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { DataState } from "@/features/factory/components/DataState";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
+import { downloadCsv } from "@/shared/lib/downloadCsv";
 import { LoadFailed } from "@/shared/components/LoadFailed";
 import { Button } from "@/features/factory/components/ui/button";
 import { Card, CardContent } from "@/features/factory/components/ui/card";
@@ -754,10 +756,19 @@ function DevicesTab({
     placeName.set(z.id, z.name);
     z.beds.forEach((b) => placeName.set(b.id, `${z.name} › ${b.name}`));
   });
+  const selection = useRowSelection(devices.map((d) => d.id));
+  const exportCsv = () =>
+    downloadCsv("greenhouse-devices", ["device", "type", "place", "online"],
+      devices.filter((d) => selection.ids.includes(d.id)).map((d) => [d.name, d.type, placeName.get(d.assetId), d.active]));
   return (
     <Card>
       <CardContent className="pt-6 space-y-4">
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          {selection.count > 0 && (
+            <Button variant="outline" onClick={exportCsv} className="gap-2">
+              <Download className="h-4 w-4" /> {g("exportCsv")}
+            </Button>
+          )}
           <Button onClick={onAdd} className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground">
             <Plus className="h-4 w-4" /> {g("addDevice")}
           </Button>
@@ -774,6 +785,7 @@ function DevicesTab({
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <SelectAllHead selection={selection} />
                   <TableHead>{g("devices")}</TableHead>
                   <TableHead>{g("where")}</TableHead>
                   <TableHead>{g("statusLabel")}</TableHead>
@@ -782,6 +794,7 @@ function DevicesTab({
               <TableBody>
                 {devices.map((d) => (
                   <TableRow key={d.id} className="cursor-pointer hover:bg-muted/30" onClick={() => onOpen(d)}>
+                    <SelectCell selection={selection} id={d.id} label={d.name} />
                     <TableCell>
                       <div className="font-medium">{d.name}</div>
                       <div className="text-xs text-muted-foreground">{d.type}</div>

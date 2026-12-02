@@ -2,11 +2,13 @@ import { Leaf } from "lucide-react";
 import { GreenhousesSkeleton } from "@/features/greenhouse/components/GreenhousesSkeleton";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Cpu, Plus, Sprout, Warehouse } from "lucide-react";
+import { Bell, Cpu, Download, Plus, Sprout, Trash2, Warehouse } from "lucide-react";
 import { assetsService, type Greenhouse } from "@paapeli/api";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { KpiSection } from "@/features/factory/components/panel/KpiSection";
 import { ListToolbar, type ViewMode } from "@/features/factory/components/panel/ListToolbar";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
+import { downloadCsv } from "@/shared/lib/downloadCsv";
 import { LoadFailed } from "@/shared/components/LoadFailed";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { Button } from "@/features/factory/components/ui/button";
@@ -40,7 +42,7 @@ export default function Greenhouses() {
   const { byHouse, devicesKnown, alarmsKnown } = useGreenhouseOps(houses);
 
   const [editing, setEditing] = useState<Greenhouse | null>(null);
-  const [deleting, setDeleting] = useState<Greenhouse | null>(null);
+  const [deleting, setDeleting] = useState<Greenhouse[] | null>(null);
   const [search, setSearch] = useState("");
   const [crop, setCrop] = useState("all");
   const [status, setStatus] = useState("all");
@@ -85,6 +87,13 @@ export default function Greenhouses() {
       sort === "alerts" ? alerts(b) - alerts(a) : sort === "devices" ? devices(b) - devices(a) : a.name.localeCompare(b.name, language),
     );
   }, [houses, search, crop, status, sort, byHouse, known, language]);
+
+  const selection = useRowSelection(rows.map((h) => h.id));
+  const picked = rows.filter((h) => selection.ids.includes(h.id));
+  const exportCsv = () =>
+    downloadCsv("greenhouses", ["name", "location", "zones", "devices", "alerts"], picked.map((h) => [
+      h.name, h.location, h.zones.length, byHouse.get(h.id)?.devices.length ?? h.devices, byHouse.get(h.id)?.alarms.length ?? "",
+    ]));
 
   const totals = useMemo(() => {
     let zones = 0;
@@ -135,15 +144,18 @@ export default function Greenhouses() {
 
   const remove = async () => {
     if (!deleting) return;
-    try {
-      await assetsService.deleteAsset(workspaceId, currentProductKey(), deleting.id);
-      await refresh();
-      toast.success(g("deleted"));
-    } catch (error) {
-      toast.error(apiErrorMessage(error, g("deleteGreenhouse")));
-    } finally {
-      setDeleting(null);
+    const targets = deleting;
+    setDeleting(null);
+    // One request a greenhouse. What failed stays ticked, ready to be tried again.
+    const results = await Promise.allSettled(targets.map((h) => assetsService.deleteAsset(workspaceId, currentProductKey(), h.id)));
+    const failed = targets.filter((_, i) => results[i].status === "rejected");
+    selection.set(failed.map((h) => h.id));
+    if (failed.length < targets.length) toast.success(g("deleted"));
+    if (failed.length > 0) {
+      const reason = results.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+      toast.error(apiErrorMessage(reason, g("deleteGreenhouse")), { description: failed.map((h) => h.name).join(", ") });
     }
+    await refresh();
   };
 
   return (
@@ -227,6 +239,11 @@ export default function Greenhouses() {
                     value: sort,
                     onChange: setSort,
                   }}
+                  actions={view === "table" ? [
+                    { key: "export", label: g("exportCsv"), icon: Download, onSelect: exportCsv },
+                    { key: "delete", label: g("deleteGreenhouse"), icon: Trash2, destructive: true, onSelect: () => setDeleting(picked) },
+                  ] : undefined}
+                  selectionCount={view === "table" ? selection.count : 0}
                 />
 
                 {rows.length === 0 ? (
@@ -236,6 +253,7 @@ export default function Greenhouses() {
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-muted/40 hover:bg-muted/40">
+                          <SelectAllHead selection={selection} />
                           <TableHead>{g("greenhouseCol")}</TableHead>
                           <TableHead>{g("crops")}</TableHead>
                           <TableHead>{g("zones")}</TableHead>
@@ -249,6 +267,7 @@ export default function Greenhouses() {
                           const ops = byHouse.get(h.id);
                           return (
                             <TableRow key={h.id} className="cursor-pointer hover:bg-muted/30" onClick={() => open(h)}>
+                              <SelectCell selection={selection} id={h.id} label={h.name} />
                               <TableCell>
                                 <div className="flex items-center gap-3 min-w-0">
                                   <span className="h-10 w-16 shrink-0 overflow-hidden rounded-md border">
@@ -285,7 +304,7 @@ export default function Greenhouses() {
                         onEdit={() => setEditing(h)}
                         onManageZones={() => open(h, "zones")}
                         onAssignDevices={() => navigate(lp(`/devices/new?assetId=${h.id}`))}
-                        onDelete={() => setDeleting(h)}
+                        onDelete={() => setDeleting([h])}
                       />
                     ))}
                   </div>
@@ -300,7 +319,7 @@ export default function Greenhouses() {
       <ConfirmDialog
         open={!!deleting}
         title={g("deleteGreenhouse")}
-        description={deleting ? g("deleteGreenhouseConfirm", { name: deleting.name }) : ""}
+        description={deleting ? g("deleteGreenhouseConfirm", { name: deleting.map((h) => h.name).join(language === "en" ? ", " : "، ") }) : ""}
         confirmLabel={g("deleteGreenhouse")}
         destructive
         onConfirm={remove}

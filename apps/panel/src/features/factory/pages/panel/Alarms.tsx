@@ -8,21 +8,22 @@ import { AlertList } from "@/features/factory/components/alerts/AlertList";
 import { AlertRulesList } from "@/features/factory/components/alerts/AlertRulesList";
 import { AlertAnalytics } from "@/features/factory/components/alerts/AlertAnalytics";
 import { EscalationPolicies } from "@/features/factory/components/alerts/EscalationPolicies";
+import { NotificationChannels } from "@/features/factory/components/alerts/NotificationChannels";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { UniformPage } from "@/features/factory/components/UniformPage";
-import { BarChart3, Bell, Copy, Plus, SlidersHorizontal, Users } from "lucide-react";
+import { BarChart3, Bell, Copy, Plus, Send, SlidersHorizontal, Users } from "lucide-react";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey, currentSolution } from "@/features/factory/lib/product";
 import { GreenhouseAlarmCenter } from "@/features/greenhouse/components/GreenhouseAlarmCenter";
 
-/* Four tabs, each showing its own content at once. Escalation is the one
- * setting an alarm has (who is told, how, and after how long), so it is a tab
- * and not a menu of its own. Templates belong to the Rules tab.
+/* Five tabs, each showing its own content at once. Channels say who is told the
+ * moment an alarm is raised, escalation who is next if nobody responds.
+ * Templates belong to the Rules tab.
  *
  * The old tab names still work as ?tab= values, so links that were sent or
  * bookmarked land where they should. */
-const TABS = ["all", "rules", "analytics", "escalation"] as const;
+const TABS = ["all", "rules", "analytics", "channels", "escalation"] as const;
 type TabValue = (typeof TABS)[number];
 
 /* Same query and page size the Rules tab uses, so the count on the tab and
@@ -47,8 +48,8 @@ const Alarms = () => {
   useEffect(() => {
     const param = searchParams.get("tab");
     if (!param) return;
-    if (param === "channels" || param === "settings") {
-      setActiveTab("escalation");
+    if (param === "settings") {
+      setActiveTab("channels");
     } else if (param === "templates") {
       setActiveTab("rules");
       setRulesTemplates(true);
@@ -82,9 +83,15 @@ const Alarms = () => {
   const goCreateEscalation = () => navigate(lp("/alarms/escalation/new"));
   const goEditEscalation = (alarmRuleId: string) => navigate(lp(`/alarms/escalation/${alarmRuleId}/edit`));
 
+  const goCreateChannel = () => navigate(lp("/alarms/channels/new"));
+  const goEditChannel = (channelId: string) => navigate(lp(`/alarms/channels/${channelId}/edit`));
+
   /* Creating is the page's one primary action, so it sits in the header. */
   const showCreate = activeTab !== "analytics";
-  const onEscalation = activeTab === "escalation";
+  const create =
+    activeTab === "channels" ? { label: "alertCreateChannel", go: goCreateChannel }
+    : activeTab === "escalation" ? { label: "alertCreateEscalation", go: goCreateEscalation }
+    : { label: "alertCreateRule", go: () => goCreateRule() };
 
   return (
     <UniformPage>
@@ -101,9 +108,9 @@ const Alarms = () => {
                   {tt("alertTemplatesButton")}
                 </Button>
               )}
-              <Button onClick={() => (onEscalation ? goCreateEscalation() : goCreateRule())} className="h-10 gap-2 rounded-md bg-primary px-5 text-primary-foreground hover:bg-primary/90">
+              <Button onClick={create.go} className="h-10 gap-2 rounded-md bg-primary px-5 text-primary-foreground hover:bg-primary/90">
                 <Plus className="h-4 w-4" />
-                {tt(onEscalation ? "alertCreateEscalation" : "alertCreateRule")}
+                {tt(create.label)}
               </Button>
             </>
           ) : undefined
@@ -132,6 +139,10 @@ const Alarms = () => {
               <BarChart3 className="h-3.5 w-3.5" />
               {tt("alertTabAnalytics")}
             </TabsTrigger>
+            <TabsTrigger value="channels" className={tabTriggerClass}>
+              <Send className="h-3.5 w-3.5" />
+              {tt("alertTabChannels")}
+            </TabsTrigger>
             <TabsTrigger value="escalation" className={tabTriggerClass}>
               <Users className="h-3.5 w-3.5" />
               {tt("alertTabEscalation")}
@@ -156,6 +167,10 @@ const Alarms = () => {
         </TabsContent>
 
         <TabsContent value="analytics"><AlertAnalytics /></TabsContent>
+
+        <TabsContent value="channels">
+          <NotificationChannels onCreateClick={goCreateChannel} onEditClick={goEditChannel} />
+        </TabsContent>
 
         <TabsContent value="escalation">
           <EscalationPolicies onCreateClick={goCreateEscalation} onEditClick={goEditEscalation} />

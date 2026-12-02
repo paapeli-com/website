@@ -8,6 +8,7 @@ import { useLanguage } from "@/features/factory/contexts/LanguageContext";
    the other's. */
 
 const en = {
+  exportCsv: "Export CSV",
   greenhouses: "Greenhouses",
   greenhousesCount: "greenhouses",
   addGreenhouse: "Add greenhouse",
@@ -364,6 +365,7 @@ const en = {
 export type GreenhouseTextKey = keyof typeof en;
 
 const fa: Record<GreenhouseTextKey, string> = {
+  exportCsv: "خروجی CSV",
   greenhouses: "گلخانه‌ها",
   greenhousesCount: "گلخانه",
   addGreenhouse: "افزودن گلخانه",
@@ -718,6 +720,7 @@ const fa: Record<GreenhouseTextKey, string> = {
 };
 
 const ar: Record<GreenhouseTextKey, string> = {
+  exportCsv: "تصدير CSV",
   greenhouses: "الدفيئات",
   greenhousesCount: "دفيئة",
   addGreenhouse: "إضافة دفيئة",

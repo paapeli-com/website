@@ -5,6 +5,8 @@ import { currentProductKey } from "@/features/factory/lib/product";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { alarmRuleName } from "@/features/factory/i18n/solutionText";
 import { ListToolbar } from "@/features/factory/components/panel/ListToolbar";
+import { useRowSelection } from "@/features/factory/components/panel/RowSelect";
+import { Checkbox } from "@/features/factory/components/ui/checkbox";
 import { Skeleton } from "@/features/factory/components/ui/skeleton";
 import { Button } from "@/features/factory/components/ui/button";
 import { Card, CardContent } from "@/features/factory/components/ui/card";
@@ -58,6 +60,15 @@ export function GreenhouseAlarmCenter() {
   const placeText = (p: Place | null) => (p ? [p.houseName, p.zoneName].filter(Boolean).join(" › ") : "");
   const cropText = (p: Place | null) => (p?.cycle ? named(p.cycle.crop.names, p.cycle.crop.name) : "");
 
+  const unacknowledged = active.filter((a) => isUnacknowledged(a.status));
+  const selection = useRowSelection(unacknowledged.map((a) => a.id));
+  const acknowledgePicked = async () => {
+    const { done, failedIds, firstError } = await actions.runMany("ack", shownAlarms);
+    selection.set(failedIds);
+    if (done > 0) toast.success(g("acknowledgedToast"));
+    if (firstError) toast.error(apiErrorMessage(firstError, g("acknowledge")));
+  };
+
   const acknowledge = async (alarmId: string, deviceId: string) => {
     try {
       await actions.run("ack", alarmId, deviceId);
@@ -103,6 +114,11 @@ export function GreenhouseAlarmCenter() {
         place,
         rank: critical ? 4 : 2,
         node: (
+          <div className="flex items-center gap-2">
+          {isUnacknowledged(a.status) && (
+            <Checkbox className="ms-3 shrink-0" checked={selection.has(a.id)} onCheckedChange={(c) => selection.toggle(a.id, c === true)} aria-label={name} />
+          )}
+          <div className="min-w-0 flex-1">
           <IssueRow
             icon={Bell}
             tone={critical ? "bg-red-50 text-red-600 dark:bg-red-950/30" : "bg-amber-50 text-amber-600 dark:bg-amber-950/30"}
@@ -137,6 +153,8 @@ export function GreenhouseAlarmCenter() {
               </>
             }
           />
+          </div>
+          </div>
         ),
       };
     }),
@@ -170,6 +188,9 @@ export function GreenhouseAlarmCenter() {
   const shown = items.filter(
     (i) => (type === "all" || i.type === type) && (houseId === "all" || i.place?.houseId === houseId) && (!q || i.text.toLowerCase().includes(q)),
   );
+
+  // Only the ticked alarms the filters still show.
+  const shownAlarms = unacknowledged.filter((a) => selection.has(a.id) && shown.some((i) => i.key === `a${a.id}`));
 
   const loading = greenhouses.isLoading || devices.isLoading || alarms.isLoading;
   const housesWithIssues = new Set(items.filter((i) => i.type !== "offline").map((i) => i.place?.houseId).filter(Boolean));
@@ -222,6 +243,8 @@ export function GreenhouseAlarmCenter() {
                 setType("all");
               },
             }}
+            actions={[{ key: "ack", label: g("acknowledge"), icon: CheckCircle2, disabled: actions.bulkBusy, onSelect: () => void acknowledgePicked() }]}
+            selectionCount={shownAlarms.length}
           />
 
           {loading ? (

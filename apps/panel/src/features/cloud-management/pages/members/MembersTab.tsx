@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, RefreshCw, SearchX, UserPlus } from "lucide-react";
-import { useListWorkspaceMembersQuery, useListWorkspaceProductsQuery, workspacesService, type WorkspaceMember } from "@paapeli/api";
+import { Download, Loader2, RefreshCw, SearchX, UserPlus } from "lucide-react";
+import { useListWorkspaceMembersQuery, workspacesService, type WorkspaceMember } from "@paapeli/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Switch } from "@/features/factory/components/ui/switch";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
 import { Button } from "@/features/factory/components/ui/button";
 import { ListToolbar, type FilterField, type SortOption, type ViewMode } from "@/features/factory/components/panel/ListToolbar";
+import { SelectAllHead, SelectCell, useRowSelection } from "@/features/factory/components/panel/RowSelect";
+import { csvCell } from "@/shared/lib/csv";
 import { AddFirst } from "@/features/factory/components/AddFirst";
 import { NoData } from "@/features/cloud-management/ui";
 import { apiErrorMessage } from "@/shared/lib/apiError";
@@ -20,17 +22,12 @@ const STATUS_KEY: Record<WorkspaceMember["status"], string> = {
 };
 
 /* The roster, from GET /workspaces/{id}/members. Search goes to the server;
- * role and status filter the page that came back. The response carries no
- * product access, so that column reports no data rather than a guess. A
- * workspace role reaches every product the workspace holds, so the product
- * filter lists those products and narrows nobody out of one; joined filters
- * on when the membership was created. One page of the API's maximum (100) is
+ * role and status filter the page that came back, and joined filters on when
+ * the membership was created. One page of the API's maximum (100) is
  * read, which covers a workspace's team today. */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const JOINED_DAYS: Record<string, number> = { "7": 7, "30": 30, "90": 90 };
-
-const PRODUCT_LABEL: Record<string, string> = { smartFactory: "productSmartFactory", gpsTracking: "productGpsTracking" };
 
 const joinedMatches = (joined: string, createdAt: string) => {
   if (joined === "any") return true;
@@ -73,7 +70,6 @@ export default function MembersTab({
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("all");
-  const [product, setProduct] = useState("all");
   const [status, setStatus] = useState("all");
   const [joined, setJoined] = useState("any");
   const [sort, setSort] = useState("nameAsc");
@@ -92,11 +88,6 @@ export default function MembersTab({
     100,
   );
 
-  const { data: products } = useListWorkspaceProductsQuery(workspaceId ?? "", !!workspaceId);
-  const productOptions = (products ?? [])
-    .filter((p) => p.status === "ACTIVE")
-    .map((p) => ({ value: p.productKey, label: PRODUCT_LABEL[p.productKey] ? tr(PRODUCT_LABEL[p.productKey]) : p.productKey }));
-
   const rows = useMemo(() => {
     const list = (data?.data ?? []).filter(
       (m) =>
@@ -110,11 +101,23 @@ export default function MembersTab({
     );
   }, [data, role, status, joined, sort]);
 
+  const selection = useRowSelection(rows.map((m) => m.workspaceMembershipId));
+  const exportCsv = () => {
+    const lines = rows
+      .filter((m) => selection.ids.includes(m.workspaceMembershipId))
+      .map((m) => [m.displayName, m.email, m.role, m.status, m.createdAt].map(csvCell).join(","));
+    const url = URL.createObjectURL(new Blob([["name,email,role,status,joined", ...lines].join("\n")], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `members-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const all = { value: "all", label: tr("optAll") };
   const filterFields: FilterField[] = [
     { key: "status", label: tr("filterStatus"), value: status, onChange: setStatus, options: [all, { value: "active", label: tr("statusActive") }, { value: "invited", label: tr("statusInvited") }, { value: "suspended", label: tr("statusSuspended") }] },
     { key: "role", label: tr("colWorkspaceRole"), value: role, onChange: setRole, options: [all, { value: "OWNER", label: tr("roleOwner") }, { value: "ADMIN", label: tr("roleAdmin") }, { value: "MEMBER", label: tr("roleMember") }, { value: "VIEWER", label: tr("roleViewer") }] },
-    { key: "product", label: tr("filterProduct"), value: product, onChange: setProduct, options: [{ value: "all", label: tr("optAllProducts") }, ...productOptions] },
     {
       key: "joined",
       label: tr("filterJoined"),
@@ -133,9 +136,9 @@ export default function MembersTab({
     { key: "nameAsc", label: tr("sortNameAsc") },
     { key: "newest", label: tr("sortNewest") },
   ];
-  const activeFilterCount = [status, role, product].filter((v) => v !== "all").length + (joined !== "any" ? 1 : 0);
+  const activeFilterCount = [status, role].filter((v) => v !== "all").length + (joined !== "any" ? 1 : 0);
   const narrowed = activeFilterCount > 0 || query !== "";
-  const clearFilters = () => { setStatus("all"); setRole("all"); setProduct("all"); setJoined("any"); };
+  const clearFilters = () => { setStatus("all"); setRole("all"); setJoined("any"); };
 
   const body = () => {
     if (!workspaceId) return <NoData className="py-10" />;
@@ -191,17 +194,17 @@ export default function MembersTab({
           onClear: clearFilters,
         }}
         sort={{ options: sortOptions, value: sort, onChange: setSort }}
-        actions={[{ key: "export", label: tr("actionExport"), comingSoon: true }]}
-        selectionCount={0}
+        actions={[{ key: "export", label: tr("actionExport"), icon: Download, onSelect: exportCsv }]}
+        selectionCount={selection.count}
       />
 
       <TableShell minWidth="880px">
         <TableHeader>
           <TableRow className="bg-muted/40 hover:bg-muted/40">
+            <SelectAllHead selection={selection} />
             <TableHead>{tr("colMember")}</TableHead>
             <TableHead>{tr("colEmail")}</TableHead>
             <TableHead>{tr("colWorkspaceRole")}</TableHead>
-            <TableHead className="hidden lg:table-cell">{tr("colProductAccess")}</TableHead>
             <TableHead>{tr("colStatus")}</TableHead>
             <TableHead className="hidden md:table-cell">{tr("colDate")}</TableHead>
           </TableRow>
@@ -218,6 +221,7 @@ export default function MembersTab({
               const roleLabel = tr(`role${m.role.charAt(0)}${m.role.slice(1).toLowerCase()}`);
               return (
               <TableRow key={m.workspaceMembershipId}>
+                <SelectCell selection={selection} id={m.workspaceMembershipId} label={m.displayName || m.email || m.userId} />
                 <TableCell className="font-medium text-foreground">{m.displayName || "—"}</TableCell>
                 <TableCell className="text-muted-foreground" dir="ltr">{m.email || "—"}</TableCell>
                 <TableCell className="text-muted-foreground">
@@ -230,7 +234,6 @@ export default function MembersTab({
                     </details>
                   ) : roleLabel}
                 </TableCell>
-                <TableCell className="hidden lg:table-cell text-muted-foreground">—</TableCell>
                 <TableCell><StatusBadge statusKey={STATUS_KEY[m.status] ?? "statusExpired"} /></TableCell>
                 <TableCell className="hidden md:table-cell text-muted-foreground">
                   {m.createdAt ? new Date(m.createdAt).toLocaleDateString() : "—"}

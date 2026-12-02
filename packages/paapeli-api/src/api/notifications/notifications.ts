@@ -7,6 +7,8 @@ export type NotificationType =
     | 'WORK_ORDER_STATUS_CHANGED'
     | 'WORK_ORDER_RAISED'
     | 'ALARM_ESCALATED'
+    /** A notification channel names the user, and its alarm was just raised. */
+    | 'ALARM_RAISED'
     | 'OTA_DEPLOYMENT_COMPLETED'
     | 'OTA_DEPLOYMENT_FAILED'
     /** The workspace sent its alarm texts for the day; detail is the limit. Owners and admins, once a day. */
@@ -21,7 +23,7 @@ export interface NotificationResponse {
     /**
      * WORK_ORDER_ASSIGNED and WORK_ORDER_RAISED: the equipment's name, if any.
      * WORK_ORDER_STATUS_CHANGED: the new status.
-     * ALARM_ESCALATED: the device's name.
+     * ALARM_ESCALATED and ALARM_RAISED: the device's name.
      * OTA_DEPLOYMENT_*: "updated/total" devices; title is the firmware.
      */
     detail?: string | null;
