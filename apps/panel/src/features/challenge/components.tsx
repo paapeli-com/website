@@ -108,7 +108,7 @@ export function ChallengeHomeCard() {
         </p>
       )}
       <div className="grid grid-cols-2 gap-2">
-        <RewardChip label={t("80% off the AIoT Basic package")} reached={r60.status !== "locked"} threshold={t("{points} points", { points: d(60) })} />
+        <RewardChip label={t("80% off AIoT packages for 3 months")} reached={r60.status !== "locked"} threshold={t("{points} points", { points: d(60) })} />
         <RewardChip label={t("50% off AI Inference for 3 months")} reached={r120.status !== "locked"} threshold={t("{points} points", { points: d(120) })} teal />
       </div>
       {view.enrolled && view.next && (
@@ -149,7 +149,7 @@ export function ChallengeStrip() {
   const r60 = view.rewards[0];
   const note =
     r60.status === "claimable" || r60.status === "issued"
-      ? t("80% off the AIoT Basic package")
+      ? t("80% off AIoT packages for 3 months")
       : view.next
         ? t("Next step: {step}", { step: t(STEP_TITLE[view.next.key]) })
         : t("You completed the challenge!");
@@ -169,7 +169,7 @@ export function ChallengeStrip() {
         </>
       ) : (
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-          {t("80% off the AIoT Basic package")} · {t("50% off AI Inference for 3 months")}
+          {t("80% off AIoT packages for 3 months")} · {t("50% off AI Inference for 3 months")}
         </span>
       )}
       <Link to={CHALLENGE_PATH} className="rounded-xl bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:opacity-90">

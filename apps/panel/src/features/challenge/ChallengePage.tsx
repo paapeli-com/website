@@ -147,14 +147,15 @@ export default function ChallengePage() {
             <RewardCard
               reward={r60}
               stage={t("{points}-point stage", { points: d(60) })}
-              title={t("80% off the AIoT Basic package")}
-              text={t("Reach 60 points and buy your first AIoT Basic package at 80% off. The code is yours for 14 days.")}
-              congrats={t("Congratulations! You have won 80% off the AIoT product's Basic package.")}
+              title={t("80% off AIoT packages for 3 months")}
+              text={t("Reach 60 points and buy any AIoT package at 80% off, for three months in a row.")}
+              worth={t("Worth up to 11,952,000 Toman: three months of the Pro package.")}
+              congrats={t("Congratulations! You have won 80% off AIoT packages for 3 months.")}
               enrolled={view.enrolled}
               phoneVerified={phoneVerified}
-              onClaim={() => claim("aiot_basic_80")}
+              onClaim={() => claim("aiot_80")}
               onVerify={verifyPhone}
-              action={{ label: t("Buy the Basic package"), onClick: soon }}
+              action={{ label: t("Choose an AIoT package"), onClick: soon }}
               date={(iso) => formatDate(iso, lang)}
             />
             <RewardCard
@@ -226,7 +227,7 @@ export default function ChallengePage() {
                       href={guideUrl(lang, step.key)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex w-fit items-center gap-1 self-center text-xs font-medium text-primary hover:underline"
+                      className="flex w-fit items-center gap-1 self-center text-xs font-medium text-foreground hover:underline"
                     >
                       <BookOpen className="size-3.5" />
                       {t("Guide")}
@@ -271,6 +272,7 @@ function RewardCard({
   stage,
   title,
   text,
+  worth,
   congrats,
   teal,
   enrolled,
@@ -284,6 +286,8 @@ function RewardCard({
   stage: string;
   title: string;
   text: string;
+  /** The discount in Toman. Left out until the package has a price. */
+  worth?: string;
   congrats: string;
   teal?: boolean;
   enrolled: boolean;
@@ -312,6 +316,7 @@ function RewardCard({
       <span className={cn("text-sm font-bold", reward.status === "locked" ? "text-muted-foreground" : big)}>{stage}</span>
       <span className="text-base font-bold text-foreground">{title}</span>
       <span className="text-sm text-muted-foreground">{text}</span>
+      {worth && <span className="text-sm font-bold text-foreground">{worth}</span>}
       {enrolled && reward.status === "locked" && (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Lock className="size-3.5" />

@@ -56,6 +56,10 @@ type Reward = {
   whatHeading: string;
   what: string;
   bullets: string[];
+  /** What the discount is worth in Toman. Left out until the package has a price. */
+  worth?: { label: string; amount: string; note: string };
+  /** The AI part of the package, shown as its own block. */
+  ai?: { heading: string; items: { title: string; text: string }[] };
 };
 
 export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
@@ -67,7 +71,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         "دادهٔ دستگاه خود را در پاپلی ببینید، داشبوردتان را بسازید و چالش AIoT را مرحله‌به‌مرحله کامل کنید. با هر مرحله امتیاز می‌گیرید و با امتیاز، جایزه.",
       primary: "درخواست دسترسی زودهنگام",
       secondary: "جایزه‌ها چیست؟",
-      badge80: "۸۰٪ تخفیف بستهٔ AIoT",
+      badge80: "۸۰٪ تخفیف سه‌ماههٔ بسته‌های AIoT",
       badge50: "۵۰٪ تخفیف سه‌ماههٔ AI Inference",
     },
     rewards: {
@@ -75,21 +79,37 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       subheading: "با ۶۰ امتیاز جایزهٔ اول و با ۱۲۰ امتیاز جایزهٔ دوم را می‌گیرید.",
       aiot: {
         stage: "مرحلهٔ ۶۰ امتیاز",
-        value: "۸۰٪",
-        title: "تخفیف بستهٔ پایهٔ AIoT",
-        terms: "روی اولین خرید بستهٔ پایه، با ۱۴ روز مهلت استفاده",
+        value: "80%",
+        title: "تخفیف بسته‌های محصول AIoT",
+        terms: "روی هر بسته‌ای که انتخاب کنید، تا سه ماه پشت سر هم",
+        worth: {
+          label: "ارزش تا",
+          amount: "۱۱٬۹۵۲٬۰۰۰ تومان",
+          note: "سه ماه بستهٔ پرو ۱۴٬۹۴۰٬۰۰۰ تومان است. با این جایزه ۲٬۹۸۸٬۰۰۰ تومان می‌پردازید.",
+        },
+        ai: {
+          heading: "هوش مصنوعی صنعتی، داخل همین محصول",
+          items: [
+            { title: "پیش‌بینی خرابی", text: "سطح ریسک هر دستگاه و زمان احتمالی خرابی آن، پیش از توقف کار" },
+            { title: "تشخیص ناهنجاری", text: "رفتار غیرعادی دستگاه را خودکار پیدا می‌کند و علت احتمالی را نشان می‌دهد" },
+            { title: "تحلیل روند", text: "نشان می‌دهد هر سنجه به کدام سمت می‌رود و کجا فرصت بهبود هست" },
+            { title: "دستیار هوش مصنوعی", text: "دربارهٔ داده‌های دستگاه‌هایتان بپرسید و پاسخ را همراه با نمودار بگیرید" },
+          ],
+        },
         whatHeading: "این جایزه چه ارزشی دارد؟",
         what:
-          "بستهٔ پایهٔ AIoT اشتراک زیرساخت هوشمند پاپلی است، همان محیطی که چالش را در آن انجام می‌دهید. با این کد، اولین بسته را با یک‌پنجم قیمت می‌خرید.",
+          "با بسته‌های AIoT، زیرساخت هوشمند پاپلی را برای دستگاه‌های واقعی خود به کار می‌گیرید، همان محیطی که چالش را در آن انجام می‌دهید. با این جایزه، سه ماه هر بسته را با یک‌پنجم قیمت می‌خرید.",
         bullets: [
           "اتصال دستگاه‌ها با MQTT و HTTP",
-          "داشبورد، نمودار و هشدار برای داده‌های دستگاه",
-          "مدیریت دستگاه‌ها و کاربران در فضای کاری خودتان",
+          "داشبورد زنده، نمودار و قواعد هشدار، با هشدار پیامکی",
+          "دستور کار برای پیگیری تعمیرات تا پایان",
+          "به‌روزرسانی OTA دستگاه‌ها از راه دور",
+          "نگهداری تاریخچهٔ داده‌ها، تا یک سال در بستهٔ پرو",
         ],
       },
       inference: {
         stage: "مرحلهٔ ۱۲۰ امتیاز",
-        value: "۵۰٪",
+        value: "50%",
         title: "تخفیف سه‌ماههٔ AI Inference",
         terms: "روی همهٔ بسته‌های AI Inference که تا سه ماه می‌خرید، بدون سقف تعداد برنده",
         whatHeading: "AI Inference چیست؟",
@@ -160,7 +180,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         },
         {
           q: "امتیازها تا چه زمانی ثبت می‌شوند؟",
-          a: "تا ۱۴ دی ۱۴۰۵. کد ۸۰٪ بستهٔ AIoT پس از دریافت ۱۴ روز اعتبار دارد.",
+          a: "تا ۱۴ دی ۱۴۰۵. تخفیف ۸۰٪ بسته‌های AIoT و تخفیف ۵۰٪ AI Inference، هر کدام پس از دریافت کد سه ماه اعتبار دارد.",
         },
         {
           q: "تعداد برندگان محدود است؟",
@@ -181,7 +201,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         "See your device's data in Paapeli, build your own dashboard and complete the AIoT challenge step by step. Every step earns points, and points earn rewards.",
       primary: "Request early access",
       secondary: "What are the rewards?",
-      badge80: "80% off the AIoT package",
+      badge80: "80% off AIoT packages for 3 months",
       badge50: "50% off AI Inference for 3 months",
     },
     rewards: {
@@ -190,15 +210,31 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       aiot: {
         stage: "60-point stage",
         value: "80%",
-        title: "off the AIoT Basic package",
-        terms: "On your first Basic package purchase, usable for 14 days",
+        title: "off AIoT packages",
+        terms: "On any package you choose, for three months in a row",
+        worth: {
+          label: "Worth up to",
+          amount: "11,952,000 Toman",
+          note: "Three months of the Pro package cost 14,940,000 Toman. With this reward you pay 2,988,000 Toman.",
+        },
+        ai: {
+          heading: "Industrial AI, built into the product",
+          items: [
+            { title: "Failure forecasts", text: "Each device's risk level and likely failure date, before work stops" },
+            { title: "Anomaly detection", text: "Finds unusual device behaviour by itself and shows the likely cause" },
+            { title: "Trend analysis", text: "Shows where every metric is heading and where there is room to improve" },
+            { title: "AI Co-Pilot", text: "Ask about your device data and get the answer with a chart" },
+          ],
+        },
         whatHeading: "What is it worth?",
         what:
-          "The AIoT Basic package is a subscription to Paapeli Smart Infrastructure, the same place you complete the challenge in. With this code you buy your first package at a fifth of its price.",
+          "AIoT packages put Paapeli Smart Infrastructure, the same place you complete the challenge in, to work for your real devices. With this reward you buy any package at a fifth of its price for three months.",
         bullets: [
           "Connect devices over MQTT and HTTP",
-          "Dashboards, charts and alarms for your device data",
-          "Manage devices and people in your own workspace",
+          "Live dashboards, charts and alarm rules, with SMS alarms",
+          "Work orders to follow repairs through to the end",
+          "Over-the-air device updates",
+          "Data history, up to one year in the Pro package",
         ],
       },
       inference: {
@@ -274,7 +310,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         },
         {
           q: "Until when are points counted?",
-          a: "Until 4 January 2027. The 80% AIoT code is valid for 14 days after you receive it.",
+          a: "Until 4 January 2027. The 80% AIoT discount and the 50% AI Inference discount are each valid for three months after you receive the code.",
         },
         {
           q: "Is the number of winners limited?",
@@ -295,7 +331,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         "شاهد بيانات جهازك في Paapeli، وابنِ لوحة معلوماتك، وأكمل تحدي AIoT خطوة بخطوة. كل خطوة تمنحك نقاطاً، والنقاط تمنحك الجوائز.",
       primary: "طلب الوصول المبكر",
       secondary: "ما الجوائز؟",
-      badge80: "خصم ٨٠٪ على باقة AIoT",
+      badge80: "خصم ٨٠٪ على باقات AIoT لثلاثة أشهر",
       badge50: "خصم ٥٠٪ على AI Inference لثلاثة أشهر",
     },
     rewards: {
@@ -303,21 +339,37 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       subheading: "تحصل على الجائزة الأولى عند ٦٠ نقطة وعلى الثانية عند ١٢٠ نقطة.",
       aiot: {
         stage: "مرحلة ٦٠ نقطة",
-        value: "٨٠٪",
-        title: "خصم على الباقة الأساسية من AIoT",
-        terms: "على أول شراء للباقة الأساسية، صالح لمدة ١٤ يوماً",
+        value: "80%",
+        title: "خصم على باقات AIoT",
+        terms: "على أي باقة تختارها، لثلاثة أشهر متتالية",
+        worth: {
+          label: "بقيمة تصل إلى",
+          amount: "١١٬٩٥٢٬٠٠٠ تومان",
+          note: "ثلاثة أشهر من باقة Pro تكلّف ١٤٬٩٤٠٬٠٠٠ تومان. بهذه الجائزة تدفع ٢٬٩٨٨٬٠٠٠ تومان.",
+        },
+        ai: {
+          heading: "ذكاء اصطناعي صناعي داخل المنتج نفسه",
+          items: [
+            { title: "التنبؤ بالأعطال", text: "مستوى خطورة كل جهاز وموعد العطل المحتمل قبل توقف العمل" },
+            { title: "كشف الحالات الشاذة", text: "يكتشف السلوك غير المعتاد للجهاز تلقائياً ويعرض السبب المحتمل" },
+            { title: "تحليل الاتجاهات", text: "يبيّن إلى أين يتجه كل مقياس وأين توجد فرصة للتحسين" },
+            { title: "المساعد الذكي", text: "اسأل عن بيانات أجهزتك واحصل على الإجابة مع مخطط" },
+          ],
+        },
         whatHeading: "ما قيمة هذه الجائزة؟",
         what:
-          "الباقة الأساسية من AIoT اشتراك في البنية التحتية الذكية من Paapeli، وهي البيئة نفسها التي تُنجز فيها التحدي. بهذا الرمز تشتري أول باقة بخُمس سعرها.",
+          "تتيح لك باقات AIoT استخدام البنية التحتية الذكية من Paapeli مع أجهزتك الحقيقية، وهي البيئة نفسها التي تُنجز فيها التحدي. بهذه الجائزة تشتري أي باقة بخُمس سعرها لثلاثة أشهر.",
         bullets: [
           "ربط الأجهزة عبر MQTT وHTTP",
-          "لوحات معلومات ومخططات وإنذارات لبيانات أجهزتك",
-          "إدارة الأجهزة والمستخدمين في مساحة عملك",
+          "لوحات معلومات حية ومخططات وقواعد إنذار مع إنذارات SMS",
+          "أوامر عمل لمتابعة الإصلاحات حتى نهايتها",
+          "تحديثات OTA للأجهزة عن بُعد",
+          "الاحتفاظ بسجل البيانات حتى سنة في باقة Pro",
         ],
       },
       inference: {
         stage: "مرحلة ١٢٠ نقطة",
-        value: "٥٠٪",
+        value: "50%",
         title: "خصم على AI Inference لثلاثة أشهر",
         terms: "على كل باقات AI Inference التي تشتريها خلال ثلاثة أشهر، دون حد لعدد الفائزين",
         whatHeading: "ما هو AI Inference؟",
@@ -388,7 +440,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         },
         {
           q: "حتى متى تُحتسب النقاط؟",
-          a: "حتى ٤ يناير ٢٠٢٧. رمز خصم ٨٠٪ على AIoT صالح لمدة ١٤ يوماً بعد استلامه.",
+          a: "حتى ٤ يناير ٢٠٢٧. خصم ٨٠٪ على باقات AIoT وخصم ٥٠٪ على AI Inference صالحان لثلاثة أشهر بعد استلام الرمز.",
         },
         {
           q: "هل عدد الفائزين محدود؟",

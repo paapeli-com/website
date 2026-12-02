@@ -42,7 +42,7 @@ export const STEPS: StepDef[] = [
   { key: "alarm_raised", pointsReal: 20, pointsVirtual: 10, path: `${FACTORY}/alarms` },
 ];
 
-export type RewardKey = "aiot_basic_80" | "ai_inference_50";
+export type RewardKey = "aiot_80" | "ai_inference_50";
 /** locked: not reached · claimable: reached, no code yet · issued: code held · waiting_sale: code held, the product is not on sale yet */
 export type RewardStatus = "locked" | "claimable" | "issued" | "waiting_sale";
 
@@ -148,8 +148,7 @@ const DONE: Record<Preview, { count: number; virtual: boolean }> = {
   p120: { count: 5, virtual: false },
 };
 
-/* The 120 reward is issued like the 60 one: a code that lasts 3 months from
-   the day it is issued. */
+/* Both rewards are codes that last 3 months from the day they are issued. */
 const AI_INFERENCE_ON_SALE = true;
 
 /* A stable sample code per workspace and reward. The campaign service will
@@ -178,7 +177,7 @@ function build(saved: Saved, ws: string): ChallengeView {
     const expiresAt = issuedAt ? new Date(Date.parse(issuedAt) + days * 864e5).toISOString() : null;
     const status: RewardStatus =
       points < threshold ? "locked" : !issuedAt ? "claimable" : onSale ? "issued" : "waiting_sale";
-    const code = issuedAt ? sampleCode(key === "aiot_basic_80" ? "AIOT80" : "AI50", `${ws}:${key}`) : null;
+    const code = issuedAt ? sampleCode(key === "aiot_80" ? "AIOT80" : "AI50", `${ws}:${key}`) : null;
     return { key, threshold, percent, status, expiresAt: onSale ? expiresAt : null, code, needsPhone: true };
   };
   return {
@@ -190,7 +189,7 @@ function build(saved: Saved, ws: string): ChallengeView {
     virtualOnly: count > 0 && virtual,
     deviceName: count > 0 ? (virtual ? "virtual-temperature-1" : "demo-esp32") : null,
     steps,
-    rewards: [reward("aiot_basic_80", 60, 80, 14, true), reward("ai_inference_50", 120, 50, 90, AI_INFERENCE_ON_SALE)],
+    rewards: [reward("aiot_80", 60, 80, 90, true), reward("ai_inference_50", 120, 50, 90, AI_INFERENCE_ON_SALE)],
     next: steps.find((s) => !s.done) ?? null,
   };
 }

@@ -290,16 +290,16 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
       },
       {
         key: "growth",
-        name: "رشد",
+        name: "پایه",
         badge: "محبوب‌ترین",
-        price: "۲ میلیون",
+        price: "۱٬۹۸۰٬۰۰۰",
         pricePeriod: "تومان/ماهانه",
         billing: "monthly-yearly",
         description: "برای تیم‌های کوچکی که با AIoT شروع می‌کنند",
         cta: { label: "شروع کنید", variant: "primary", icon: "arrow", action: "panel" },
         features: [
           { label: "دستگاه متصل", value: "۵۰" },
-          { label: "نگهداری داده", value: "۳۰ روز" },
+          { label: "نگهداری داده", value: "۹۰ روز" },
           { label: "داشبورد", value: "۱۰" },
           { label: "اعضای تیم", value: "۵" },
           { label: "قواعد هشدار", value: "۵۰" },
@@ -310,14 +310,14 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
       },
       {
         key: "professional",
-        name: "حرفه‌ای",
-        price: "۸ میلیون",
+        name: "پرو",
+        price: "۴٬۹۸۰٬۰۰۰",
         pricePeriod: "تومان/ماهانه",
         billing: "monthly-yearly",
         description: "برای گسترش راهبردی عملیات صنعتی",
         cta: { label: "شروع کنید", variant: "secondary", icon: "arrow", action: "panel" },
         features: [
-          { label: "دستگاه متصل", value: "۵۰۰" },
+          { label: "دستگاه متصل", value: "۱۵۰" },
           { label: "نگهداری داده", value: "۱ سال" },
           { label: "داشبورد", value: "نامحدود" },
           { label: "اعضای تیم", value: "۲۵" },
@@ -425,7 +425,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         {
           question: "کدام پلن برای سازمان من مناسب است؟",
           answer:
-            "پلن رایگان برای ارزیابی مناسب است، رشد برای تیم‌های کوچکی که تازه با AIoT شروع می‌کنند و حرفه‌ای برای گسترش عملیات صنعتی. برای استقرارهای حیاتی دربارهٔ پلن سازمانی با ما صحبت کنید.",
+            "پلن رایگان برای ارزیابی مناسب است، پایه برای تیم‌های کوچکی که تازه با AIoT شروع می‌کنند و پرو برای گسترش عملیات صنعتی. برای استقرارهای حیاتی دربارهٔ پلن سازمانی با ما صحبت کنید.",
         },
         {
           question: "با بزرگ‌تر شدن استقرار می‌توانم پلن را ارتقا دهم؟",

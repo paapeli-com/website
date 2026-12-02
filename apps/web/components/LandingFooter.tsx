@@ -142,7 +142,9 @@ export const LandingFooter = () => {
             <Link href={localize("/")} className="flex items-center gap-1.5">
               <Image src={paapeliLogo} alt="Paapeli" width={30} height={30} className="dark:hidden" />
               <Image src={paapeliLogoOnDark} alt="Paapeli" width={30} height={30} className="hidden dark:block" />
-              <span className="font-poppins text-xl font-semibold text-foreground">Paapeli</span>
+              <span className={language === "fa" ? "font-vazirmatn text-xl font-semibold text-foreground" : "font-poppins text-xl font-semibold text-foreground"}>
+                {language === "fa" ? "پــــاپـــلـــی" : "Paapeli"}
+              </span>
             </Link>
             <p className="text-base text-muted-foreground rtl:text-sm">{copy.about}</p>
             <div className="flex items-center gap-4">

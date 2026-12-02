@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Activity, ArrowLeft, ArrowRight, BellRing, Check, Cpu, Gift, LogIn, Radio, Send, Sparkles } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, BellRing, Check, Cpu, Gift, LogIn, Radio, Send, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
+import { CountUp } from "@/components/CountUp";
 import { LandingFooter } from "@/components/LandingFooter";
 import { LandingNavbar } from "@/components/LandingNavbar";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,12 @@ export default function AiotChallengePage() {
   const [form, setForm] = useState({ name: "", email: "", device: "esp32", goal: "" });
   const [sending, setSending] = useState(false);
 
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  /* The address takes the section's #id too, so it can be copied and shared:
+     /aiot-challenge#early-access opens straight on the request form. */
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    window.history.replaceState(null, "", `#${id}`);
+  };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +107,7 @@ export default function AiotChallengePage() {
           <div className="container relative mx-auto grid items-center gap-10 px-4 py-16 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary">
-                <Sparkles className="h-4 w-4" />
+                <Trophy className="h-4 w-4" />
                 {copy.hero.eyebrow}
               </span>
               <h1 className="mb-5 text-4xl font-bold leading-tight md:text-5xl rtl:text-3xl rtl:leading-snug rtl:md:text-5xl">
@@ -115,7 +121,7 @@ export default function AiotChallengePage() {
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row">
-                <Button size="lg" className="h-12 px-7 text-base font-semibold" onClick={() => scrollTo("request")}>
+                <Button size="lg" className="h-12 px-7 text-base font-semibold" onClick={() => scrollTo("early-access")}>
                   {copy.hero.primary}
                   <Arrow className="h-5 w-5" />
                 </Button>
@@ -135,43 +141,23 @@ export default function AiotChallengePage() {
                 <Image src={board} alt="ESP32" priority sizes="(max-width: 1024px) 100vw, 520px" className="h-auto w-full object-cover" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0a1424]/70 via-transparent to-transparent" />
               </div>
-              {/* The "first data" chart card from the 20 Azar post, drawn rather than pasted. */}
-              <div className="absolute -bottom-6 start-4 end-4 rounded-2xl border border-white/15 bg-[#13213a]/95 p-4 shadow-xl backdrop-blur md:start-8 md:end-8">
-                <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className="font-semibold">{language === "fa" ? "اولین داده" : language === "ar" ? "أول بيانات" : "First data"}</span>
-                  <span className="flex items-center gap-1.5 text-xs text-white/60">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    {language === "fa" ? "دادهٔ نمونه" : language === "ar" ? "بيانات نموذجية" : "Sample data"}
-                  </span>
-                </div>
-                <svg viewBox="0 0 300 70" className="h-16 w-full" aria-hidden>
-                  <defs>
-                    <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(28 100% 50%)" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="hsl(28 100% 50%)" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 58 C30 56 45 60 70 52 S105 24 120 34 S150 50 170 36 S205 22 225 32 S260 18 280 12 L300 6 L300 70 L0 70 Z" fill="url(#fill)" />
-                  <path d="M0 58 C30 56 45 60 70 52 S105 24 120 34 S150 50 170 36 S205 22 225 32 S260 18 280 12 L300 6" fill="none" stroke="hsl(28 100% 55%)" strokeWidth="2.5" />
-                  <circle cx="300" cy="6" r="3.5" fill="hsl(28 100% 55%)" />
-                </svg>
-              </div>
+              <HeroChart language={language} />
             </div>
           </div>
           <div className="h-10" />
         </section>
 
         {/* ------------------------------ Rewards ------------------------------ */}
-        <section id="rewards" className="scroll-mt-20 bg-background py-16 md:py-20">
+        <section id="rewards" className="scroll-mt-16 bg-background py-16 md:py-20">
           <div className="container mx-auto px-4">
             <h2 className="mb-3 text-center text-3xl font-bold text-foreground rtl:text-2xl md:text-4xl rtl:md:text-3xl">
               {copy.rewards.heading}
             </h2>
             <p className="mb-10 text-center text-muted-foreground">{copy.rewards.subheading}</p>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-6 lg:grid-cols-2">
               <RewardCard tone="orange" icon={Gift} reward={copy.rewards.aiot} />
-              <RewardCard tone="teal" icon={Sparkles} reward={copy.rewards.inference} />
+              <RewardCard tone="teal" icon={Gift} reward={copy.rewards.inference} />
             </div>
           </div>
         </section>
@@ -216,7 +202,7 @@ export default function AiotChallengePage() {
         </section>
 
         {/* -------------------------------- Form ------------------------------- */}
-        <section id="request" className={cn("scroll-mt-20 py-16 text-white md:py-20", NAVY)}>
+        <section id="early-access" className={cn("scroll-mt-16 py-16 text-white md:py-20", NAVY)}>
           <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-2">
             <div>
               <h2 className="mb-4 text-3xl font-bold rtl:text-2xl md:text-4xl rtl:md:text-3xl">{copy.form.heading}</h2>
@@ -297,6 +283,65 @@ export default function AiotChallengePage() {
   );
 }
 
+const CHART_COPY = {
+  en: { title: "Motor temperature", measured: "Measured", forecast: "AI forecast", limit: "Alarm limit", alert: "Alarm before failure", now: "Now" },
+  fa: { title: "دمای موتور", measured: "اندازه‌گیری‌شده", forecast: "پیش‌بینی هوش مصنوعی", limit: "حد هشدار", alert: "هشدار پیش از خرابی", now: "اکنون" },
+  ar: { title: "حرارة المحرك", measured: "القياس", forecast: "توقع الذكاء الاصطناعي", limit: "حد الإنذار", alert: "إنذار قبل العطل", now: "الآن" },
+} as const;
+
+/* What the panel does with a reading: measure, forecast, warn. An
+   illustration, so it carries no figures that could pass for a real device's. */
+function HeroChart({ language }: { language: keyof typeof CHART_COPY }) {
+  const c = CHART_COPY[language] ?? CHART_COPY.en;
+  return (
+    <div className="absolute -bottom-6 start-4 end-4 rounded-2xl border border-white/15 bg-[#13213a]/95 p-4 shadow-xl backdrop-blur md:start-8 md:end-8">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-semibold">{c.title}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-300">
+          <BellRing className="h-3.5 w-3.5" />
+          {c.alert}
+        </span>
+      </div>
+      <svg viewBox="0 0 400 110" className="h-auto w-full" aria-hidden>
+        <defs>
+          <linearGradient id="heroFill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="hsl(28 100% 50%)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="hsl(28 100% 50%)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[20, 50, 80].map((y) => (
+          <line key={y} x1="0" x2="400" y1={y} y2={y} stroke="#fff" strokeOpacity="0.07" />
+        ))}
+        <line x1="0" x2="400" y1="32" y2="32" stroke="#f87171" strokeWidth="1.5" strokeDasharray="5 4" />
+        <line x1="250" x2="250" y1="6" y2="106" stroke="#fff" strokeOpacity="0.25" />
+        <path d="M0 88 C25 84 40 92 65 86 S105 78 125 82 S165 70 185 73 S225 62 250 58 L250 106 L0 106 Z" fill="url(#heroFill)" />
+        <path d="M0 88 C25 84 40 92 65 86 S105 78 125 82 S165 70 185 73 S225 62 250 58" fill="none" stroke="hsl(28 100% 55%)" strokeWidth="2.5" />
+        <path d="M250 58 C285 52 315 40 335 32 S375 16 396 12" fill="none" stroke="#7fe3cf" strokeWidth="2.5" strokeDasharray="6 5" />
+        <circle cx="250" cy="58" r="4" fill="hsl(28 100% 55%)" />
+        <circle cx="335" cy="32" r="9" fill="#f87171" fillOpacity="0.25" />
+        <circle cx="335" cy="32" r="4" fill="#f87171" />
+        <text x="256" y="102" fill="#fff" fillOpacity="0.6" fontSize="11" textAnchor={language === "en" ? "start" : "end"} direction={language === "en" ? "ltr" : "rtl"}>
+          {c.now}
+        </text>
+      </svg>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
+        <Legend className="bg-[hsl(28_100%_55%)]" text={c.measured} />
+        <Legend className="bg-[#7fe3cf]" text={c.forecast} />
+        <Legend className="bg-red-400" text={c.limit} />
+      </div>
+    </div>
+  );
+}
+
+function Legend({ className, text }: { className: string; text: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className={cn("h-1 w-4 rounded-full", className)} />
+      {text}
+    </span>
+  );
+}
+
 const TONES = {
   orange: {
     pill: "border-[#c56a2a]/70 bg-[#3a2a22] text-white",
@@ -337,9 +382,19 @@ function RewardCard({
         <Icon className="h-3.5 w-3.5" />
         {reward.stage}
       </span>
-      <p className={cn("text-6xl font-extrabold leading-none md:text-7xl", t.value)}>{reward.value}</p>
+      <p className={cn("text-6xl font-extrabold leading-none md:text-7xl", t.value)}><CountUp value={reward.value} /></p>
       <h3 className="mt-3 text-xl font-bold md:text-2xl">{reward.title}</h3>
       <p className="mt-1 text-sm text-white/70">{reward.terms}</p>
+
+      {reward.worth && (
+        <div className={cn("mt-5 rounded-2xl border p-4", t.pill)}>
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-sm text-white/80">{reward.worth.label}</span>
+            <span className={cn("text-2xl font-extrabold", t.value)}>{reward.worth.amount}</span>
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-white/70">{reward.worth.note}</p>
+        </div>
+      )}
 
       <div className="mt-6 rounded-2xl bg-black/20 p-4">
         <p className="mb-1.5 text-sm font-bold">{reward.whatHeading}</p>
@@ -353,6 +408,20 @@ function RewardCard({
           ))}
         </ul>
       </div>
+
+      {reward.ai && (
+        <div className="mt-4 rounded-2xl bg-black/20 p-4">
+          <p className="mb-3 text-sm font-bold">{reward.ai.heading}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {reward.ai.items.map((item) => (
+              <div key={item.title} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                <p className={cn("text-sm font-bold", t.value)}>{item.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/75">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </article>
   );
 }

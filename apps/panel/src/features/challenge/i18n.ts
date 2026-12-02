@@ -17,9 +17,9 @@ const fa: Record<string, string> = {
   "Send your device's data, build a dashboard and complete the AIoT challenge step by step.":
     "داده دستگاهت را بفرست، داشبورد خودت را بساز و چالش AIoT را مرحله‌به‌مرحله کامل کن.",
   "Your rewards": "جایزه‌هایت",
-  "80% off the AIoT Basic package": "٪۸۰ تخفیف بسته پایه AIoT",
+  "80% off AIoT packages for 3 months": "۸۰٪ تخفیف سه‌ماههٔ بسته‌های AIoT",
   "50% off AI Inference for 3 months": "٪۵۰ تخفیف سه‌ماههٔ محصول AI Inference",
-  "At 60 points. Your first purchase, usable for 14 days.": "در ۶۰ امتیاز. روی اولین خرید، با ۱۴ روز مهلت.",
+  "Worth up to 11,952,000 Toman: three months of the Pro package.": "ارزش تا ۱۱٬۹۵۲٬۰۰۰ تومان، برای سه ماه بستهٔ پرو.",
   "At 120 points. Every AI Inference purchase for 3 months, no cap on winners.":
     "در ۱۲۰ امتیاز. همه خریدهای AI Inference تا ۳ ماه، بدون سقف تعداد برنده.",
   "I have a real device": "دستگاه واقعی دارم",
@@ -51,7 +51,7 @@ const fa: Record<string, string> = {
   "Verify your phone number": "تأیید شماره موبایل",
   "A verified phone number is needed for the code. One code per phone number.":
     "برای دریافت کد شماره موبایل تأییدشده لازم است. هر شماره یک کد.",
-  "Buy the Basic package": "خرید بسته پایه",
+  "Choose an AIoT package": "انتخاب بستهٔ AIoT",
   "Valid until {date}": "معتبر تا {date}",
   "Your code is saved. It becomes usable when AI Inference packages go on sale, and lasts 3 months from then.":
     "کدت ثبت شد. با شروع فروش بسته‌های AI Inference فعال می‌شود و از همان روز سه ماه اعتبار دارد.",
@@ -80,7 +80,7 @@ const fa: Record<string, string> = {
   "Code received": "کد دریافت شد",
   // Rewards reached, virtual upgrade, points labels
   "{points} points": "{points} امتیاز",
-  "Congratulations! You have won 80% off the AIoT product's Basic package.": "تبریک! شما برندهٔ ٪۸۰ تخفیف روی بستهٔ پایهٔ محصول AIoT شدید.",
+  "Congratulations! You have won 80% off AIoT packages for 3 months.": "تبریک! شما برندهٔ ۸۰٪ تخفیف سه‌ماههٔ بسته‌های محصول AIoT شدید.",
   "Congratulations! You have won 50% off AI Inference for 3 months.": "تبریک! شما برندهٔ ٪۵۰ تخفیف سه‌ماههٔ محصول AI Inference شدید.",
   "Verify your mobile number to receive the code.": "برای دریافت کد، شماره موبایل خود را تأیید کنید.",
   "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "هر پنج قدم با دستگاه مجازی و با نیمی از امتیاز انجام شده‌اند. یک دستگاه واقعی اضافه کنید و قدم‌ها را با آن تکرار کنید: هر قدمی که تکرار کنید امتیاز کامل می‌گیرد، تا ۱۲۰.",
@@ -89,7 +89,7 @@ const fa: Record<string, string> = {
 
   // Reward stages and codes
   "{points}-point stage": "مرحلهٔ {points} امتیازی",
-  "Reach 60 points and buy your first AIoT Basic package at 80% off. The code is yours for 14 days.": "به ۶۰ امتیاز برسید و اولین بستهٔ پایهٔ AIoT را با ۸۰٪ تخفیف بخرید. کد تا ۱۴ روز برای شماست.",
+  "Reach 60 points and buy any AIoT package at 80% off, for three months in a row.": "به ۶۰ امتیاز برسید و هر بستهٔ AIoT را که بخواهید، تا سه ماه پشت سر هم با ۸۰٪ تخفیف بخرید.",
   "Finish all five steps with a real device and every AI Inference package you buy for three months is half price.": "هر پنج مرحله را با دستگاه واقعی کامل کنید تا هر بستهٔ AI Inference که سه ماه آینده می‌خرید نصف قیمت باشد.",
   "Your discount code": "کد تخفیف شما",
   "Copy": "کپی",
@@ -119,9 +119,9 @@ const ar: Record<string, string> = {
   "Send your device's data, build a dashboard and complete the AIoT challenge step by step.":
     "أرسل بيانات جهازك، وابنِ لوحة معلوماتك، وأكمل تحدي AIoT خطوة بخطوة.",
   "Your rewards": "جوائزك",
-  "80% off the AIoT Basic package": "خصم ٨٠٪ على باقة AIoT الأساسية",
+  "80% off AIoT packages for 3 months": "خصم ٨٠٪ على باقات AIoT لثلاثة أشهر",
   "50% off AI Inference for 3 months": "خصم ٥٠٪ على منتج AI Inference لمدة ٣ أشهر",
-  "At 60 points. Your first purchase, usable for 14 days.": "عند ٦٠ نقطة. على أول شراء، صالح لمدة ١٤ يوماً.",
+  "Worth up to 11,952,000 Toman: three months of the Pro package.": "بقيمة تصل إلى ١١٬٩٥٢٬٠٠٠ تومان، لثلاثة أشهر من باقة Pro.",
   "At 120 points. Every AI Inference purchase for 3 months, no cap on winners.":
     "عند ١٢٠ نقطة. كل مشتريات AI Inference لمدة ٣ أشهر، دون حد لعدد الفائزين.",
   "I have a real device": "لدي جهاز حقيقي",
@@ -153,7 +153,7 @@ const ar: Record<string, string> = {
   "Verify your phone number": "تأكيد رقم الجوال",
   "A verified phone number is needed for the code. One code per phone number.":
     "يلزم رقم جوال مؤكد للحصول على الرمز. رمز واحد لكل رقم.",
-  "Buy the Basic package": "شراء الباقة الأساسية",
+  "Choose an AIoT package": "اختيار باقة AIoT",
   "Valid until {date}": "صالح حتى {date}",
   "Your code is saved. It becomes usable when AI Inference packages go on sale, and lasts 3 months from then.":
     "تم حفظ رمزك. يصبح صالحاً عند بدء بيع باقات AI Inference ويستمر ٣ أشهر من ذلك اليوم.",
@@ -182,7 +182,7 @@ const ar: Record<string, string> = {
   "Code received": "تم استلام الرمز",
   // Rewards reached, virtual upgrade, points labels
   "{points} points": "{points} نقطة",
-  "Congratulations! You have won 80% off the AIoT product's Basic package.": "تهانينا! لقد ربحت خصم ٪٨٠ على الباقة الأساسية لمنتج AIoT.",
+  "Congratulations! You have won 80% off AIoT packages for 3 months.": "تهانينا! لقد ربحت خصم ٨٠٪ على باقات AIoT لثلاثة أشهر.",
   "Congratulations! You have won 50% off AI Inference for 3 months.": "تهانينا! لقد ربحت خصم ٪٥٠ على AI Inference لمدة ٣ أشهر.",
   "Verify your mobile number to receive the code.": "أكّد رقم جوالك لتحصل على الرمز.",
   "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "أُنجزت الخطوات الخمس بجهاز افتراضي وبنصف النقاط. أضف جهازاً حقيقياً وكرّر الخطوات به: كل خطوة تكرّرها تحصل على نقاطها كاملة، حتى ١٢٠.",
@@ -191,7 +191,7 @@ const ar: Record<string, string> = {
 
   // Reward stages and codes
   "{points}-point stage": "مرحلة {points} نقطة",
-  "Reach 60 points and buy your first AIoT Basic package at 80% off. The code is yours for 14 days.": "اجمع ٦٠ نقطة واشترِ أول باقة أساسية من AIoT بخصم ٨٠٪. الرمز لك لمدة ١٤ يوماً.",
+  "Reach 60 points and buy any AIoT package at 80% off, for three months in a row.": "اجمع ٦٠ نقطة واشترِ أي باقة AIoT بخصم ٨٠٪ لثلاثة أشهر متتالية.",
   "Finish all five steps with a real device and every AI Inference package you buy for three months is half price.": "أكمل الخطوات الخمس بجهاز حقيقي لتشتري كل باقات AI Inference بنصف السعر طوال ثلاثة أشهر.",
   "Your discount code": "رمز الخصم",
   "Copy": "نسخ",
