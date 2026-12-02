@@ -5180,6 +5180,29 @@
         }
       }
     },
+    "/api/v1/aiot/alarms/{workspaceId}/{productKey}/{alarmId}": {
+      "delete": {
+        "tags": ["Alarms"],
+        "summary": "Delete an alarm",
+        "description": "Deletes an alarm and leaves it out of the alarm lists and the\nalarm analytics. The device activity timeline keeps the alarm's\nhistory and records an ALARM_DELETED entry with who deleted it.\nIf the alarm's condition still holds, the rule raises a new\nalarm. An alarm whose device was removed can be deleted too.\n",
+        "operationId": "deleteAlarm",
+        "parameters": [
+          {
+            "name": "alarmId",
+            "in": "path",
+            "description": "Alarm ID returned by the alarm list endpoint",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f7da8e2b-bca7-41d4-afb7-6519933a98ee"
+          }
+        ],
+        "responses": {
+          "204": { "description": "Alarm deleted" },
+          "403": { "description": "ADMINISTER product access required" },
+          "404": { "description": "Alarm not found in this workspace product" }
+        }
+      }
+    },
     "/api/v1/aiot/alarms/{workspaceId}/{productKey}/clear/{alarmId}/device/{deviceId}": {
       "post": {
         "tags": ["Alarms"],
@@ -10512,6 +10535,7 @@
               "ALARM_TRIGGERED",
               "ALARM_ACKNOWLEDGED",
               "ALARM_CLEARED",
+              "ALARM_DELETED",
               "FIRMWARE_UPDATE_STARTED",
               "FIRMWARE_UPDATED",
               "FIRMWARE_UPDATE_FAILED"

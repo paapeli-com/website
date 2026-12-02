@@ -289,6 +289,10 @@ export const alarmService = {
         );
         return data;
     },
+    /** Delete an alarm. Needs administer access. Its activity history stays. */
+    async deleteAlarm(workspaceId: string, productKey: string, alarmId: string): Promise<void> {
+        await napiHttpHandler.del(`/api/v1/aiot/alarms/${workspaceId}/${productKey}/${alarmId}`);
+    },
     /** Clear (resolve) an alarm. */
     async clearAlarm(
         workspaceId: string,

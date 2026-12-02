@@ -38,7 +38,11 @@ import { LoadingOverlay } from "@/shared/components/LoadingOverlay";
 import { KpiSection } from "@/features/factory/components/panel/KpiSection";
 import { useGetWorkspaceAlarmsQuery, type WorkspaceAlarmItem } from "@paapeli/api";
 import { alarmStateOf } from "@/shared/lib/alarmStatus";
-import { useAlarmActions, type AlarmAction } from "@/shared/hooks/useAlarmActions";
+import { useAlarmActions, type AlarmAction, type BulkAlarmAction } from "@/shared/hooks/useAlarmActions";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/features/factory/components/ui/alert-dialog";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey } from "@/features/factory/lib/product";
 import { useToast } from "@/features/factory/hooks/use-toast";
@@ -333,6 +337,32 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
   const currentPage = Math.min(page, totalPages);
   const paged = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  /* An action reaches only what the list shows under its filters, never a row
+     ticked earlier and since filtered away. Each action takes the alarms it
+     applies to: an acknowledged one is not acknowledged again. */
+  const selectedAlerts = useMemo(() => {
+    const ids = new Set(selected);
+    return filtered.filter(a => ids.has(a.id));
+  }, [filtered, selected]);
+  const ackable = selectedAlerts.filter(a => a.status === "active" || a.status === "escalated");
+  const clearable = selectedAlerts.filter(a => a.status !== "resolved" && a.status !== "archived");
+  const pageSelected = paged.length > 0 && paged.every(a => selected.includes(a.id));
+  const [deleting, setDeleting] = useState<Alert[] | null>(null);
+  const fill = (key: string, n: number) => tt(key).replace("{n}", formatNumber(n));
+
+  const runBulk = async (kind: BulkAlarmAction, targets: Alert[]) => {
+    if (!workspaceId || targets.length === 0) return;
+    const { done, failedIds, firstError } = await alarmActions.runMany(kind, targets);
+    // What failed stays ticked, ready to be tried again.
+    setSelected(failedIds);
+    if (done > 0) {
+      toast({ title: fill(kind === "ack" ? "alarmsBulkAcked" : kind === "clear" ? "alarmsBulkCleared" : "alarmsBulkDeleted", done) });
+    }
+    if (failedIds.length > 0) {
+      toast({ title: fill("alarmsBulkFailed", failedIds.length), description: apiErrorMessage(firstError, tt("error")), variant: "destructive" });
+    }
+  };
+
   const toggleAll = (checked: boolean) => {
     setSelected(checked ? paged.map(a => a.id) : []);
   };
@@ -466,9 +496,11 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
         };
         const actionItems: ActionItem[] = [
           { key: "export", label: tt("export"), icon: Download, onSelect: handleExport },
+          { key: "ack", label: tt("alertAcknowledge"), icon: CheckCircle2, disabled: alarmActions.bulkBusy || ackable.length === 0, onSelect: () => void runBulk("ack", ackable) },
+          { key: "clear", label: tt("clearAlarm"), icon: BellOff, disabled: alarmActions.bulkBusy || clearable.length === 0, onSelect: () => void runBulk("clear", clearable) },
           { key: "bulkAssign", label: tt("bulkAssign"), icon: UserPlus, comingSoon: true },
           { key: "archive", label: tt("archive"), icon: Archive, comingSoon: true },
-          { key: "delete", label: tt("delete"), icon: Trash2, destructive: true, comingSoon: true },
+          { key: "delete", label: tt("delete"), icon: Trash2, destructive: true, disabled: alarmActions.bulkBusy || selectedAlerts.length === 0, onSelect: () => setDeleting(selectedAlerts) },
         ];
         return (
           <ListToolbar
@@ -479,22 +511,36 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
             filter={{ fields: filterFields, activeCount: activeFilterCount, onClear: () => { setSeverity("all"); setLocation("all"); setAssignee("all"); setStatusFilter("all"); setPage(1); } }}
             sort={{ options: sortOptions, value: sortKey, onChange: setSortKey }}
             actions={actionItems}
-            selectionCount={selected.length}
+            selectionCount={selectedAlerts.length}
           />
         );
       })()}
 
 
+      {/* The header box ticks one page. This offers the rest of the list. */}
+      {pageSelected && filtered.length > paged.length && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+          <span className="text-muted-foreground">{fill("alarmsSelectedCount", selectedAlerts.length)}</span>
+          <button
+            type="button"
+            className="font-medium text-primary hover:underline"
+            onClick={() => setSelected(selectedAlerts.length === filtered.length ? [] : filtered.map(a => a.id))}
+          >
+            {selectedAlerts.length === filtered.length ? tt("alarmsClearSelection") : fill("alarmsSelectAll", filtered.length)}
+          </button>
+        </div>
+      )}
+
       {/* Table */}
       <div className="relative rounded-lg border bg-card overflow-hidden text-sm [&_th]:text-xs [&_td]:text-sm [&_th]:h-10 [&_td]:p-3">
-        {pageLoad.status === "loading" && <LoadingOverlay className="items-center pt-0" />}
+        {(pageLoad.status === "loading" || alarmActions.bulkBusy) && <LoadingOverlay className="items-center pt-0" />}
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
               <TableHead className="w-10 px-2">
                 <div className="flex justify-center">
                   <Checkbox
-                    checked={paged.length > 0 && paged.every(a => selected.includes(a.id))}
+                    checked={pageSelected}
                     onCheckedChange={(c) => toggleAll(!!c)}
                   />
                 </div>
@@ -654,6 +700,9 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
                           <DropdownMenuItem>
                             <UserPlus className="h-4 w-4 me-2" />{tt("alertAssign")}
                           </DropdownMenuItem>
+                          <DropdownMenuItem className="text-destructive focus:text-destructive" disabled={alarmActions.bulkBusy} onClick={() => setDeleting([a])}>
+                            <Trash2 className="h-4 w-4 me-2" />{tt("delete")}
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -686,6 +735,24 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
 
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!deleting} onOpenChange={(o) => { if (!o) setDeleting(null); }}>
+        <AlertDialogContent dir={isRTL ? "rtl" : "ltr"}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{fill("alarmsDeleteTitle", deleting?.length ?? 0)}</AlertDialogTitle>
+            <AlertDialogDescription>{tt("alarmsDeleteDesc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tt("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (deleting) void runBulk("delete", deleting); }}
+            >
+              {tt("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Detail side panel */}
       <Sheet open={!!opened} onOpenChange={(o) => !o && setOpenId(null)}>

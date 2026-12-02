@@ -21,6 +21,7 @@ export type DeviceActivityType =
     | 'ALARM_TRIGGERED'
     | 'ALARM_ACKNOWLEDGED'
     | 'ALARM_CLEARED'
+    | 'ALARM_DELETED'
     | 'FIRMWARE_UPDATE_STARTED'
     | 'FIRMWARE_UPDATED'
     | 'FIRMWARE_UPDATE_FAILED';
