@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@/shared/lib/toast";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Bell, ClipboardList, UserPlus } from "lucide-react";
+import { AlertTriangle, Bell, CheckCheck, ClipboardList, UserPlus, X } from "lucide-react";
 import {
   aiService,
   notificationService,
@@ -275,8 +275,15 @@ export function NotificationsMenu() {
     const onPointerDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   const items = tab === "all" ? notifications : notifications.filter((n) => n.category === tab);
@@ -336,22 +343,39 @@ export function NotificationsMenu() {
       </button>
 
       {open && (
-        <div data-uniform-type className="absolute z-50 mt-2 w-[400px] text-sm max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-border bg-popover shadow-lg ltr:right-0 rtl:left-0">
+        /* Set off from the bell's edge so the caret points at the bell; on a
+           phone it spans the screen under the header and has no caret. */
+        <div
+          data-uniform-type
+          role="dialog"
+          aria-label={t("Notifications")}
+          className="fixed inset-x-3 top-16 z-50 rounded-2xl border border-border bg-popover text-sm shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:mt-3 sm:w-[400px] sm:ltr:-right-28 sm:rtl:-left-28"
+        >
+          <span
+            aria-hidden
+            className="absolute -top-[7px] hidden size-3 rotate-45 border-l border-t border-border bg-popover sm:block ltr:right-[124px] rtl:left-[124px]"
+          />
+
           <div className="flex items-center justify-between px-4 pb-3 pt-4">
-            <h3 className="text-sm font-semibold text-foreground">{t("Notifications")}</h3>
-            <button onClick={handleMarkAllRead} className="text-xs font-medium text-primary hover:underline">
-              {t("Mark all read")}
+            <h3 className="text-base font-bold text-foreground">{t("Notifications")}</h3>
+            <button
+              onClick={() => setOpen(false)}
+              aria-label={t("Close")}
+              className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-4" />
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 whitespace-nowrap border-b border-border px-4 pb-3">
+          <div className="mx-4 flex items-center gap-1 overflow-x-auto whitespace-nowrap rounded-xl bg-muted p-1">
             {TABS.map((item) => (
               <button
                 key={item.key}
                 onClick={() => setTab(item.key)}
+                aria-pressed={tab === item.key}
                 className={cn(
-                  "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-                  tab === item.key ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
+                  "flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
+                  tab === item.key ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {t(item.label)}
@@ -359,9 +383,9 @@ export function NotificationsMenu() {
             ))}
           </div>
 
-          <div className="max-h-96 overflow-y-auto">
+          <div className="mt-2 max-h-80 overflow-y-auto px-4">
             {items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+              <p className="py-8 text-center text-xs text-muted-foreground">
                 {t(loading ? "Loading…" : "Nothing here yet.")}
               </p>
             ) : (
@@ -370,27 +394,40 @@ export function NotificationsMenu() {
                   key={n.id}
                   onClick={n.productKey || n.invitation ? () => handleOpen(n) : undefined}
                   className={cn(
-                    "flex items-start gap-3 border-b border-border px-4 py-3 last:border-b-0",
+                    "flex items-center gap-3 border-b border-border py-3 last:border-b-0",
                     (n.productKey || n.invitation) && "cursor-pointer hover:bg-muted/40",
-                    n.unread && "bg-primary/5",
                   )}
                 >
-                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", TONE_STYLES[n.tone])}>
+                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", TONE_STYLES[n.tone])}>
                     {n.invitation ? <UserPlus className="size-4" /> : n.category === "workOrder" ? <ClipboardList className="size-4" /> : <AlertTriangle className="size-4" />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    {/* Alarm, device and work-order names come from the server — not translatable. */}
-                    <p className={cn("text-sm text-foreground", n.unread ? "font-semibold" : "font-normal")}>{n.title}</p>
+                    {/* Alarm, device and work-order names come from the server, so
+                        they are not translated, and each keeps its own direction. */}
+                    <p className="text-sm font-medium text-foreground"><bdi>{n.title}</bdi></p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {[n.source, n.time].filter(Boolean).join(" · ")}
+                      {n.source && <bdi>{n.source}</bdi>}
+                      {n.source && n.time && " · "}
+                      {n.time && <bdi>{n.time}</bdi>}
                     </p>
                   </div>
                   {n.unread && (
-                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t("Unread")} />
+                    <span className="size-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t("Unread")} />
                   )}
                 </div>
               ))
             )}
+          </div>
+
+          <div className="mx-4 flex border-t border-border py-3">
+            <button
+              onClick={handleMarkAllRead}
+              disabled={!hasUnread}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
+            >
+              <CheckCheck className="size-4" />
+              {t("Mark all read")}
+            </button>
           </div>
         </div>
       )}
