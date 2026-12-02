@@ -243,7 +243,7 @@ const COPY = {
     navSolution: "راهکارها",
     navEcosystem: "اکوسیستم",
     navResources: "منابع",
-    navPricing: "قیمت‌گذاری",
+    navPricing: "تعرفه‌ها",
     dashboard: "داشبورد",
     toggleMenu: "تغییر منو",
   },

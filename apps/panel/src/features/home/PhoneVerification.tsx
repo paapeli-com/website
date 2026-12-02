@@ -103,7 +103,7 @@ export function PhoneVerification({
       setPending(sent);
       setCode("");
       setNow(Date.now());
-      toast.success(fill(t("Code sent to {phone}."), { phone: sent.phone }));
+      toast.success(fill(t("Code sent to {phone}."), { phone: `\u2066${sent.phone}\u2069` }));
     } catch (error) {
       const problem = apiProblem(error);
       if (problem.code === "ALREADY_VERIFIED") return;

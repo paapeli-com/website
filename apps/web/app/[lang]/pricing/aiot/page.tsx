@@ -57,7 +57,7 @@ const PlanCard = ({ plan, language }: { plan: Plan; language: string }) => {
 
       {/* The panel lives on another origin, so it is a plain <a>. */}
       <a
-        href={toPanel ? PANEL_URL : contactHref(language, "pricing")}
+        href={plan.checkout ? `${PANEL_URL}/CloudManagement/checkout?plan=${plan.checkout}` : toPanel ? PANEL_URL : contactHref(language, "pricing")}
         target={toPanel ? "_blank" : undefined}
         rel={toPanel ? "noopener noreferrer" : undefined}
         className={cn(

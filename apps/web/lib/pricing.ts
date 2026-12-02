@@ -33,6 +33,9 @@ export type Plan = {
     /** "panel" opens the dashboard, "contact" the sales form. */
     action: "panel" | "contact";
   };
+  /** Opens the panel's checkout on this plan. Set where the plan can be paid for
+      online: in Toman, through Iran Kish. */
+  checkout?: "basic" | "pro";
   /** The two capacities the card itself names. */
   highlights: [string, string];
 };
@@ -222,6 +225,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         period: "در ماه",
         description: "برای تیم‌هایی که با AIoT شروع می‌کنند",
         cta: { label: "انتخاب پایه", primary: true, action: "panel" },
+        checkout: "basic",
         highlights: ["۵۰ دستگاه متصل", "۹۰ روز نگهداری داده"],
       },
       {
@@ -232,6 +236,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         period: "در ماه",
         description: "برای گسترش عملیات صنعتی",
         cta: { label: "انتخاب پرو", action: "panel" },
+        checkout: "pro",
         highlights: ["۱۵۰ دستگاه متصل", "۱ سال نگهداری داده"],
       },
       {

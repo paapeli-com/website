@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Blocks, Boxes, ChevronDown, ChevronRight, LayoutTemplate, Menu, Sparkles, X, type LucideIcon } from "lucide-react";
+import { Blocks, Boxes, ChevronDown, ChevronRight, LayoutTemplate, Menu, Moon, Sparkles, Sun, X, type LucideIcon } from "lucide-react";
+import { useTheme } from "@paapeli/brand/theme";
 import { cn } from "@/shared/lib/utils";
 import { APP_LANGUAGES, setAppLanguage, useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useCopy, type LoginCopy } from "./copy";
@@ -29,6 +30,9 @@ const PANEL_URL = "/";
 
 type Lang = "en" | "fa" | "ar";
 type MenuItem = { id: string; href: string; isNew?: boolean };
+
+/* The site opens its own pages in place and everything else beside it. */
+const target = (href: string) => (href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" });
 type MenuKey = "Products" | "Solution" | "Ecosystem" | "Resources";
 
 /* Site routes start with "/"; anything else is a full URL. */
@@ -198,7 +202,7 @@ const NAV_ITEMS: Array<{ key: keyof LoginCopy; menu?: MenuKey; href?: string }> 
 const PaapeliMark = () => (
   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden>
     <path d="M3 7C3 4.79086 4.79086 3 7 3C9.20914 3 11 4.79086 11 7C11 9.20914 9.20914 11 7 11C4.79086 11 3 9.20914 3 7Z" fill="#FF7900" />
-    <path d="M17 3C19.2091 3 21 4.79086 21 7C21 8.94683 19.6088 10.5671 17.7666 10.9248L14.6015 11.774C13.2218 12.1441 12.1443 13.2219 11.7744 14.6016L10.9238 17.7744C10.5631 19.6128 8.94411 21 7 21C4.79086 21 3 19.2091 3 17C3 15.0613 4.37913 13.4438 6.20996 13.0771L9.39678 12.2227C10.7763 11.8528 11.854 10.7754 12.2242 9.39594L13.0742 6.22852C13.4337 4.38852 15.0548 3 17 3Z" fill="#111111" />
+    <path className="fill-[#111111] dark:fill-white" d="M17 3C19.2091 3 21 4.79086 21 7C21 8.94683 19.6088 10.5671 17.7666 10.9248L14.6015 11.774C13.2218 12.1441 12.1443 13.2219 11.7744 14.6016L10.9238 17.7744C10.5631 19.6128 8.94411 21 7 21C4.79086 21 3 19.2091 3 17C3 15.0613 4.37913 13.4438 6.20996 13.0771L9.39678 12.2227C10.7763 11.8528 11.854 10.7754 12.2242 9.39594L13.0742 6.22852C13.4337 4.38852 15.0548 3 17 3Z" />
   </svg>
 );
 
@@ -208,9 +212,8 @@ function MegaMenuItem({ item }: { item: MenuItem }) {
   return (
     <a
       href={hrefFor(item.href, lang)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex w-full flex-col gap-1 rounded-lg border border-transparent p-3 transition-colors hover:border-[#ffcda1] hover:bg-[#fff7f0]"
+      {...target(item.href)}
+      className="group flex w-full flex-col gap-1 rounded-lg border border-transparent p-3 transition-colors hover:border-[#ffcda1] hover:bg-[#fff7f0] dark:hover:border-primary/30 dark:hover:bg-primary/10"
     >
       <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
         {copy.title}
@@ -221,7 +224,7 @@ function MegaMenuItem({ item }: { item: MenuItem }) {
           </span>
         )}
       </p>
-      <p className="text-[13px] leading-snug text-muted-foreground">{copy.description}</p>
+      <p className="text-[13px] leading-snug text-muted-foreground rtl:text-[12px]">{copy.description}</p>
     </a>
   );
 }
@@ -232,18 +235,17 @@ function PromoCard({ menuKey }: { menuKey: MenuKey }) {
   const { href, icon: Icon } = PROMO[menuKey];
   return (
     <aside className="hidden w-[280px] shrink-0 self-stretch xl:block">
-      <div className="flex h-full flex-col items-start gap-4 rounded-xl border border-[#e5e7eb] bg-[#fbfcfd] p-6">
-        <span className="flex size-11 items-center justify-center rounded-xl bg-[#fff1e6]">
+      <div className="flex h-full flex-col items-start gap-4 rounded-xl border border-[#e5e7eb] bg-[#fbfcfd] p-6 dark:border-border dark:bg-background">
+        <span className="flex size-11 items-center justify-center rounded-xl bg-[#fff1e6] dark:bg-primary/10">
           <Icon className="size-5 text-primary" />
         </span>
         <div className="flex flex-col gap-2">
           <p className="text-base font-semibold leading-snug text-foreground">{copy.title}</p>
-          <p className="text-[13px] leading-snug text-muted-foreground">{copy.description}</p>
+          <p className="text-[13px] leading-snug text-muted-foreground rtl:text-[12px]">{copy.description}</p>
         </div>
         <a
           href={hrefFor(href, lang)}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...target(href)}
           className="mt-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-primary px-4 text-[13px] font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {copy.cta}
@@ -274,15 +276,15 @@ function MegaMenuDropdown({ openMenu }: { openMenu: MenuKey | null }) {
       aria-hidden={!openMenu}
       style={{ height: openMenu ? height : 0 }}
       className={cn(
-        "absolute inset-x-0 top-full overflow-hidden bg-white transition-[height,opacity] duration-300 ease-out",
+        "absolute inset-x-0 top-full overflow-hidden bg-white transition-[height,opacity] dark:bg-card duration-300 ease-out",
         openMenu
-          ? "border-b border-[#e5e7eb] opacity-100 shadow-[0px_4px_6px_-4px_rgba(29,41,61,0.1),0px_10px_15px_-3px_rgba(29,41,61,0.1)]"
+          ? "opacity-100 shadow-[0px_4px_6px_-4px_rgba(29,41,61,0.1),0px_10px_15px_-3px_rgba(29,41,61,0.1)]"
           : "pointer-events-none opacity-0",
       )}
     >
       <div ref={contentRef}>
         {displayed && (
-          <div className="mx-auto w-full max-w-[1280px] px-6 py-9">
+          <div key={displayed} className="mx-auto w-full duration-200 animate-in fade-in max-w-[1280px] px-6 py-9">
             <div className="flex items-start gap-12">
               {MENUS[displayed].map((col, i) => (
                 <div key={i} className="flex flex-1 flex-col gap-3">
@@ -317,14 +319,14 @@ function LanguageMenu() {
         <span className="whitespace-nowrap">{current.label}</span>
         <ChevronDown className="size-[18px] transition-transform group-hover:rotate-180" />
       </button>
-      <div className="invisible absolute end-0 top-full z-50 mt-2 w-44 rounded-lg border border-[#e5e7eb] bg-white py-1 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+      <div className="invisible absolute end-0 top-full z-50 mt-2 w-44 rounded-lg border border-[#e5e7eb] bg-white py-1 opacity-0 dark:border-border dark:bg-card shadow-lg transition-all group-hover:visible group-hover:opacity-100">
         {APP_LANGUAGES.map((lang) => (
           <button
             key={lang.code}
             type="button"
             onClick={() => setAppLanguage(lang.code)}
             className={cn(
-              "flex w-full items-center gap-2 px-4 py-2 text-start text-sm transition-colors hover:bg-[#f9fafb]",
+              "flex w-full items-center gap-2 px-4 py-2 text-start text-sm transition-colors hover:bg-[#f9fafb] dark:hover:bg-background",
               lang.code === language ? "font-medium text-primary" : "text-muted-foreground",
             )}
           >
@@ -336,6 +338,23 @@ function LanguageMenu() {
   );
 }
 
+const THEME_LABEL: Record<Lang, string> = { en: "Toggle dark mode", fa: "حالت تیره و روشن", ar: "الوضع الداكن والفاتح" };
+
+function ThemeToggle({ label }: { label: string }) {
+  const { dark, toggle } = useTheme();
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+    >
+      {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+    </button>
+  );
+}
+
 export function SiteNav() {
   const copy = useCopy();
   const lang = asLang(useAppLanguage());
@@ -343,14 +362,16 @@ export function SiteNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
+    /* data-site-nav: the site's sizes, see index.css. */
     <header
+      data-site-nav
       onMouseLeave={() => setOpenMenu(null)}
-      className="sticky top-0 z-50 w-full border-b border-[#e5e7eb] bg-white"
+      className="sticky top-0 z-50 w-full bg-white transition-colors duration-300 dark:bg-card"
     >
       <div className="mx-auto flex w-full max-w-[1280px] items-center gap-8 px-6 py-3">
         <a href={hrefFor("/", lang)} className="flex shrink-0 items-center gap-1.5">
           <PaapeliMark />
-          <span className="text-xl font-semibold text-foreground">{BRAND[lang]}</span>
+          <span className={cn("text-xl font-semibold text-foreground", lang === "fa" ? "font-vazirmatn" : "font-poppins")}>{BRAND[lang]}</span>
         </a>
 
         <nav className="hidden flex-1 items-center gap-6 lg:flex">
@@ -391,16 +412,19 @@ export function SiteNav() {
             {copy.dashboard}
           </a>
 
-          <div className="hidden h-5 w-px bg-[#e5e7eb] lg:block" />
+          <div className="hidden h-5 w-px bg-[#e5e7eb] dark:bg-muted lg:block" />
           <div className="hidden lg:block">
             <LanguageMenu />
+          </div>
+          <div className="hidden lg:block">
+            <ThemeToggle label={THEME_LABEL[lang]} />
           </div>
 
           <button
             type="button"
             aria-label={copy.toggleMenu}
             onClick={() => setMobileOpen((o) => !o)}
-            className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-[#f9fafb] lg:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-[#f9fafb] dark:hover:bg-background lg:hidden"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -410,20 +434,38 @@ export function SiteNav() {
       <MegaMenuDropdown openMenu={openMenu} />
 
       {mobileOpen && (
-        <div className="absolute inset-x-0 top-full z-50 max-h-[calc(100vh-100%)] overflow-y-auto border-t border-[#e5e7eb] bg-white px-6 py-4 shadow-[0px_10px_15px_-3px_rgba(29,41,61,0.1)] lg:hidden">
+        <div className="absolute inset-x-0 top-full z-50 max-h-[calc(100vh-100%)] overflow-y-auto border-t border-[#e5e7eb] bg-white px-6 py-4 dark:border-border dark:bg-card shadow-[0px_10px_15px_-3px_rgba(29,41,61,0.1)] lg:hidden">
           <nav className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.key}
-                href={hrefFor(item.href ?? "/", lang)}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-2 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[#f9fafb] hover:text-foreground"
-              >
-                {copy[item.key]}
-              </a>
-            ))}
-            <div className="mt-3 border-t border-[#e5e7eb] pt-3">
+            {NAV_ITEMS.map((item) =>
+              item.menu ? (
+                <div key={item.key} className="flex flex-col">
+                  <p className="px-2 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">{copy[item.key]}</p>
+                  {MENUS[item.menu].flat().map((sub) => (
+                    <a
+                      key={sub.id}
+                      href={hrefFor(sub.href, lang)}
+                      {...target(sub.href)}
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-lg px-2 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[#f9fafb] hover:text-foreground dark:hover:bg-background"
+                    >
+                      {MENU_COPY[lang][sub.id].title}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <a
+                  key={item.key}
+                  href={hrefFor(item.href!, lang)}
+                  onClick={() => setMobileOpen(false)}
+                  className="mt-3 rounded-lg px-2 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[#f9fafb] hover:text-foreground dark:hover:bg-background"
+                >
+                  {copy[item.key]}
+                </a>
+              ),
+            )}
+            <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-3 dark:border-border">
               <LanguageMenu />
+              <ThemeToggle label={THEME_LABEL[lang]} />
             </div>
           </nav>
         </div>

@@ -321,6 +321,19 @@ html[lang="fa"] body {
 [data-uniform-type] .leading-none { line-height: 1 !important; }
 
 
+/* data-site-nav: the marketing site's header on the sign-in pages. The site
+   leaves sizes to the utility classes; here the [lang] rules above set every
+   <p>, <a> and <div> larger, so the utilities are restated. */
+:is([lang="fa"], [lang="ar"]) [data-site-nav] p { line-height: 1.85; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] .text-xl { font-size: 1.25rem; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] .text-base { font-size: 1rem; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] .text-\[15px\] { font-size: 15px; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] .text-sm { font-size: 0.875rem; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] .text-\[13px\] { font-size: 13px; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] p.text-\[13px\] { font-size: 12px; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] .text-xs { font-size: 0.75rem; }
+:is([lang="fa"], [lang="ar"]) [data-site-nav] .text-\[11px\] { font-size: 11px; }
+
 /* data-panel-headings: headings inside the panel keep their written size.
 
    The unscoped [lang="fa"] / [lang="ar"] rules above put every h1 to h5 at
