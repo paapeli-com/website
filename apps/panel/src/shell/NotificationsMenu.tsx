@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Bell, CheckCheck, ClipboardList, UserPlus, X } from "lucide-react";
 import {
-  aiService,
   notificationService,
   notificationsQueryKey,
   useGetNotificationsQueries,
@@ -16,7 +15,6 @@ import {
   type WorkspaceAlarmItem,
 } from "@paapeli/api";
 import { productKeyFor, solutionPath } from "@paapeli/brand/config";
-import { getActiveWorkspaceId } from "@paapeli/brand/workspace";
 import { useActiveWorkspaceId } from "@paapeli/brand/workspace";
 import { cn } from "@/shared/lib/utils";
 import { useShellT } from "@/shared/i18n/shell";
@@ -196,38 +194,6 @@ const TABS: { key: "all" | Category; label: string }[] = [
 const iconBtn =
   "inline-flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
-/* Temporary, for testing the AI pages: the bell also reports how the
-   workspace's virtual devices are sending, as a table in the browser
-   console and a one-line toast. Delete with the virtual devices. */
-function reportVirtualDevices() {
-  const workspaceId = getActiveWorkspaceId();
-  if (!workspaceId) return;
-  aiService
-    .listVirtualDevices(workspaceId, "smartFactory")
-    .then((devices) => {
-      console.table(
-        devices.map((d) => ({
-          name: d.name,
-          kind: d.kind,
-          historyComplete: d.historyComplete,
-          sentUntil: d.sentUntil,
-          lastError: d.lastError ?? "",
-        })),
-      );
-      const failing = devices.filter((d) => d.lastError);
-      const done = devices.filter((d) => d.historyComplete).length;
-      const summary = `${devices.length} virtual devices · ${done} with history sent · ${failing.length} failing`;
-      if (failing.length) toast.error(summary, { description: failing[0].lastError ?? undefined });
-      else toast(summary);
-    })
-    .catch((error) => {
-      console.error("Virtual devices", error);
-      toast.error("Virtual devices request failed", {
-        description: String(error?.response?.data?.detail ?? error?.message ?? error),
-      });
-    });
-}
-
 export function NotificationsMenu() {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("all");
@@ -329,10 +295,7 @@ export function NotificationsMenu() {
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => {
-          setOpen((o) => !o);
-          reportVirtualDevices();
-        }}
+        onClick={() => setOpen((o) => !o)}
         // Lit while open, so the bell reads as the menu it belongs to.
         className={cn("relative", iconBtn, open && "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary")}
         aria-label={t("Notifications")}

@@ -50,7 +50,7 @@ const COLUMN_HREFS: string[][] = [
   ],
   [
     "https://docs.paapeli.com/",
-    "https://docs.paapeli.com/docs/category/sdks",
+    "https://docs.paapeli.com/docs/category/sdks-and-code-examples",
     "https://github.com/paapeli-com",
     "/status",
   ],

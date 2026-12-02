@@ -139,18 +139,6 @@ const SeverityBadge = ({ severity, t }: { severity: string; t: (k: string) => st
   return <Badge className={cls}><AlertTriangle className="h-3 w-3 me-1" />{label}</Badge>;
 };
 
-const MOCK_GW_ALARMS = [
-  { id: "ga1", time: new Date(Date.now() - 30 * 60_000).toISOString(), severity: "High", ruleKey: "ruleHighCpu", status: "Active" },
-  { id: "ga2", time: new Date(Date.now() - 3 * 3600_000).toISOString(), severity: "Medium", ruleKey: "ruleNetworkLatency", status: "Acknowledged" },
-];
-
-const MOCK_GW_EVENTS = [
-  { time: new Date(Date.now() - 60_000).toISOString(), activityKey: "evtHeartbeat", by: "system" },
-  { time: new Date(Date.now() - 15 * 60_000).toISOString(), activityKey: "evtDeviceConnected", by: "system" },
-  { time: new Date(Date.now() - 2 * 3600_000).toISOString(), activityKey: "evtReconnected", by: "system" },
-  { time: new Date(Date.now() - 86400_000).toISOString(), activityKey: "evtFirmwareUpdated", by: "ali@paapeli.io" },
-  { time: new Date(Date.now() - 3 * 86400_000).toISOString(), activityKey: "evtGatewayRegistered", by: "ali@paapeli.io" },
-];
 
 const GatewayDetails = () => {
   const { gatewayId } = useParams<{ gatewayId: string }>();
@@ -332,7 +320,7 @@ const GatewayDetails = () => {
           <StatCard icon={Wifi} label={t("status")} value={status === "online" ? t("online") : status === "offline" ? t("offline") : t("errorStatus")} tone={status === "online" ? "emerald" : "rose"} />
           <StatCard icon={Smartphone} label={t("connectedDevicesTitle")} value={formatNumber(connectedDevices.length)} tone="violet" onClick={() => setActiveTab("devices")} trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />} />
           <StatCard icon={Clock} label={t("uptime")} value={formatUptime(gateway.createdAt, t, formatNumber)} tone="blue" />
-          <StatCard icon={Bell} label={t("activeAlarmsLabel")} value={formatNumber(MOCK_GW_ALARMS.filter(a => a.status === "Active").length)} tone="rose" onClick={() => setActiveTab("alarms")} trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />} />
+          <StatCard icon={Bell} label={t("activeAlarmsLabel")} value={t("noData")} tone="rose" onClick={() => setActiveTab("alarms")} trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />} />
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -342,7 +330,7 @@ const GatewayDetails = () => {
               { v: "connectors", label: t("connectors"), icon: Cable, badge: connectors.length },
               { v: "discovery", label: t("discovery"), icon: Radar },
               { v: "devices", label: t("devicesTabTitle"), icon: Smartphone, badge: connectedDevices.length },
-              { v: "alarms", label: t("alarms"), icon: Bell, badge: MOCK_GW_ALARMS.filter(a => a.status === "Active").length },
+              { v: "alarms", label: t("alarms"), icon: Bell },
               { v: "events", label: t("events"), icon: Calendar },
               { v: "settings", label: t("settings"), icon: SettingsIcon },
             ].map(({ v, label, icon: I, badge }) => (
@@ -420,12 +408,7 @@ const GatewayDetails = () => {
                 <Table>
                   <TableHeader><TableRow><TableHead>{t("time")}</TableHead><TableHead>{t("activity")}</TableHead></TableRow></TableHeader>
                   <TableBody>
-                    {MOCK_GW_EVENTS.slice(0, 5).map((e, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="text-muted-foreground">{formatRelativeTime(e.time, t, formatNumber)}</TableCell>
-                        <TableCell>{t(e.activityKey as any)}</TableCell>
-                      </TableRow>
-                    ))}
+                    <TableRow className="hover:bg-transparent"><TableCell colSpan={2} className="py-8 text-center text-muted-foreground">{t("noData")}</TableCell></TableRow>
                   </TableBody>
                 </Table>
               </CardContent>
@@ -528,14 +511,7 @@ const GatewayDetails = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {MOCK_GW_ALARMS.map(a => (
-                      <TableRow key={a.id}>
-                        <TableCell className="text-muted-foreground">{formatRelativeTime(a.time, t, formatNumber)}</TableCell>
-                        <TableCell><SeverityBadge severity={a.severity} t={t} /></TableCell>
-                        <TableCell>{t(a.ruleKey as any)}</TableCell>
-                        <TableCell><Badge variant="secondary">{a.status === "Active" ? t("active") : a.status === "Acknowledged" ? t("acknowledged") : a.status}</Badge></TableCell>
-                      </TableRow>
-                    ))}
+                    <TableRow className="hover:bg-transparent"><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">{t("noData")}</TableCell></TableRow>
                   </TableBody>
                 </Table>
               </CardContent>
@@ -554,13 +530,7 @@ const GatewayDetails = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {MOCK_GW_EVENTS.map((e, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="text-muted-foreground">{formatRelativeTime(e.time, t, formatNumber)}</TableCell>
-                        <TableCell>{t(e.activityKey as any)}</TableCell>
-                        <TableCell className="text-muted-foreground">{e.by}</TableCell>
-                      </TableRow>
-                    ))}
+                    <TableRow className="hover:bg-transparent"><TableCell colSpan={3} className="py-8 text-center text-muted-foreground">{t("noData")}</TableCell></TableRow>
                   </TableBody>
                 </Table>
               </CardContent>

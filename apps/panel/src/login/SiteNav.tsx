@@ -59,8 +59,7 @@ const MENUS: Record<MenuKey, MenuItem[][]> = {
   Ecosystem: [
     [
       { id: "developers", href: "https://api.paapeli.com/swagger-ui/index.html" },
-      { id: "sdkApis", href: `${DOCS}/docs/category/sdks` },
-      { id: "partners", href: "/contact?from=partners" },
+      { id: "sdkApis", href: `${DOCS}/docs/category/sdks-and-code-examples` },
     ],
     [
       { id: "whiteLabel", href: "/contact?from=white-label" },
@@ -94,7 +93,6 @@ const MENU_COPY: Record<Lang, Record<string, { title: string; description: strin
     energyMonitoring: { title: "Energy Monitoring", description: "Measure consumption, detect anomalies, and improve energy efficiency." },
     developers: { title: "Developer APIs", description: "Build industrial applications and integrations on top of the Paapeli platform." },
     sdkApis: { title: "SDKs", description: "Access SDKs and integration tools for connecting devices, systems, and external services." },
-    partners: { title: "Partners", description: "Collaborate with Paapeli as a technology partner, system integrator, or hardware provider." },
     whiteLabel: { title: "White-Label Platform", description: "Launch your own branded industrial platform powered by Paapeli infrastructure." },
     github: { title: "GitHub", description: "Explore open-source components, code examples, and developer resources." },
     aiReadiness: { title: "AI Readiness Assessment", description: "Measure how ready your organisation is to create real value with AI across seven dimensions, free, in about 10 minutes." },
@@ -116,7 +114,6 @@ const MENU_COPY: Record<Lang, Record<string, { title: string; description: strin
     energyMonitoring: { title: "پایش انرژی", description: "مصرف را اندازه بگیرید، ناهنجاری‌ها را تشخیص دهید و بهره‌وری انرژی را بالا ببرید" },
     developers: { title: "API برای توسعه‌دهندگان", description: "ساخت اپلیکیشن‌ها و یکپارچه‌سازی‌های صنعتی روی پلتفرم پاپلی" },
     sdkApis: { title: "SDK ها", description: "دسترسی به SDKها و ابزارهای یکپارچه‌سازی برای اتصال دستگاه‌ها، سامانه‌ها و سرویس‌های بیرونی" },
-    partners: { title: "شرکا", description: "همکاری با پاپلی به‌عنوان شریک فناوری، مجری سامانه یا تأمین‌کنندهٔ سخت‌افزار" },
     whiteLabel: { title: "پلتفرم وایت‌لیبل", description: "راه‌اندازی پلتفرم صنعتی با برند خودتان، بر بستر زیرساخت پاپلی" },
     github: { title: "گیت‌هاب", description: "کاوش در کامپوننت‌های متن‌باز، نمونه‌کدها و منابع توسعه‌دهندگان" },
     aiReadiness: { title: "ارزیابی آمادگی هوش مصنوعی", description: "بسنجید سازمان شما تا چه اندازه برای خلق ارزش واقعی با هوش مصنوعی آماده است، در هفت بُعد، رایگان و حدود ۱۰ دقیقه" },
@@ -138,7 +135,6 @@ const MENU_COPY: Record<Lang, Record<string, { title: string; description: strin
     energyMonitoring: { title: "مراقبة الطاقة", description: "قِس الاستهلاك واكتشف الشذوذ وارفع كفاءة الطاقة" },
     developers: { title: "واجهات API للمطورين", description: "بناء تطبيقات وتكاملات صناعية فوق منصة بابيلي" },
     sdkApis: { title: "حِزم SDK", description: "الوصول إلى حِزم SDK وأدوات التكامل لربط الأجهزة والأنظمة والخدمات الخارجية" },
-    partners: { title: "الشركاء", description: "التعاون مع بابيلي كشريك تقني أو مُكامِل أنظمة أو مزوّد أجهزة" },
     whiteLabel: { title: "منصة بعلامتك التجارية", description: "أطلق منصتك الصناعية بعلامتك التجارية اعتمادًا على بنية بابيلي" },
     github: { title: "GitHub", description: "استكشف المكونات مفتوحة المصدر وأمثلة الشيفرة وموارد المطورين" },
     aiReadiness: { title: "تقييم الجاهزية للذكاء الاصطناعي", description: "قِس مدى جاهزية مؤسستك لخلق قيمة حقيقية بالذكاء الاصطناعي عبر سبعة أبعاد، مجانًا وفي نحو 10 دقائق" },

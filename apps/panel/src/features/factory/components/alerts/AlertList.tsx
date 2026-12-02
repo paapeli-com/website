@@ -379,11 +379,10 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
   };
 
   const kpis = [
-    { key: "active" as const, label: tt("kpiActiveAlarms"), value: counts.active, trend: "12", icon: Zap, accent: "text-orange-500", bg: "from-orange-50 to-transparent dark:from-orange-500/10" },
-    { key: "unacknowledged" as const, label: tt("kpiUnacknowledged"), value: counts.unacknowledged, trend: "5", icon: Bell, accent: "text-amber-500", bg: "from-amber-50 to-transparent dark:from-amber-500/10" },
-    { key: "critical" as const, label: tt("kpiCritical"), value: counts.critical, trend: "2", icon: AlertOctagon, accent: "text-red-500", bg: "from-red-50 to-transparent dark:from-red-500/10" },
-    { key: "escalated" as const, label: tt("kpiEscalated"), value: counts.escalated, trend: "1", icon: Users, accent: "text-purple-500", bg: "from-purple-50 to-transparent dark:from-purple-500/10" },
-    { key: "acknowledged" as const, label: tt("kpiAcknowledged"), value: counts.acknowledged, trend: "0", icon: CheckCircle2, accent: "text-blue-500", bg: "from-blue-50 to-transparent dark:from-blue-500/10" },
+    { key: "active" as const, label: tt("kpiActiveAlarms"), value: counts.active, icon: Zap, accent: "text-orange-500", bg: "from-orange-50 to-transparent dark:from-orange-500/10" },
+    { key: "unacknowledged" as const, label: tt("kpiUnacknowledged"), value: counts.unacknowledged, icon: Bell, accent: "text-amber-500", bg: "from-amber-50 to-transparent dark:from-amber-500/10" },
+    { key: "critical" as const, label: tt("kpiCritical"), value: counts.critical, icon: AlertOctagon, accent: "text-red-500", bg: "from-red-50 to-transparent dark:from-red-500/10" },
+    { key: "acknowledged" as const, label: tt("kpiAcknowledged"), value: counts.acknowledged, icon: CheckCircle2, accent: "text-blue-500", bg: "from-blue-50 to-transparent dark:from-blue-500/10" },
   ];
 
   const chips: { key: StatusChip; label: string; count: number; color: string }[] = [
@@ -401,7 +400,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
 
       {/* KPI cards - compact */}
       <KpiSection storageKey="alerts">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {kpis.map(k => {
           const Icon = k.icon;
           const isActive = activeKpi === k.key;
@@ -475,8 +474,6 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
               { value: "active", label: tt("alertStatusActive") },
               { value: "acknowledged", label: tt("alertStatusAcknowledged") },
               { value: "resolved", label: tt("alertStatusCleared") },
-              { value: "escalated", label: tt("alertStatusEscalated") },
-              { value: "archived", label: tt("alertStatusArchived") },
             ],
           },
         ];
@@ -499,8 +496,6 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
           { key: "export", label: tt("export"), icon: Download, onSelect: handleExport },
           { key: "ack", label: tt("alertAcknowledge"), icon: CheckCircle2, disabled: alarmActions.bulkBusy || ackable.length === 0, onSelect: () => void runBulk("ack", ackable) },
           { key: "clear", label: tt("clearAlarm"), icon: BellOff, disabled: alarmActions.bulkBusy || clearable.length === 0, onSelect: () => void runBulk("clear", clearable) },
-          { key: "bulkAssign", label: tt("bulkAssign"), icon: UserPlus, comingSoon: true },
-          { key: "archive", label: tt("archive"), icon: Archive, comingSoon: true },
           { key: "delete", label: tt("delete"), icon: Trash2, destructive: true, disabled: alarmActions.bulkBusy || selectedAlerts.length === 0, onSelect: () => setDeleting(selectedAlerts) },
         ];
         return (
@@ -698,9 +693,6 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
                             <ClipboardList className="h-4 w-4 me-2" />
                             {tt(workOrderOf(a.id) ? "alertViewWorkOrder" : "alertCreateWorkOrder")}
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <UserPlus className="h-4 w-4 me-2" />{tt("alertAssign")}
-                          </DropdownMenuItem>
                           <DropdownMenuItem className="text-destructive focus:text-destructive" disabled={alarmActions.bulkBusy} onClick={() => setDeleting([a])}>
                             <Trash2 className="h-4 w-4 me-2" />{tt("delete")}
                           </DropdownMenuItem>
@@ -813,19 +805,15 @@ const AlertDetailPanel = ({ alert, tt, busy, onAck, onClear, hasWorkOrder, raisi
         </TabsList>
 
         <TabsContent value="details" className="px-6 py-4 space-y-4">
-          <DetailRow label={tt("alertDescription")} value={alert.triggerCondition || "—"} />
           <DetailRow label={tt("devices")} value={<>
             <div>{alert.deviceName}</div>
             <div className="text-xs font-mono text-muted-foreground">{alert.deviceId}</div>
           </>} />
           <DetailRow label={tt("locations")} value={alert.locationName || tt("noData")} />
-          <DetailRow label={tt("alertTriggerCondition")} value={alert.triggerCondition || "—"} />
           <DetailRow label={tt("alertStartTime")} value={formatDateTime(alert.startTime)} />
           <DetailRow label={tt("alertDuration")} value={alert.duration || "—"} />
           <DetailRow label={tt("alertAssignedTo")} value={alert.assignedTo || "—"} />
-          <DetailRow label={tt("alertEscalationLevel")} value={alert.status === "escalated" ? "L2" : "L1"} />
           <DetailRow label={tt("alertRule")} value={alert.ruleName} />
-          <DetailRow label={tt("alertCreatedBy")} value="System" />
         </TabsContent>
 
         <TabsContent value="timeline" className="px-6 py-4">
@@ -848,12 +836,9 @@ const AlertDetailPanel = ({ alert, tt, busy, onAck, onClear, hasWorkOrder, raisi
             {tt("clearAlarm")}
           </Button>
         )}
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" size="sm">{tt("alertAssign")}</Button>
-          <Button variant="outline" size="sm" onClick={onWorkOrder} disabled={raising}>
-            {tt(hasWorkOrder ? "alertViewWorkOrder" : "alertCreateWorkOrder")}
-          </Button>
-        </div>
+        <Button variant="outline" className="w-full" onClick={onWorkOrder} disabled={raising}>
+          {tt(hasWorkOrder ? "alertViewWorkOrder" : "alertCreateWorkOrder")}
+        </Button>
       </div>
     </div>
   );

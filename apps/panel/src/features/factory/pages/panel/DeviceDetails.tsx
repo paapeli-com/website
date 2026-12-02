@@ -1204,7 +1204,7 @@ const useLatestTelemetryRows = (deviceId: string | undefined, hours: number) => 
   return { rows, isLoading, isError };
 };
 
-const TELE_WIDGETS = ["Tables", "Charts", "Cards", "Analogue gauges", "Alarm widgets"] as const;
+const TELE_WIDGETS = ["Tables", "Charts", "Cards", "Analogue gauges"] as const;
 
 const TELE_L = {
   en: { actions: "Actions", addToWidget: "Add to Widget", title: "Latest Data", lastUpdate: "Last update time", key: "Key", value: "Value", selected: "telemetry units selected", showOnWidget: "Show on widget", del: "Delete", deleteStrategy: "Delete strategy", strategy: "Strategy", delAll: "Delete all data", delExcept: "Delete all data except latest value", delLatest: "Delete latest value", delPeriod: "Delete all data for time period", cancel: "Cancel", itemsPerPage: "Items per page:", of: "of", timeSeriesTable: "Time series table", realtime: "Realtime - last 1 hour", timestamp: "Timestamp", addToDashboard: "Add to dashboard", addWidget: "Add widget to dashboard", selectExisting: "Select existing dashboard", createNew: "Create new dashboard", dashboard: "Dashboard", newTitle: "New dashboard title", openDashboard: "Open dashboard", add: "Add", deleted: "Telemetry deleted", added: "Widget added to dashboard", empty: "No telemetry", search: "Search keys", export: "Export", widget: "Widget", noDashboards: "No dashboards available", deleteOneTitle: "Delete telemetry?", deleteOneDesc: "This telemetry key will be permanently removed:", exported: "Data exported", range1m: "Last 1 minute", range15m: "Last 15 minutes", range60m: "Last 1 hour" },
@@ -1213,12 +1213,6 @@ const TELE_L = {
 } as const;
 
 const WIDGET_COLORS = ["hsl(28 100% 50%)", "hsl(197 100% 40%)", "hsl(160 84% 39%)", "hsl(280 70% 55%)", "hsl(340 80% 55%)"];
-const PREVIEW_ALARMS = [
-  { sev: "bg-rose-500", msg: "High temperature", time: "2m ago" },
-  { sev: "bg-amber-500", msg: "Vibration warning", time: "18m ago" },
-  { sev: "bg-rose-500", msg: "Pressure critical", time: "1h ago" },
-  { sev: "bg-sky-500", msg: "Device reconnected", time: "3h ago" },
-];
 /** One telemetry point as the Latest Data tab lists it. */
 type PreviewRow = { key: string; value: string; updatedAt: number };
 
@@ -1246,7 +1240,7 @@ function TeleGauge({ label, pct, value }: { label: string; pct: number; value: s
 }
 
 /* Preview shown in the "Add to Widget" dialog — switches on the chosen
-   widget bundle (Tables / Charts / Cards / Analogue gauges / Alarm widgets). */
+   widget bundle (Tables / Charts / Cards / Analogue gauges). */
 function TeleWidgetPreview({ type, keys, rows, timestampLabel }: { type: string; keys: string[]; rows: PreviewRow[]; timestampLabel: string }) {
   const { language } = useLanguage();
   const numericKeys = keys.filter((k) => rows.some((r) => r.key === k && toNumber(r.value) !== null));
@@ -1328,19 +1322,6 @@ function TeleWidgetPreview({ type, keys, rows, timestampLabel }: { type: string;
     );
   }
 
-  if (type === "Alarm widgets") {
-    return (
-      <div className="divide-y divide-border rounded-lg border border-border">
-        {PREVIEW_ALARMS.map((a, i) => (
-          <div key={i} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-            <span className={`h-2 w-2 shrink-0 rounded-full ${a.sev}`} />
-            <span className="flex-1">{a.msg}</span>
-            <span className="text-xs text-muted-foreground">{a.time}</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
 
   // Tables (default)
   return (
