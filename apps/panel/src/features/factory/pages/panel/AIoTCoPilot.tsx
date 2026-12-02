@@ -1,6 +1,6 @@
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatDateTime, formatTime } from "@/shared/lib/formatDate";
+import { formatDate, formatDateTime, formatTime } from "@/shared/lib/formatDate";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
@@ -148,7 +148,7 @@ const toChart = (c: AiCopilotChart): ChartData => {
   return {
     title: c.title,
     data: c.points.map((p) => ({
-      time: long ? formatDateTime(p.ts).split(/[,،]?\s+/)[0] : formatTime(p.ts),
+      time: long ? formatDate(p.ts) : formatTime(p.ts),
       value: p.value,
     })),
   };
