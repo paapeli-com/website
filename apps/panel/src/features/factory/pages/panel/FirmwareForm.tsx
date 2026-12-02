@@ -1,3 +1,4 @@
+import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useGetProductDeviceTypesQuery, type OtaTargetKind } from "@paapeli/api";
@@ -62,11 +63,11 @@ const SectionCard = ({
   optionalLabel?: string;
   children: React.ReactNode;
 }) => (
-  <Card className="p-5">
-    <div className="flex items-center justify-between mb-5">
-      <div className="flex items-center gap-2.5">
+  <Card className="p-4">
+    <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center gap-2">
         <StepBadge n={step} />
-        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       </div>
     </div>
     {children}
@@ -84,7 +85,7 @@ const FieldLabel = ({
 }) => (
   <Label
     htmlFor={htmlFor}
-    className="text-xs font-medium text-foreground inline-flex items-center gap-1.5 mb-1.5"
+    className="text-sm font-medium text-foreground inline-flex items-center gap-1.5 mb-1.5"
   >
     {children}
     {required && <span className="text-destructive">*</span>}
@@ -181,7 +182,7 @@ const FirmwareForm = () => {
   const shownFile = file ? { name: file.name, size: file.size } : existingFile;
 
   return (
-    <>
+    <UniformPage>
       <Breadcrumb className="mb-3">
         <BreadcrumbList>
           <HomeCrumb />
@@ -197,9 +198,9 @@ const FirmwareForm = () => {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="flex items-start justify-between gap-3 mb-6">
+      <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-xl font-bold text-foreground">
             {isEdit ? t("editFirmwareUpdate") : t("createNewFirmwareUpdate")}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -220,7 +221,7 @@ const FirmwareForm = () => {
 
       <div className="space-y-4">
         <SectionCard step={1} title={t("basicInformation")}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <FieldLabel required htmlFor="fw-name">{t("updateName")}</FieldLabel>
               <Input
@@ -228,7 +229,7 @@ const FirmwareForm = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t("updateNamePh")}
-                className="h-11"
+                className="h-10 text-sm"
                 autoFocus
               />
             </div>
@@ -239,7 +240,7 @@ const FirmwareForm = () => {
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
                 placeholder={t("versionPlaceholder")}
-                className="h-11"
+                className="h-10 text-sm"
                 dir="ltr"
                 disabled={locked}
               />
@@ -248,11 +249,11 @@ const FirmwareForm = () => {
         </SectionCard>
 
         <SectionCard step={2} title={t("targetSection")}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <FieldLabel required>{t("targetKind")}</FieldLabel>
               <Select value={targetKind} onValueChange={(v) => setTargetKind(v as OtaTargetKind)}>
-                <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DEVICE">{t("device")}</SelectItem>
                   <SelectItem value="GATEWAY">{t("gateway")}</SelectItem>
@@ -262,7 +263,7 @@ const FirmwareForm = () => {
             <div>
               <FieldLabel required>{t("deviceTypeRequired")}</FieldLabel>
               <Select value={deviceType} onValueChange={setDeviceType} disabled={locked}>
-                <SelectTrigger className="h-11"><SelectValue placeholder={t("deviceTypeRequired")} /></SelectTrigger>
+                <SelectTrigger className="h-10 text-sm"><SelectValue placeholder={t("deviceTypeRequired")} /></SelectTrigger>
                 <SelectContent>
                   {enabledTypes.map(d => (
                     <SelectItem key={d.deviceType} value={d.deviceType}>{d.label || d.deviceType}</SelectItem>
@@ -283,7 +284,7 @@ const FirmwareForm = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <SectionCard step={3} title={t("firmwareFile")}>
             <FieldLabel required={!isEdit}>{t("firmwareFileWithExt")}</FieldLabel>
-            <label className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors block ${locked ? "opacity-60 cursor-not-allowed" : "hover:bg-accent/50 cursor-pointer"}`}>
+            <label className={`border-2 border-dashed rounded-lg p-5 text-center transition-colors block ${locked ? "opacity-60 cursor-not-allowed" : "hover:bg-accent/50 cursor-pointer"}`}>
               <Upload className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
               {shownFile ? (
                 <div>
@@ -311,7 +312,7 @@ const FirmwareForm = () => {
                   value={checksum}
                   onChange={(e) => setChecksum(e.target.value)}
                   placeholder={t("checksumPh")}
-                  className="h-11"
+                  className="h-10 text-sm"
                   dir="ltr"
                   disabled={locked || (isEdit && !file)}
                 />
@@ -350,7 +351,7 @@ const FirmwareForm = () => {
           </Button>
         </div>
       </div>
-    </>
+    </UniformPage>
   );
 };
 

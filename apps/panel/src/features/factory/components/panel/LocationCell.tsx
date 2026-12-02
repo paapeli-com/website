@@ -43,7 +43,7 @@ export const LocationCell = ({ path, className = "" }: LocationCellProps) => {
   const translatedFull = parts.join(" > ");
   const isI18n = language !== "en";
   const fontClass = (isI18n || hasPersian(last)) ? "font-vazirmatn" : "";
-  const sizeClass = isI18n ? "text-[15px]" : "text-sm";
+  const sizeClass = "text-sm";
 
   return (
     <span className={`inline-flex items-center gap-1.5 text-foreground ${sizeClass} ${className}`}>

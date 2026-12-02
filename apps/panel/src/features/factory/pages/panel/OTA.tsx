@@ -14,6 +14,7 @@ import {
   type OtaSettings,
   type OtaTargetGroup,
 } from "@paapeli/api";
+import { UniformPage } from "@/features/factory/components/UniformPage";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { SmartPagination } from "@/features/factory/components/SmartPagination";
 import { LocationCell } from "@/features/factory/components/panel/LocationCell";
@@ -40,10 +41,11 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/factory/components/ui/select";
 import { Checkbox } from "@/features/factory/components/ui/checkbox";
 import {
-  Plus, Package, Activity, AlertTriangle, Smartphone, Eye, MoreHorizontal, Play, Pause,
+  Bell, Clock, Plus, Package, Activity, AlertTriangle, Smartphone, Eye, MoreHorizontal, Play, Pause,
   Pencil, Copy, Trash2, Upload, Download, RefreshCw, RotateCw, X, Settings as SettingsIcon, Rocket, FileText, Check,
 } from "lucide-react";
 import { KpiSection } from "@/features/factory/components/panel/KpiSection";
+import { FieldLabel } from "@/features/factory/components/FieldLabel";
 import { NoData } from "@/features/factory/components/NoData";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { currentProductKey } from "@/features/factory/lib/product";
@@ -67,7 +69,7 @@ import { apiErrorMessage } from "@/shared/lib/apiError";
 
 // ------------------- Helpers -------------------
 const fmtBytes = (b?: number) => {
-  if (!b) return "—";
+  if (!b) return "-";
   if (b < 1024) return `${b} B`;
   if (b < 1024 * 1024) return `${(b/1024).toFixed(1)} KB`;
   return `${(b/1024/1024).toFixed(2)} MB`;
@@ -76,7 +78,7 @@ const fmtBytes = (b?: number) => {
 const useFmtDate = () => {
   const { language } = useLanguage();
   return (iso?: string | null) => {
-    if (!iso) return "—";
+    if (!iso) return "-";
     const d = new Date(iso);
     /* ar-EG was Gregorian with Arabic digits — localised digits on the
        wrong year. dateLocale carries the calendar too. */
@@ -92,7 +94,7 @@ const useFmtRel = () => {
   const { t, formatNumber } = useLanguage();
   const fmtDateLocal = useFmtDate();
   return (iso?: string | null) => {
-    if (!iso) return "—";
+    if (!iso) return "-";
     const diff = Date.now() - new Date(iso).getTime();
     const m = Math.floor(diff / 60000);
     if (m < 1) return t("justNow");
@@ -199,7 +201,7 @@ const useEventText = () => {
       .replace("{n}", formatNumber(e.deviceCount ?? 0))
       .replace("{detail}", e.detail ?? "");
     // A plain event that carries a reason shows it.
-    return e.detail && !text.includes(e.detail) ? `${text} — ${e.detail}` : text;
+    return e.detail && !text.includes(e.detail) ? `${text}: ${e.detail}` : text;
   };
 };
 
@@ -232,6 +234,10 @@ const useRun = () => {
 };
 
 // ------------------- Page -------------------
+/* The Alarm page's tabs. */
+const tabTriggerClass =
+  "gap-1.5 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none data-[state=active]:bg-transparent rounded-none pb-2 px-0";
+
 const OTAPage = () => {
   const { t, isRTL, language, formatNumber } = useLanguage();
   const statusBadge = useStatusBadge();
@@ -293,7 +299,7 @@ const OTAPage = () => {
   };
 
   return (
-    <>
+    <UniformPage>
       <PageHeader
         title={t("otaPageTitle")}
         count={firmware.length}
@@ -306,8 +312,8 @@ const OTAPage = () => {
       />
 
       {/* KPI cards */}
-      <KpiSection storageKey="ota" className="mb-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <KpiSection storageKey="ota" className="mb-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard icon={Package} label={t("totalUpdates")} value={formatNumber(firmware.length)} sublabel={t("allFirmwareUpdates")} tone="primary" />
         <KpiCard icon={Activity} label={t("activeUpdates")} value={formatNumber(activeUpdates)} sublabel={t("currentlyRollingOut")} tone="amber" />
         <KpiCard icon={AlertTriangle} label={t("failedUpdates")} value={formatNumber(failedUpdates)} sublabel={t("needAttention")} tone="red" />
@@ -316,12 +322,14 @@ const OTAPage = () => {
       </KpiSection>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as any)} className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="updates"><Package className="h-4 w-4 me-2" />{t("updatesTab")}</TabsTrigger>
-          <TabsTrigger value="deployments"><Rocket className="h-4 w-4 me-2" />{t("deploymentsTab")}</TabsTrigger>
-          <TabsTrigger value="devices"><Smartphone className="h-4 w-4 me-2" />{t("devicesTab")}</TabsTrigger>
-          <TabsTrigger value="settings"><SettingsIcon className="h-4 w-4 me-2" />{t("settingsTab")}</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto">
+          <TabsList className="inline-flex h-auto w-auto min-w-full gap-6 rounded-none border-b bg-transparent p-0 sm:min-w-0">
+            <TabsTrigger value="updates" className={tabTriggerClass}><Package className="h-3.5 w-3.5" />{t("updatesTab")}</TabsTrigger>
+            <TabsTrigger value="deployments" className={tabTriggerClass}><Rocket className="h-3.5 w-3.5" />{t("deploymentsTab")}</TabsTrigger>
+            <TabsTrigger value="devices" className={tabTriggerClass}><Smartphone className="h-3.5 w-3.5" />{t("devicesTab")}</TabsTrigger>
+            <TabsTrigger value="settings" className={tabTriggerClass}><SettingsIcon className="h-3.5 w-3.5" />{t("settingsTab")}</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="updates">
           <div className="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_320px] gap-4">
@@ -374,14 +382,14 @@ const OTAPage = () => {
 
       {/* Update details drawer */}
       <Sheet open={!!updateDetails} onOpenChange={(o) => !o && setUpdateDetailsId(null)}>
-        <SheetContent side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
+        <SheetContent data-uniform-type side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
           {updateDetails && (
             <>
               <SheetHeader><SheetTitle>{updateDetails.name}</SheetTitle><SheetDescription>{updateDetails.version} · {typeLabel(updateDetails.deviceType)}</SheetDescription></SheetHeader>
               <div className="space-y-3 mt-6 text-sm">
                 <DetailRow label={t("status")} value={statusBadge(updateDetails.status)} />
                 <DetailRow label={t("devices")} value={formatNumber(updateDetails.installedDevices)} />
-                <DetailRow label={t("createdByCol")} value={updateDetails.createdByName || "—"} />
+                <DetailRow label={t("createdByCol")} value={updateDetails.createdByName || "-"} />
                 <DetailRow label={t("createdAt")} value={fmtDateL(updateDetails.createdAt)} />
                 <DetailRow label={t("firmwareFile")} value={`${updateDetails.fileName} (${fmtBytes(updateDetails.fileSize)})`} />
                 <DetailRow label={t("checksum")} value={<code className="text-xs break-all" dir="ltr">{updateDetails.checksum}</code>} />
@@ -404,7 +412,7 @@ const OTAPage = () => {
 
       {/* Deployment details drawer */}
       <Sheet open={!!deploymentDetails} onOpenChange={(o) => !o && setDeploymentDetailsId(null)}>
-        <SheetContent side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
+        <SheetContent data-uniform-type side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
           {deploymentDetails && <DeploymentDetails deployment={deploymentDetails} />}
         </SheetContent>
       </Sheet>
@@ -418,7 +426,7 @@ const OTAPage = () => {
 
       {/* Confirm delete */}
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent data-uniform-type>
           <AlertDialogHeader>
             <AlertDialogTitle>{(confirmDelete?.length || 0) > 1 ? t("deleteUpdatesTitle") : t("deleteUpdateTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -439,7 +447,7 @@ const OTAPage = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </UniformPage>
   );
 };
 
@@ -447,30 +455,38 @@ export default OTAPage;
 
 // ------------------- Subcomponents -------------------
 
-const KpiCard = ({ icon: Icon, label, value, sublabel, tone }: { icon: any; label: string; value: string | number; sublabel?: string; tone: "primary" | "amber" | "red" | "blue" | "green" | "violet" }) => {
-  const toneClass = {
-    primary: "bg-primary/10 text-primary",
-    amber: "bg-amber-500/10 text-amber-600",
-    red: "bg-red-500/10 text-red-600",
-    blue: "bg-blue-500/10 text-blue-600",
-    green: "bg-emerald-500/10 text-emerald-600",
-    violet: "bg-violet-500/10 text-violet-600",
+/* The device list's stat card. */
+const KpiCard = ({ icon: Icon, label, value, sublabel, tone }: { icon: any; label: string; value: string | number; sublabel?: string; tone: "primary" | "amber" | "red" | "blue" }) => {
+  const [accent, bg] = {
+    primary: ["text-primary", "from-primary/10"],
+    amber: ["text-amber-500", "from-amber-50 dark:from-amber-500/10"],
+    red: ["text-red-500", "from-red-50 dark:from-red-500/10"],
+    blue: ["text-blue-500", "from-blue-50 dark:from-blue-500/10"],
   }[tone];
   return (
-    <Card>
-      <CardContent className="p-4 flex items-start gap-3">
-        <div className={`h-11 w-11 rounded-full flex items-center justify-center shrink-0 ${toneClass}`}>
-          <Icon className="h-5 w-5" />
-        </div>
-        <div className="min-w-0">
-          <div className="text-xs text-muted-foreground">{label}</div>
-          <div className="text-2xl font-bold leading-tight mt-0.5">{value}</div>
-          {sublabel && <div className="text-xs text-muted-foreground mt-1">{sublabel}</div>}
-        </div>
-      </CardContent>
-    </Card>
+    <div className={`rounded-lg border border-border bg-card bg-gradient-to-br to-transparent px-3 py-2.5 text-start ${bg}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-xs font-medium text-muted-foreground">{label}</span>
+        <Icon className={`h-3.5 w-3.5 shrink-0 ${accent}`} />
+      </div>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span className="text-xl font-bold leading-none text-foreground">{value}</span>
+        {sublabel && <span className="truncate text-[11px] text-muted-foreground">{sublabel}</span>}
+      </div>
+    </div>
   );
 };
+
+/* The table frame and the row an empty list shows, as in the device list: the
+   columns stay on screen and the message sits in the body. */
+const TABLE_FRAME = "rounded-lg border overflow-x-auto text-sm [&_th]:text-xs [&_td]:text-sm [&_th]:h-10 [&_td]:p-3";
+const EmptyRow = ({ cols, message }: { cols: number; message?: string }) => (
+  <TableRow className="hover:bg-transparent">
+    <TableCell colSpan={cols}>
+      {message ? <p className="py-12 text-center text-muted-foreground">{message}</p> : <NoData />}
+    </TableCell>
+  </TableRow>
+);
 
 const DetailRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-2">
@@ -509,7 +525,7 @@ const UpdatesTab = ({
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
-  const perPage = 5;
+  const perPage = 10;
 
   // Drop selections that were deleted.
   useEffect(() => {
@@ -579,11 +595,9 @@ const UpdatesTab = ({
 
   return (
     <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-base">{t("firmwareUpdatesTitle")}</CardTitle></CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         <ListToolbar
           search={{ value: search, onChange: (v) => { setSearch(v); setPage(1); }, placeholder: t("searchUpdatesPlaceholder") }}
-          view={{ value: "table", onChange: () => {}, available: ["table"] }}
           onRefresh={onRefresh}
           isRefreshing={isRefreshing}
           filter={{ fields: filterFields, activeCount: activeFilters, onClear: () => { setStatusF("all"); setTypeF("all"); setCreatedByF("all"); setPage(1); } }}
@@ -592,11 +606,8 @@ const UpdatesTab = ({
           selectionCount={selected.length}
         />
 
-        {isLoading ? <ListLoading /> : paged.length === 0 ? (
-          updates.length === 0 ? <NoData size="lg" />
-            : <div className="text-center py-12 text-muted-foreground text-sm">{t("noUpdatesFound")}</div>
-        ) : (
-          <div dir={isRTL ? "rtl" : "ltr"} className="rounded-lg border overflow-x-auto text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:h-10 [&_td]:p-3">
+        {isLoading ? <ListLoading /> : (
+          <div dir={isRTL ? "rtl" : "ltr"} className={TABLE_FRAME}>
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -619,8 +630,9 @@ const UpdatesTab = ({
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {paged.length === 0 && <EmptyRow cols={9} message={updates.length ? t("noUpdatesFound") : undefined} />}
                 {paged.map((u) => (
-                  <TableRow key={u.id} className="hover:bg-muted/30">
+                  <TableRow key={u.id} className="hover:bg-muted/50">
                     <TableCell className="text-center">
                       <div className="flex justify-center">
                         <Checkbox
@@ -631,7 +643,7 @@ const UpdatesTab = ({
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2 font-medium">
-                        <span className="h-7 w-7 rounded-md bg-primary/10 text-primary inline-flex items-center justify-center">
+                        <span className="h-7 w-7 shrink-0 rounded-md bg-primary/10 text-primary inline-flex items-center justify-center">
                           <Package className="h-4 w-4" />
                         </span>
                         <span>{u.name}</span>
@@ -642,7 +654,7 @@ const UpdatesTab = ({
                     <TableCell>{typeLabel(u.deviceType)}</TableCell>
                     <TableCell>{formatNumber(u.installedDevices)}</TableCell>
                     <TableCell>{statusBadge(u.status)}</TableCell>
-                    <TableCell>{u.createdByName || "—"}</TableCell>
+                    <TableCell>{u.createdByName || "-"}</TableCell>
                     <TableCell>{fmtDateL(u.createdAt)}</TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
@@ -696,11 +708,11 @@ const RightSidePanel = ({ deployments, onViewAll, onCreate, onStartDeployment, o
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base">{t("activeDeploymentsTitle")}</CardTitle>
-          <Button variant="link" size="sm" className="text-primary h-auto p-0" onClick={onViewAll}>{t("viewAllBtn")}</Button>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
+          <CardTitle className="text-sm font-semibold">{t("activeDeploymentsTitle")}</CardTitle>
+          <Button variant="link" size="sm" className="text-primary h-auto p-0 text-xs" onClick={onViewAll}>{t("viewAllBtn")}</Button>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 p-4 pt-0">
           {recent.length === 0 && <div className="text-sm text-muted-foreground">{t("noDeploymentsYet")}</div>}
           {recent.map(d => (
             <div key={d.id} className="space-y-2">
@@ -722,11 +734,11 @@ const RightSidePanel = ({ deployments, onViewAll, onCreate, onStartDeployment, o
       </Card>
 
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-base">{t("quickActionsTitle")}</CardTitle></CardHeader>
-        <CardContent className="space-y-2">
-          <Button variant="outline" className="w-full justify-start" onClick={onCreate}><Plus className="h-4 w-4 me-2" />{t("createNewUpdateBtn")}</Button>
-          <Button variant="outline" className="w-full justify-start" onClick={onStartDeployment}><Rocket className="h-4 w-4 me-2" />{t("startDeploymentAction")}</Button>
-          <Button variant="outline" className="w-full justify-start" onClick={onSettings}><SettingsIcon className="h-4 w-4 me-2" />{t("otaSettingsBtn")}</Button>
+        <CardHeader className="p-4 pb-2"><CardTitle className="text-sm font-semibold">{t("quickActionsTitle")}</CardTitle></CardHeader>
+        <CardContent className="space-y-2 p-4 pt-0">
+          <Button variant="outline" size="sm" className="w-full justify-start" onClick={onCreate}><Plus className="h-4 w-4 me-2" />{t("createNewUpdateBtn")}</Button>
+          <Button variant="outline" size="sm" className="w-full justify-start" onClick={onStartDeployment}><Rocket className="h-4 w-4 me-2" />{t("startDeploymentAction")}</Button>
+          <Button variant="outline" size="sm" className="w-full justify-start" onClick={onSettings}><SettingsIcon className="h-4 w-4 me-2" />{t("otaSettingsBtn")}</Button>
         </CardContent>
       </Card>
     </div>
@@ -756,9 +768,9 @@ const DeploymentDetails = ({ deployment: d }: { deployment: OtaDeployment }) => 
         <DetailRow label={t("pendingLabel")} value={formatNumber(d.pending)} />
         {d.cancelled > 0 && <DetailRow label={t("otaStatusCancelled")} value={formatNumber(d.cancelled)} />}
         {d.scheduledAt && <DetailRow label={t("scheduleAtLabel")} value={`${fmtDateL(d.scheduledAt)} ${formatTime(d.scheduledAt)}`} />}
-        <DetailRow label={t("startedAt")} value={d.startedAt ? fmtDateL(d.startedAt) : "—"} />
+        <DetailRow label={t("startedAt")} value={d.startedAt ? fmtDateL(d.startedAt) : "-"} />
         {d.completedAt && <DetailRow label={t("completedAt")} value={fmtDateL(d.completedAt)} />}
-        <DetailRow label={t("createdByCol")} value={d.createdByName || "—"} />
+        <DetailRow label={t("createdByCol")} value={d.createdByName || "-"} />
         <div>
           <div className="text-xs text-muted-foreground mb-1">{t("logsLabel")}</div>
           <div className="rounded-md border bg-muted/30 p-3 space-y-1 max-h-72 overflow-y-auto">
@@ -795,7 +807,7 @@ const DeploymentsTab = ({ deployments, isLoading, isRefreshing, onRefresh, onVie
   const [typeF, setTypeF] = useState("all");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
-  const perPage = 5;
+  const perPage = 10;
 
   const filtered = useMemo(() => {
     let list = deployments.filter(d =>
@@ -833,11 +845,9 @@ const DeploymentsTab = ({ deployments, isLoading, isRefreshing, onRefresh, onVie
 
   return (
     <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-base">{t("deploymentsTitle")}</CardTitle></CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         <ListToolbar
           search={{ value: search, onChange: (v) => { setSearch(v); setPage(1); }, placeholder: t("searchDeploymentsPlaceholder") }}
-          view={{ value: "table", onChange: () => {}, available: ["table"] }}
           onRefresh={onRefresh}
           isRefreshing={isRefreshing}
           filter={{ fields: [
@@ -853,11 +863,8 @@ const DeploymentsTab = ({ deployments, isLoading, isRefreshing, onRefresh, onVie
           actions={actions}
         />
 
-        {isLoading ? <ListLoading /> : paged.length === 0 ? (
-          deployments.length === 0 ? <NoData size="lg" />
-            : <div className="text-center py-12 text-muted-foreground text-sm">{t("noDeploymentsFound")}</div>
-        ) : (
-          <div dir={isRTL ? "rtl" : "ltr"} className="rounded-lg border overflow-x-auto text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:h-10 [&_td]:p-3">
+        {isLoading ? <ListLoading /> : (
+          <div dir={isRTL ? "rtl" : "ltr"} className={TABLE_FRAME}>
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -872,8 +879,9 @@ const DeploymentsTab = ({ deployments, isLoading, isRefreshing, onRefresh, onVie
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {paged.length === 0 && <EmptyRow cols={8} message={deployments.length ? t("noDeploymentsFound") : undefined} />}
                 {paged.map((d) => (
-                  <TableRow key={d.id} className="hover:bg-muted/30">
+                  <TableRow key={d.id} className="hover:bg-muted/50">
                     <TableCell className="font-medium">{d.name}</TableCell>
                     <TableCell dir="ltr">{d.firmwareVersion}</TableCell>
                     <TableCell>{formatNumber(d.totalDevices)}</TableCell>
@@ -884,8 +892,8 @@ const DeploymentsTab = ({ deployments, isLoading, isRefreshing, onRefresh, onVie
                       </div>
                     </TableCell>
                     <TableCell>{statusBadge(d.status)}</TableCell>
-                    <TableCell>{d.startedAt ? fmtRel(d.startedAt) : "—"}</TableCell>
-                    <TableCell>{d.completedAt ? fmtRel(d.completedAt) : "—"}</TableCell>
+                    <TableCell>{d.startedAt ? fmtRel(d.startedAt) : "-"}</TableCell>
+                    <TableCell>{d.completedAt ? fmtRel(d.completedAt) : "-"}</TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
                         <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => onView(d)}>
@@ -946,7 +954,7 @@ const DevicesTab = () => {
   const [locF, setLocF] = useState("all");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
-  const perPage = 8;
+  const perPage = 10;
 
   const rows = useMemo(() => devices.map(d => ({ ...d, location: pathOf(d.assetId) })), [devices, pathOf]);
   const deviceLocations = useMemo(
@@ -989,11 +997,9 @@ const DevicesTab = () => {
 
   return (
     <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-base">{t("devicesTitle")}</CardTitle></CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         <ListToolbar
           search={{ value: search, onChange: (v) => { setSearch(v); setPage(1); }, placeholder: t("searchDevicesPlaceholder") }}
-          view={{ value: "table", onChange: () => {}, available: ["table"] }}
           onRefresh={() => devicesQuery.refetch()}
           isRefreshing={devicesQuery.isFetching}
           filter={{ fields: [
@@ -1010,11 +1016,8 @@ const DevicesTab = () => {
           actions={actions}
         />
 
-        {devicesQuery.isLoading ? <ListLoading /> : paged.length === 0 ? (
-          devices.length === 0 ? <NoData size="lg" />
-            : <div className="text-center py-12 text-muted-foreground text-sm">{t("noDevicesFound") || t("noDevicesYet")}</div>
-        ) : (
-          <div dir={isRTL ? "rtl" : "ltr"} className="rounded-lg border overflow-x-auto text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:h-10 [&_td]:p-3">
+        {devicesQuery.isLoading ? <ListLoading /> : (
+          <div dir={isRTL ? "rtl" : "ltr"} className={TABLE_FRAME}>
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -1028,11 +1031,12 @@ const DevicesTab = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {paged.length === 0 && <EmptyRow cols={7} message={devices.length ? t("noDevicesFound") : undefined} />}
                 {paged.map((d) => (
-                  <TableRow key={d.id} className="hover:bg-muted/30">
+                  <TableRow key={d.id} className="hover:bg-muted/50">
                     <TableCell>
                       <div className="flex items-center gap-2 font-medium">
-                        <span className="h-7 w-7 rounded-md bg-primary/10 text-primary inline-flex items-center justify-center">
+                        <span className="h-7 w-7 shrink-0 rounded-md bg-primary/10 text-primary inline-flex items-center justify-center">
                           <Smartphone className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
@@ -1041,9 +1045,9 @@ const DevicesTab = () => {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{d.location ? <LocationCell path={d.location} /> : "—"}</TableCell>
-                    <TableCell dir="ltr">{d.currentVersion || "—"}</TableCell>
-                    <TableCell dir="ltr">{d.targetVersion || "—"}</TableCell>
+                    <TableCell>{d.location ? <LocationCell path={d.location} /> : "-"}</TableCell>
+                    <TableCell dir="ltr">{d.currentVersion || "-"}</TableCell>
+                    <TableCell dir="ltr">{d.targetVersion || "-"}</TableCell>
                     <TableCell>{statusBadge(d.status)}</TableCell>
                     <TableCell>{fmtRel(d.lastUpdated)}</TableCell>
                     <TableCell>
@@ -1083,7 +1087,7 @@ const DevicesTab = () => {
       </CardContent>
 
       <Sheet open={!!logsFor} onOpenChange={(o) => !o && setLogsFor(null)}>
-        <SheetContent side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
+        <SheetContent data-uniform-type side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
           {logsFor && <DeviceHistory device={logsFor} />}
         </SheetContent>
       </Sheet>
@@ -1105,8 +1109,8 @@ const DeviceHistory = ({ device }: { device: OtaDevice }) => {
       </SheetHeader>
       <div className="space-y-3 mt-6 text-sm">
         <DetailRow label={t("otaStatus")} value={statusBadge(device.status)} />
-        <DetailRow label={t("currentVersionLabel")} value={<span dir="ltr">{device.currentVersion || "—"}</span>} />
-        <DetailRow label={t("targetFirmware")} value={<span dir="ltr">{device.targetVersion || "—"}</span>} />
+        <DetailRow label={t("currentVersionLabel")} value={<span dir="ltr">{device.currentVersion || "-"}</span>} />
+        <DetailRow label={t("targetFirmware")} value={<span dir="ltr">{device.targetVersion || "-"}</span>} />
         {device.lastError && (
           <div>
             <div className="text-xs text-muted-foreground mb-1">{t("lastErrorLabel")}</div>
@@ -1159,65 +1163,77 @@ const SettingsTab = () => {
   const update = <K extends keyof OtaSettings>(k: K, v: OtaSettings[K]) => setLocal({ ...local, [k]: v });
 
   return (
-    <div dir={isRTL ? "rtl" : "ltr"} className="max-w-3xl space-y-4 me-auto">
-      <Card>
-        <CardHeader className="py-3 px-4 border-b"><CardTitle className="text-sm font-semibold">{t("defaultOtaPolicy")}</CardTitle></CardHeader>
-        <CardContent className="p-4 space-y-3">
+    <div dir={isRTL ? "rtl" : "ltr"}>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <SettingsCard icon={Package} title={t("defaultOtaPolicy")}>
           <ToggleRow label={t("allowAutoUpdate")} description={t("allowAutoUpdateDesc")} value={local.allowAuto} onChange={(v) => update("allowAuto", v)} />
           <ToggleRow label={t("requireManualApproval")} description={t("requireManualApprovalDesc")} value={local.requireApproval} onChange={(v) => update("requireApproval", v)} />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="py-3 px-4 border-b"><CardTitle className="text-sm font-semibold">{t("updateSafety")}</CardTitle></CardHeader>
-        <CardContent className="p-4 space-y-3">
-          <ToggleRow label={t("retryFailedUpdates")} value={local.retryFailed} onChange={(v) => update("retryFailed", v)} />
-          <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">{t("maxRetryCount")}</Label>
-            <Input className="h-8 max-w-[160px]" type="number" min={0} max={10} disabled={!local.retryFailed} value={local.maxRetry}
-              onChange={(e) => update("maxRetry", Math.max(0, Math.min(10, Number(e.target.value) || 0)))} />
-            <p className="text-xs text-muted-foreground">{t("maxRetryDesc")}</p>
-          </div>
-          <div className="space-y-1.5 pt-1">
-            <Label className="text-xs text-muted-foreground">{t("maintenanceWindowLabel")}</Label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">{t("maintenanceStartLabel")}</Label>
-                <Input className="h-8" type="time" dir="ltr" value={local.maintenanceStart ?? ""} onChange={(e) => update("maintenanceStart", e.target.value || null)} />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">{t("maintenanceEndLabel")}</Label>
-                <Input className="h-8" type="time" dir="ltr" value={local.maintenanceEnd ?? ""} onChange={(e) => update("maintenanceEnd", e.target.value || null)} />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">{t("timeZoneLabel")}</Label>
-                <Select value={local.timeZone} onValueChange={(v) => update("timeZone", v)}>
-                  <SelectTrigger className="h-8" dir="ltr"><SelectValue /></SelectTrigger>
-                  <SelectContent className="max-h-72">
-                    {(zones.includes(local.timeZone) ? zones : [local.timeZone, ...zones]).map(z => <SelectItem key={z} value={z}>{z}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">{t("maintenanceWindowDesc")}</p>
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="py-3 px-4 border-b"><CardTitle className="text-sm font-semibold">{t("notificationsTitle")}</CardTitle></CardHeader>
-        <CardContent className="p-4 space-y-2.5">
+        </SettingsCard>
+
+        <SettingsCard icon={Bell} title={t("notificationsTitle")}>
           <ToggleRow label={t("notifyOnSuccess")} value={local.notifySuccess} onChange={(v) => update("notifySuccess", v)} />
           <ToggleRow label={t("notifyOnFailure")} value={local.notifyFailure} onChange={(v) => update("notifyFailure", v)} />
-        </CardContent>
-      </Card>
-      <div className="flex justify-end">
-        <Button size="sm" disabled={saveSettings.isPending}
-          onClick={() => run(() => saveSettings.mutateAsync(local), () => t("settingsSaved"))}>
-          {t("saveSettingsBtn")}
-        </Button>
+        </SettingsCard>
+
+        <SettingsCard icon={RotateCw} title={t("updateSafety")}>
+          <ToggleRow label={t("retryFailedUpdates")} value={local.retryFailed} onChange={(v) => update("retryFailed", v)} />
+          <div>
+            <FieldLabel htmlFor="ota-max-retry">{t("maxRetryCount")}</FieldLabel>
+            <Input id="ota-max-retry" className="h-10 text-sm" type="number" min={0} max={10} disabled={!local.retryFailed} value={local.maxRetry}
+              onChange={(e) => update("maxRetry", Math.max(0, Math.min(10, Number(e.target.value) || 0)))} />
+            <p className="mt-1.5 text-xs text-muted-foreground">{t("maxRetryDesc")}</p>
+          </div>
+        </SettingsCard>
+
+        <SettingsCard icon={Clock} title={t("maintenanceWindowLabel")}>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <FieldLabel htmlFor="ota-window-start">{t("maintenanceStartLabel")}</FieldLabel>
+              <Input id="ota-window-start" className="h-10 text-sm" type="time" dir="ltr" value={local.maintenanceStart ?? ""} onChange={(e) => update("maintenanceStart", e.target.value || null)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="ota-window-end">{t("maintenanceEndLabel")}</FieldLabel>
+              <Input id="ota-window-end" className="h-10 text-sm" type="time" dir="ltr" value={local.maintenanceEnd ?? ""} onChange={(e) => update("maintenanceEnd", e.target.value || null)} />
+            </div>
+          </div>
+          <div>
+            <FieldLabel>{t("timeZoneLabel")}</FieldLabel>
+            <Select value={local.timeZone} onValueChange={(v) => update("timeZone", v)}>
+              <SelectTrigger className="h-10" dir="ltr"><SelectValue /></SelectTrigger>
+              <SelectContent className="max-h-72">
+                {(zones.includes(local.timeZone) ? zones : [local.timeZone, ...zones]).map(z => <SelectItem key={z} value={z}>{z}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t("maintenanceWindowDesc")}</p>
+          </div>
+        </SettingsCard>
+      </div>
+
+      {/* The same bar, and the same side, as the product's forms. */}
+      <div className="sticky bottom-0 -mx-4 lg:-mx-6 mt-4 bg-background/95 backdrop-blur border-t border-border z-20 px-4 lg:px-6 py-3">
+        <div className={`flex items-center justify-end gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
+          <Button
+            disabled={saveSettings.isPending}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
+            onClick={() => run(() => saveSettings.mutateAsync(local), () => t("settingsSaved"))}
+          >
+            {saveSettings.isPending ? t("saving") : t("saveSettingsBtn")}
+          </Button>
+        </div>
       </div>
     </div>
   );
 };
+
+const SettingsCard = ({ icon: Icon, title, children }: { icon: typeof Package; title: string; children: React.ReactNode }) => (
+  <Card className="p-4">
+    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+      <Icon className="h-4 w-4 text-primary" />
+      {title}
+    </h3>
+    <div className="space-y-3">{children}</div>
+  </Card>
+);
 
 const ToggleRow = ({ label, description, value, onChange }: { label: string; description?: string; value: boolean; onChange: (v: boolean) => void }) => (
   <div className="flex items-center justify-between gap-4">
@@ -1301,7 +1317,7 @@ const StartDeploymentPanel = ({ open, firmware, onClose }: {
 
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
+      <SheetContent data-uniform-type side={isRTL ? "left" : "right"} className="w-full sm:max-w-md overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{t("startDeploymentAction")}</SheetTitle>
           <SheetDescription>{firmware.name} {firmware.version}</SheetDescription>
