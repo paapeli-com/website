@@ -37,7 +37,6 @@ const H2 = "text-center text-3xl font-bold text-foreground md:text-4xl rtl:text-
 export default function PricingPage() {
   const { isRTL, language } = useLanguage();
   const copy = PRICING_HUB_COPY[language] ?? PRICING_HUB_COPY.en;
-  const numerals = language === "fa" ? "fa-IR" : language === "ar" ? "ar-EG" : "en";
   const contact = contactHref(language, "pricing");
 
   return (
@@ -131,14 +130,11 @@ export default function PricingPage() {
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0a1424]/80 to-transparent" />
-                      <span
-                        className={cn(
-                          "absolute bottom-3 start-4 rounded-full px-3 py-1 text-xs font-semibold",
-                          published ? "bg-primary text-white" : "bg-white/15 text-white backdrop-blur-sm",
-                        )}
-                      >
-                        {published ? copy.products.from : copy.products.pending}
-                      </span>
+                      {published && (
+                        <span className="absolute bottom-3 start-4 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
+                          {copy.products.from}
+                        </span>
+                      )}
                     </div>
                     <div className="flex flex-1 flex-col p-5">
                       {/* Product names are English in every language. */}
@@ -164,28 +160,8 @@ export default function PricingPage() {
           </div>
         </section>
 
-        {/* ------------------------------- Steps ----------------------------- */}
-        <section className="bg-card py-16 md:py-20">
-          <div className="container mx-auto px-4">
-            <h2 className={cn(H2, "mb-10")}>{copy.steps.heading}</h2>
-            <ol className="grid gap-5 md:grid-cols-3">
-              {copy.steps.items.map((step, i) => (
-                <li key={step.title} className="flex gap-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-white">
-                    {(i + 1).toLocaleString(numerals)}
-                  </span>
-                  <div>
-                    <h3 className="mb-1.5 text-base font-bold text-foreground">{step.title}</h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
         {/* ---------------------------- On-premise --------------------------- */}
-        <section className="bg-card px-4 pb-6">
+        <section className="bg-card px-4 pb-6 pt-16 md:pt-20">
           <div className="container mx-auto grid overflow-hidden rounded-3xl bg-[#0a1424] p-0 text-white lg:grid-cols-2">
             <div className="p-6 sm:p-10">
               <h2 className="text-2xl font-bold md:text-3xl rtl:text-xl rtl:md:text-2xl">{copy.onpremise.heading}</h2>

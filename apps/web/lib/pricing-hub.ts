@@ -14,8 +14,7 @@ type Product = { key: ProductKey; name: string; description: string; points: str
 export type PricingHubCopy = {
   hero: { badge: string; title: string; description: string; primary: string; secondary: string };
   models: { heading: string; subheading: string; items: { key: ModelKey; title: string; text: string; best: string }[] };
-  products: { heading: string; subheading: string; see: string; from: string; pending: string; ask: string; items: Product[] };
-  steps: { heading: string; items: { title: string; text: string }[] };
+  products: { heading: string; subheading: string; see: string; from: string; ask: string; items: Product[] };
   onpremise: { heading: string; body: string; points: string[]; cta: string };
   faq: { heading: string; items: { question: string; answer: string }[] };
 };
@@ -44,21 +43,12 @@ export const PRICING_HUB_COPY: Record<string, PricingHubCopy> = {
       subheading: "Choose a product to see its plans and capacities.",
       see: "See pricing",
       from: "Free plan available",
-      pending: "Pricing not published yet",
       ask: "Ask about this product",
       items: [
         { key: "aiot", name: "AIoT", description: "Connect and monitor industrial devices", points: ["Dashboards, alarms and work orders", "Anomaly detection and failure forecasting", "Cloud or on-premise"], href: "/pricing/aiot" },
         { key: "inference", name: "AI Inference", description: "Run AI models through an API", points: ["Access to a range of models", "One API for your applications"] },
         { key: "cloud", name: "Cloud Server", description: "Cloud computing infrastructure", points: ["Virtual servers and networking", "Managed from the Paapeli panel"] },
         { key: "gpu", name: "GPU Servers", description: "Servers with graphics processors", points: ["For training and running models", "Managed from the Paapeli panel"] },
-      ],
-    },
-    steps: {
-      heading: "How to choose",
-      items: [
-        { title: "Choose the product", text: "Start from the work you need done: connecting devices, running models or computing power." },
-        { title: "Estimate the capacity", text: "For AIoT, the number of devices and how long you keep their data decide the plan." },
-        { title: "Start small", text: "Begin with the free AIoT plan and move up when your project grows." },
       ],
     },
     onpremise: {
@@ -100,21 +90,12 @@ export const PRICING_HUB_COPY: Record<string, PricingHubCopy> = {
       subheading: "برای دیدن پلن‌ها و ظرفیت‌ها، محصول خود را انتخاب کنید.",
       see: "مشاهدهٔ تعرفه‌ها",
       from: "دارای پلن رایگان",
-      pending: "تعرفه منتشر نشده",
       ask: "پرسش دربارهٔ این محصول",
       items: [
         { key: "aiot", name: "AIoT", description: "اتصال و پایش دستگاه‌های صنعتی", points: ["داشبورد، هشدار و دستور کار", "تشخیص ناهنجاری و پیش‌بینی خرابی", "ابری یا روی زیرساخت شما"], href: "/pricing/aiot" },
         { key: "inference", name: "AI Inference", description: "اجرای مدل‌های هوش مصنوعی", points: ["دسترسی به مدل‌های گوناگون", "یک API برای برنامه‌های شما"] },
         { key: "cloud", name: "Cloud Server", description: "زیرساخت پردازشی ابری", points: ["سرور مجازی و شبکه", "مدیریت از پنل پاپلی"] },
         { key: "gpu", name: "GPU Servers", description: "سرورهای مجهز به پردازندهٔ گرافیکی", points: ["برای آموزش و اجرای مدل‌ها", "مدیریت از پنل پاپلی"] },
-      ],
-    },
-    steps: {
-      heading: "چگونه انتخاب کنیم",
-      items: [
-        { title: "محصول را انتخاب کنید", text: "از کاری که لازم دارید شروع کنید: اتصال دستگاه‌ها، اجرای مدل‌ها یا توان پردازشی." },
-        { title: "ظرفیت را برآورد کنید", text: "در AIoT، تعداد دستگاه‌ها و مدت نگهداری داده پلن مناسب را مشخص می‌کند." },
-        { title: "کوچک شروع کنید", text: "با پلن رایگان AIoT شروع کنید و با بزرگ‌تر شدن پروژه، پلن بالاتر را انتخاب کنید." },
       ],
     },
     onpremise: {
@@ -156,21 +137,12 @@ export const PRICING_HUB_COPY: Record<string, PricingHubCopy> = {
       subheading: "اختر منتجاً لعرض خططه وسعاته.",
       see: "عرض الأسعار",
       from: "تتوفر خطة مجانية",
-      pending: "لم تُنشر الأسعار بعد",
       ask: "استفسر عن هذا المنتج",
       items: [
         { key: "aiot", name: "AIoT", description: "ربط الأجهزة الصناعية ومراقبتها", points: ["لوحات وتنبيهات وأوامر عمل", "اكتشاف الشذوذ والتنبؤ بالأعطال", "سحابياً أو على بنيتك"], href: "/pricing/aiot" },
         { key: "inference", name: "AI Inference", description: "تشغيل نماذج الذكاء الاصطناعي", points: ["الوصول إلى نماذج متنوعة", "واجهة برمجية واحدة لتطبيقاتك"] },
         { key: "cloud", name: "Cloud Server", description: "بنية حوسبة سحابية", points: ["خوادم افتراضية وشبكات", "إدارة من لوحة بابيلي"] },
         { key: "gpu", name: "GPU Servers", description: "خوادم مزودة بمعالجات رسومية", points: ["لتدريب النماذج وتشغيلها", "إدارة من لوحة بابيلي"] },
-      ],
-    },
-    steps: {
-      heading: "كيف تختار",
-      items: [
-        { title: "اختر المنتج", text: "ابدأ من العمل الذي تحتاجه: ربط الأجهزة أو تشغيل النماذج أو قدرة الحوسبة." },
-        { title: "قدّر السعة", text: "في AIoT يحدد عدد الأجهزة ومدة الاحتفاظ بالبيانات الخطة المناسبة." },
-        { title: "ابدأ صغيراً", text: "ابدأ بخطة AIoT المجانية وانتقل إلى خطة أعلى مع نمو مشروعك." },
       ],
     },
     onpremise: {

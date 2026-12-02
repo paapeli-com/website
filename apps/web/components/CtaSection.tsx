@@ -56,14 +56,14 @@ export const CtaSection = () => {
           />
 
           {/* Left content */}
-          <div className="relative flex w-full max-w-[640px] flex-col items-start gap-4 text-[#101828]">
+          <div className="relative flex w-full max-w-[640px] flex-col lg:max-w-none items-start gap-4 text-[#101828]">
             {/* The card is a light gradient photo in both themes, so its
                 text stays dark in both. */}
             {/* Width caps reproduce the design's line breaks ("…smarter / operations today" and "…your / industrial systems."). */}
             <h2 className="max-w-[560px] text-3xl font-semibold sm:text-[40px] sm:leading-normal rtl:text-2xl rtl:sm:text-[34px]">
               {copy.heading}
             </h2>
-            <p className="max-w-[600px] text-lg rtl:text-base">{copy.body}</p>
+            <p className="max-w-[600px] text-lg lg:max-w-none rtl:text-base">{copy.body}</p>
           </div>
 
           {/* Button */}
