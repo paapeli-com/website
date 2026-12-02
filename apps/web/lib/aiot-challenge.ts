@@ -15,10 +15,17 @@ export type ChallengeCopy = {
     description: string;
     primary: string;
     secondary: string;
+    /** Shown beside the request form. */
     badge80: string;
     badge50: string;
   };
+  /** The strip under the hero: a quick way to each section. */
+  nav: { label: string; rewards: string; steps: string; paths: string; form: string; faq: string };
+  /** The board-to-dashboard scene in the hero. */
+  demo: { metric: string; sample: string; limit: string; alarm: string; send: string };
   rewards: {
+    more: string;
+    less: string;
     heading: string;
     subheading: string;
     aiot: Reward;
@@ -26,6 +33,7 @@ export type ChallengeCopy = {
   };
   steps: { heading: string; items: { title: string; text: string }[] };
   paths: {
+    start: string;
     heading: string;
     real: { title: string; text: string; points: string };
     virtual: { title: string; text: string; points: string };
@@ -56,8 +64,9 @@ type Reward = {
   whatHeading: string;
   what: string;
   bullets: string[];
-  /** What the discount is worth in Toman. Left out until the package has a price. */
-  worth?: { label: string; amount: string; note: string };
+  /** The card's headline benefit: the discount in Toman where the package has a
+      price, what it applies to where it does not yet. */
+  worth: { label: string; amount: string; note: string };
   /** The AI part of the package, shown as its own block. */
   ai?: { heading: string; items: { title: string; text: string }[] };
 };
@@ -74,7 +83,11 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       badge80: "۸۰٪ تخفیف سه‌ماههٔ بسته‌های AIoT",
       badge50: "۵۰٪ تخفیف سه‌ماههٔ AI Inference",
     },
+    nav: { label: "دسترسی سریع به بخش‌های صفحه", rewards: "جوایز", steps: "مراحل چالش", paths: "مسیر شما", form: "درخواست دسترسی", faq: "پرسش‌های متداول" },
+    demo: { metric: "دمای کارگاه", sample: "دادهٔ نمونه", limit: "حد هشدار", alarm: "دما از حد گذشت", send: "یک داده بفرست" },
     rewards: {
+      more: "جزئیات بیشتر",
+      less: "بستن جزئیات",
       heading: "دو جایزه، دو مرحله",
       subheading: "با ۶۰ امتیاز جایزهٔ اول و با ۱۲۰ امتیاز جایزهٔ دوم را می‌گیرید.",
       aiot: {
@@ -110,6 +123,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       inference: {
         stage: "مرحلهٔ ۱۲۰ امتیاز",
         value: "50%",
+        worth: { label: "قابل استفاده روی", amount: "همهٔ بسته‌ها", note: "هر تعداد بسته که در این سه ماه بخرید، نصف قیمت حساب می‌شود." },
         title: "تخفیف سه‌ماههٔ AI Inference",
         terms: "روی همهٔ بسته‌های AI Inference که تا سه ماه می‌خرید، بدون سقف تعداد برنده",
         whatHeading: "AI Inference چیست؟",
@@ -131,6 +145,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       ],
     },
     paths: {
+      start: "شروع چالش",
       heading: "برد دارید یا نه، می‌توانید شروع کنید",
       real: {
         title: "برد دارم",
@@ -204,7 +219,11 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       badge80: "80% off AIoT packages for 3 months",
       badge50: "50% off AI Inference for 3 months",
     },
+    nav: { label: "Jump to a section of this page", rewards: "Rewards", steps: "Steps", paths: "Your path", form: "Request access", faq: "FAQ" },
+    demo: { metric: "Workshop temperature", sample: "Sample data", limit: "Alarm limit", alarm: "Temperature is over the limit", send: "Send a reading" },
     rewards: {
+      more: "More details",
+      less: "Close details",
       heading: "Two rewards, two stages",
       subheading: "Reach 60 points for the first reward and 120 points for the second.",
       aiot: {
@@ -240,6 +259,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       inference: {
         stage: "120-point stage",
         value: "50%",
+        worth: { label: "Good for", amount: "Every package", note: "Every package you buy in these three months is half price, however many you buy." },
         title: "off AI Inference for 3 months",
         terms: "On every AI Inference package you buy for three months, with no limit on winners",
         whatHeading: "What is AI Inference?",
@@ -261,6 +281,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       ],
     },
     paths: {
+      start: "Start the challenge",
       heading: "Start with a board or without one",
       real: {
         title: "I have a board",
@@ -334,7 +355,11 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       badge80: "خصم ٨٠٪ على باقات AIoT لثلاثة أشهر",
       badge50: "خصم ٥٠٪ على AI Inference لثلاثة أشهر",
     },
+    nav: { label: "الانتقال إلى أقسام الصفحة", rewards: "الجوائز", steps: "مراحل التحدي", paths: "مسارك", form: "طلب الوصول", faq: "الأسئلة الشائعة" },
+    demo: { metric: "حرارة الورشة", sample: "بيانات نموذجية", limit: "حد الإنذار", alarm: "تجاوزت الحرارة الحد", send: "أرسل قراءة" },
     rewards: {
+      more: "مزيد من التفاصيل",
+      less: "إغلاق التفاصيل",
       heading: "جائزتان ومرحلتان",
       subheading: "تحصل على الجائزة الأولى عند ٦٠ نقطة وعلى الثانية عند ١٢٠ نقطة.",
       aiot: {
@@ -370,6 +395,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       inference: {
         stage: "مرحلة ١٢٠ نقطة",
         value: "50%",
+        worth: { label: "صالحة على", amount: "كل الباقات", note: "كل باقة تشتريها خلال هذه الأشهر الثلاثة بنصف السعر مهما كان عددها." },
         title: "خصم على AI Inference لثلاثة أشهر",
         terms: "على كل باقات AI Inference التي تشتريها خلال ثلاثة أشهر، دون حد لعدد الفائزين",
         whatHeading: "ما هو AI Inference؟",
@@ -391,6 +417,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
       ],
     },
     paths: {
+      start: "ابدأ التحدي",
       heading: "ابدأ بلوحة أو من دونها",
       real: {
         title: "لديّ لوحة",
