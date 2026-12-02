@@ -166,7 +166,7 @@ const fromServer = (
     tone: n.type === "OTA_DEPLOYMENT_FAILED" || smsLimit ? "warning" : priorityTone(n.priority),
     title: t(WORK_ORDER_HEADLINE[n.type] ?? "Work Orders"),
     source: smsLimit
-      ? t("Alarm escalations reach members in the panel until tomorrow.")
+      ? t("Until tomorrow, alarm texts arrive as panel notifications instead.")
       : detail ? `${n.title} · ${detail}` : n.title,
     time: timeAgo(n.createdAt, lang),
     at: new Date(n.createdAt).getTime() || 0,

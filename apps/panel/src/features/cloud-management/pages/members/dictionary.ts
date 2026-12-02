@@ -98,7 +98,7 @@ export const D: Record<string, Record<Lang, string>> = {
   resend: { en: "Resend", ar: "إعادة الإرسال", fa: "ارسال دوباره" },
   cancelInvite: { en: "Cancel", ar: "إلغاء", fa: "لغو" },
   noteReceived: {
-    en: "Received invitations are workspaces other people asked you to join. Accepting adds that workspace to your switcher; it does not move your current data.",
+    en: "Received invitations are workspaces other people asked you to join. Accepting adds that workspace to your switcher and does not move your current data.",
     ar: "الدعوات الواردة هي مساحات عمل طلب منك آخرون الانضمام إليها. القبول يضيف تلك المساحة إلى مبدّل الحسابات، ولا ينقل بياناتك الحالية.",
     fa: "دعوت‌نامه‌های دریافتی، فضاهای کاری‌ای هستند که دیگران از شما خواسته‌اند به آن‌ها بپیوندید. پذیرفتن، آن فضا را به سوییچر شما اضافه می‌کند و داده‌های فعلی شما را جابه‌جا نمی‌کند.",
   },
@@ -184,11 +184,6 @@ export const D: Record<string, Record<Lang, string>> = {
     fa: "هیچ عضوی با این فیلترها مطابقت ندارد. فیلتر دیگری را امتحان کنید یا آن‌ها را پاک کنید.",
   },
   clearFilters: { en: "Clear filters", ar: "مسح عوامل التصفية", fa: "پاک کردن فیلترها" },
-  backendNote: {
-    en: "Members, received invitations and inviting a member are live. Product access per member, roles and sent invitations have no endpoint yet, so they report no data.",
-    ar: "الأعضاء والدعوات الواردة ودعوة عضو تعمل فعليًا. الوصول للمنتجات لكل عضو والأدوار والدعوات المرسلة لا تملك خدمة بعد، لذلك تعرض لا توجد بيانات.",
-    fa: "فهرست اعضا، دعوت‌نامه‌های دریافتی و دعوت عضو واقعاً کار می‌کنند. دسترسی محصول هر عضو، نقش‌ها و دعوت‌نامه‌های ارسالی هنوز اندپوینتی ندارند و «فاقد دیتا» نشان می‌دهند.",
-  },
   loadMembersFailed: { en: "Could not load members.", ar: "تعذر تحميل الأعضاء.", fa: "فهرست اعضا بارگذاری نشد." },
   loadInvitationsFailed: { en: "Could not load invitations.", ar: "تعذر تحميل الدعوات.", fa: "دعوت‌نامه‌ها بارگذاری نشد." },
   retry: { en: "Try again", ar: "حاول مرة أخرى", fa: "تلاش دوباره" },

@@ -138,7 +138,7 @@ const NotificationChannelForm = () => {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <FieldLabel required>{tt("name")}</FieldLabel>
-                  <Input value={name} maxLength={MAX_NAME} placeholder={tt("channelNamePlaceholder")} onChange={(e) => setName(e.target.value)} />
+                  <Input className="text-sm" value={name} maxLength={MAX_NAME} placeholder={tt("channelNamePlaceholder")} onChange={(e) => setName(e.target.value)} />
                 </div>
                 <div>
                   <FieldLabel required>{tt("escalationChannel")}</FieldLabel>

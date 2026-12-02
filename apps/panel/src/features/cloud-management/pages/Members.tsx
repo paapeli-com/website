@@ -9,7 +9,7 @@ import MembersTab from "./members/MembersTab";
 import RolesTab from "./members/RolesTab";
 import InvitationsTab from "./members/InvitationsTab";
 import { InviteMemberPanel, NewRolePanel } from "./members/panels";
-import { BackendNote, canInvite, useTr } from "./members/shared";
+import { canInvite, useTr } from "./members/shared";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/factory/components/ui/tooltip";
 
 /* Members: people, what they may do, and who has been asked to join.
@@ -122,7 +122,6 @@ function MembersPage() {
             canInvite={allowed}
             onInvite={() => setInviteOpen(true)}
           />
-          <BackendNote text={tr("backendNote")} />
         </>
       )}
       {tab === "roles" && <RolesTab />}
