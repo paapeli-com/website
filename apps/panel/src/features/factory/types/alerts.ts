@@ -72,34 +72,6 @@ export interface Alert {
   notes: string[];
 }
 
-export interface EscalationLevel {
-  level: number;
-  role: string;
-  delayMinutes: number;
-  notificationChannelIds: string[];
-}
-
-export interface EscalationPolicy {
-  id: string;
-  name: string;
-  description: string;
-  levels: EscalationLevel[];
-  slaMinutes: number;
-  enabled: boolean;
-  createdAt: string;
-}
-
-export type NotificationChannelType = 'phone' | 'sms' | 'email' | 'in_app';
-
-export interface NotificationChannel {
-  id: string;
-  name: string;
-  type: NotificationChannelType;
-  config: Record<string, string>;
-  enabled: boolean;
-  createdAt: string;
-}
-
 export interface AlertTemplate {
   id: string;
   name: string;
@@ -122,4 +94,4 @@ export interface AlertAnalyticsData {
 }
 
 // Wizard step types
-export type AlertRuleWizardStep = 'scope' | 'conditions' | 'severity' | 'escalation' | 'notifications' | 'assignment';
+export type AlertRuleWizardStep = 'scope' | 'conditions' | 'severity';

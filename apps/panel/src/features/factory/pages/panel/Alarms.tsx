@@ -7,26 +7,22 @@ import { Button } from "@/features/factory/components/ui/button";
 import { AlertList } from "@/features/factory/components/alerts/AlertList";
 import { AlertRulesList } from "@/features/factory/components/alerts/AlertRulesList";
 import { AlertAnalytics } from "@/features/factory/components/alerts/AlertAnalytics";
-import { AlertSettings, type SettingsView } from "@/features/factory/components/alerts/AlertSettings";
+import { EscalationPolicies } from "@/features/factory/components/alerts/EscalationPolicies";
 import { PageHeader } from "@/features/factory/components/PageHeader";
 import { UniformPage } from "@/features/factory/components/UniformPage";
-import { BarChart3, Bell, Copy, Plus, SlidersHorizontal, Settings2 } from "lucide-react";
+import { BarChart3, Bell, Copy, Plus, SlidersHorizontal, Users } from "lucide-react";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey, currentSolution } from "@/features/factory/lib/product";
 import { GreenhouseAlarmCenter } from "@/features/greenhouse/components/GreenhouseAlarmCenter";
 
-/* Four tabs, not six.
- *
- * Channels and Escalation were tabs of their own, which put four entries in
- * front of anyone looking for their alarms and buried the two that matter.
- * Both answer the same question — what happens once an alarm fires — so they
- * sit behind Alert Settings, a door each. Templates left the strip too: it is
- * a way to start a rule, so it belongs to the Rules tab rather than beside it.
+/* Four tabs, each showing its own content at once. Escalation is the one
+ * setting an alarm has (who is told, how, and after how long), so it is a tab
+ * and not a menu of its own. Templates belong to the Rules tab.
  *
  * The old tab names still work as ?tab= values, so links that were sent or
- * bookmarked land where they always did. */
-const TABS = ["all", "rules", "analytics", "settings"] as const;
+ * bookmarked land where they should. */
+const TABS = ["all", "rules", "analytics", "escalation"] as const;
 type TabValue = (typeof TABS)[number];
 
 /* Same query and page size the Rules tab uses, so the count on the tab and
@@ -45,17 +41,14 @@ const Alarms = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [activeTab, setActiveTab] = useState<TabValue>("all");
-  /* Which door of the Settings tab is open, and whether the Rules tab is
-     showing its templates. Both live here so a ?tab= link can open one. */
-  const [settingsView, setSettingsView] = useState<SettingsView>("menu");
+  /* Whether the Rules tab is showing its templates, so a ?tab= link can open them. */
   const [rulesTemplates, setRulesTemplates] = useState(false);
 
   useEffect(() => {
     const param = searchParams.get("tab");
     if (!param) return;
-    if (param === "channels" || param === "escalation") {
-      setActiveTab("settings");
-      setSettingsView(param);
+    if (param === "channels" || param === "settings") {
+      setActiveTab("escalation");
     } else if (param === "templates") {
       setActiveTab("rules");
       setRulesTemplates(true);
@@ -88,12 +81,10 @@ const Alarms = () => {
     navigate(lp(`/alarms/rules/new${templateId ? `?template=${templateId}` : ""}`));
   const goCreateEscalation = () => navigate(lp("/alarms/escalation/new"));
   const goEditEscalation = (alarmRuleId: string) => navigate(lp(`/alarms/escalation/${alarmRuleId}/edit`));
-  const goCreateChannel = () => navigate(lp("/alarms/channels/new"));
 
-  /* Creating a rule is the page's one primary action, so it sits in the
-     header rather than inside a list. Not on Settings, which is about what
-     happens to an alarm rather than about writing one. */
-  const showCreate = activeTab === "all" || activeTab === "rules";
+  /* Creating is the page's one primary action, so it sits in the header. */
+  const showCreate = activeTab !== "analytics";
+  const onEscalation = activeTab === "escalation";
 
   return (
     <UniformPage>
@@ -110,9 +101,9 @@ const Alarms = () => {
                   {tt("alertTemplatesButton")}
                 </Button>
               )}
-              <Button onClick={() => goCreateRule()} className="h-10 gap-2 rounded-md bg-primary px-5 text-primary-foreground hover:bg-primary/90">
+              <Button onClick={() => (onEscalation ? goCreateEscalation() : goCreateRule())} className="h-10 gap-2 rounded-md bg-primary px-5 text-primary-foreground hover:bg-primary/90">
                 <Plus className="h-4 w-4" />
-                {tt("alertCreateRule")}
+                {tt(onEscalation ? "alertCreateEscalation" : "alertCreateRule")}
               </Button>
             </>
           ) : undefined
@@ -141,9 +132,9 @@ const Alarms = () => {
               <BarChart3 className="h-3.5 w-3.5" />
               {tt("alertTabAnalytics")}
             </TabsTrigger>
-            <TabsTrigger value="settings" className={tabTriggerClass}>
-              <Settings2 className="h-3.5 w-3.5" />
-              {tt("alertTabSettings")}
+            <TabsTrigger value="escalation" className={tabTriggerClass}>
+              <Users className="h-3.5 w-3.5" />
+              {tt("alertTabEscalation")}
             </TabsTrigger>
           </TabsList>
         </div>
@@ -166,14 +157,8 @@ const Alarms = () => {
 
         <TabsContent value="analytics"><AlertAnalytics /></TabsContent>
 
-        <TabsContent value="settings">
-          <AlertSettings
-            view={settingsView}
-            onViewChange={setSettingsView}
-            onCreateChannel={goCreateChannel}
-            onCreateEscalation={goCreateEscalation}
-            onEditEscalation={goEditEscalation}
-          />
+        <TabsContent value="escalation">
+          <EscalationPolicies onCreateClick={goCreateEscalation} onEditClick={goEditEscalation} />
         </TabsContent>
       </Tabs>
     </UniformPage>

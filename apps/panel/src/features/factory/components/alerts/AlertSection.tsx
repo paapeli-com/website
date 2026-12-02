@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
-import { Card, CardContent } from "@/features/factory/components/ui/card";
 
 /* The chrome the alarm tabs share, so the four of them open the same way.
    Each tab says what it is and, in one line, what it does — and any tab that
@@ -42,42 +40,3 @@ export const BackLink = ({ label, onClick }: { label: string; onClick: () => voi
   );
 };
 
-/** One of the doors on the Settings tab: a name, a line about it, a way in. */
-export const EntryCard = ({
-  icon: Icon,
-  title,
-  description,
-  onClick,
-}: {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  onClick: () => void;
-}) => {
-  const { isRTL } = useLanguage();
-  return (
-    <Card
-      role="button"
-      tabIndex={0}
-      onClick={onClick}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-      className="cursor-pointer outline-none transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-primary/40"
-    >
-      <CardContent className="flex items-start gap-3 pt-6">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Icon className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold text-foreground">{title}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
-        </div>
-        <ChevronRight className={`mt-1 size-4 shrink-0 text-muted-foreground ${isRTL ? "rotate-180" : ""}`} />
-      </CardContent>
-    </Card>
-  );
-};

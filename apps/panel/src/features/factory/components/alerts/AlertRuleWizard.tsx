@@ -22,9 +22,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/features/factory
 import { Check, Plus, Trash2, ChevronLeft, ChevronRight, DatabaseZap } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FieldLabel } from "@/features/factory/components/FieldLabel";
-import type { AlertRuleWizardStep, ConditionOperator, AlertSeverity, RuleType, LogicOperator } from "@/features/factory/types/alerts";
-import type { TranslationKey } from "@/features/factory/i18n/translations";
-import { useChannelsStore, useEscalationsStore } from "@/features/factory/hooks/useAlertStore";
+import type { AlertRuleWizardStep, ConditionOperator, AlertSeverity, LogicOperator } from "@/features/factory/types/alerts";
 import { useToast } from "@/features/factory/hooks/use-toast";
 import { useDevices } from "@/features/factory/hooks/useDevices";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
@@ -56,7 +54,7 @@ const severityColors: Record<string, string> = {
   low: "bg-blue-500 text-white",
 };
 
-const STEPS: AlertRuleWizardStep[] = ['scope', 'conditions', 'severity', 'escalation', 'notifications', 'assignment'];
+const STEPS: AlertRuleWizardStep[] = ['scope', 'conditions', 'severity'];
 
 /* What each rule template fills in. The ids match RULE_TEMPLATES in
    AlertTemplates.tsx; a template that names no preset simply opens an empty
@@ -65,20 +63,6 @@ const RULE_TEMPLATE_PRESETS: Record<string, { nameKey: string; tag: string; oper
   temperature: { nameKey: "tplHighTempName", tag: "temperature", operator: ">" },
   humidity: { nameKey: "tplHighHumidityName", tag: "humidity", operator: ">" },
 };
-
-/* Each rule type paired with the English term it is named after. Threshold,
-   Heartbeat and the rest are what the docs and the API call them, so outside
-   English the dropdown carries both: the translation to read, and the English
-   to recognise it by. */
-const RULE_TYPES: { value: RuleType; key: TranslationKey; en: string }[] = [
-  { value: 'threshold', key: 'alertTypeThreshold', en: 'Threshold' },
-  { value: 'condition', key: 'alertTypeCondition', en: 'Condition' },
-  { value: 'time_window', key: 'alertTypeTimeWindow', en: 'Time Window' },
-  { value: 'device_state', key: 'alertTypeDeviceState', en: 'Device State' },
-  { value: 'heartbeat', key: 'alertTypeHeartbeat', en: 'Heartbeat' },
-  { value: 'anomaly', key: 'alertTypeAnomaly', en: 'AI Anomaly' },
-  { value: 'cross_device', key: 'alertTypeCrossDevice', en: 'Cross-Device' },
-];
 
 interface AlertRuleWizardProps {
   open?: boolean;
@@ -118,9 +102,8 @@ interface ConditionGroupData {
 }
 
 /* ---- Mapping the builder onto the alarm-rule API ---------------------------
-   Only rule name, description, devices, conditions (incl. time window) and
-   severity are sent. Rule type, device type, location, escalation,
-   notifications and assignment have no API yet and stay mock. */
+   Every field of the form is sent. Who is told about the alarm is the rule's
+   escalation, set on its own tab once the rule is active. */
 
 const OPERATOR_TO_API: Partial<Record<ConditionOperator, RuleOperator>> = {
   '>': 'GT', '<': 'LT', '=': 'EQ', '!=': 'NEQ', '>=': 'GTE', '<=': 'LTE',
@@ -285,11 +268,6 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
     const groups = editGroupsOf(editRule);
     return { top, others, othersUnreadable, groups, severity: top ? apiSeverityToUi(top.key) : ('medium' as AlertSeverity) };
   });
-  /* Steps 4 and 5 pick from what the user has actually created. They used to
-     offer the seeded ESC and CH entries, so a rule could be saved pointing at
-     an escalation policy and channels that existed nowhere but this array. */
-  const { items: escalationPolicies } = useEscalationsStore();
-  const { items: notificationChannels } = useChannelsStore();
   const [currentStep, setCurrentStep] = useState(0);
   /* Steps the user has been on. A step lights as done only once it has been
      visited and left complete, not because a later step was opened. */
@@ -307,7 +285,6 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
   // Step 1: Scope
   const [ruleName, setRuleName] = useState(() => editRule?.name ?? (preset ? tt(preset.nameKey) : ""));
   const [ruleDescription, setRuleDescription] = useState(editRule?.description ?? "");
-  const [ruleType, setRuleType] = useState<RuleType>("threshold");
   const [selectedDevices, setSelectedDevices] = useState<string[]>(editRule ? [editRule.deviceId] : initialDeviceIds ?? []);
 
   // Step 2: Conditions
@@ -330,15 +307,6 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
   // Step 3: Severity
   const [severity, setSeverity] = useState<AlertSeverity>(edit?.severity ?? "medium");
 
-  // Step 4: Escalation
-  const [escalationPolicyId, setEscalationPolicyId] = useState("");
-
-  // Step 5: Notifications. Nothing is pre-selected: the old 'NC-001' default
-  // was a sample channel id, counted in the summary though it never existed.
-  const [selectedChannels, setSelectedChannels] = useState<string[]>([]);
-
-  // Step 6: Assignment
-  const [assignedTeam, setAssignedTeam] = useState("");
 
   const addCondition = (groupId: string) => {
     setConditionGroups(prev => prev.map(g =>
@@ -404,6 +372,7 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
 
   const handleCreate = async () => {
     if (!workspaceId) return fail("noWorkspaceSelected");
+    if (!ruleName.trim()) return fail("alertEnterRuleName", 0);
     if (selectedDevices.length === 0) return fail("alertRuleNeedDevice", 0);
     const conditions = conditionGroups.flatMap(g => g.conditions);
     if (conditions.some(c => c.operator === 'change_rate')) return fail("alertOperatorUnsupported", 1);
@@ -417,7 +386,7 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
       expression: toExpression(conditionGroups),
       ...(windowMinutes > 0 ? { duration: Math.ceil(windowMinutes), unit: 'MINUTES' as const } : {}),
     };
-    const name = ruleName.trim() || "Untitled Rule";
+    const name = ruleName.trim() ;
     // Description is optional in the form but required by the gateway, which
     // rejects a blank or missing one with a bare 400; an empty box sends the
     // rule's name.
@@ -474,7 +443,7 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
     }
     if (failures.length > 0) {
       const reason = failures[0].reason;
-      toast({ title: tt("alertRuleCreateFailed"), description: reason instanceof Error ? reason.message : undefined, variant: "destructive" });
+      toast({ title: tt("alertRuleCreateFailed"), description: apiErrorMessage(reason, tt("alertRuleCreateFailed")), variant: "destructive" });
       if (createdCount === 0) return;
     }
     if (inline) {
@@ -522,15 +491,12 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
       tertiary: { label: t("cancel"), onClick: handleClose },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hideActions, currentStep, ruleName, ruleType, severity, saving]);
+  }, [hideActions, currentStep, ruleName, severity, saving]);
 
   const stepLabels = [
     t("alertStepScope"),
     t("alertStepConditions"),
     t("alertStepSeverity"),
-    t("alertStepEscalation"),
-    t("alertStepNotifications"),
-    t("alertStepAssignment"),
   ];
 
   // Keys the first selected device has actually reported come first; the
@@ -540,7 +506,7 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
     const common = ['temperature', 'pressure', 'vibration_rms', 'humidity', 'flow_rate', 'power_consumption', 'device_status', 'heartbeat'];
     return Array.from(new Set([...Object.keys(sampleTelemetry ?? {}).sort(), ...common]));
   }, [sampleTelemetry]);
-  const operators: ConditionOperator[] = ['>', '<', '=', '!=', '>=', '<=', 'between', 'change_rate'];
+  const operators: ConditionOperator[] = ['>', '<', '=', '!=', '>=', '<=', 'between'];
 
   const BackIcon = isRTL ? ChevronRight : ChevronLeft;
   const NextIcon = isRTL ? ChevronLeft : ChevronRight;
@@ -605,22 +571,6 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
               <div className="space-y-2">
                 <FieldLabel optional className="mb-0">{t("alertRuleDescription")}</FieldLabel>
                 <Textarea value={ruleDescription} onChange={e => setRuleDescription(e.target.value)} placeholder={t("alertEnterRuleDescription")} rows={2} />
-              </div>
-              <div className="space-y-2">
-                <FieldLabel required className="mb-0">{t("alertRuleType")}</FieldLabel>
-                <Select value={ruleType} onValueChange={v => setRuleType(v as RuleType)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {RULE_TYPES.map(rt => {
-                      const label = t(rt.key);
-                      return (
-                        <SelectItem key={rt.value} value={rt.value}>
-                          {language === 'en' ? label : `${label} (${rt.en})`}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
               </div>
               {editRule ? (
               <div className="space-y-2">
@@ -799,107 +749,10 @@ export const AlertRuleWizard = ({ open, onOpenChange, inline, hideActions, onAct
                   </button>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground">{tt("alertRuleEscalationHint")}</p>
             </div>
           )}
 
-          {/* Step 4: Escalation */}
-          {currentStep === 3 && (
-            <div className="space-y-4">
-              <Label>{t("alertSelectEscalation")}</Label>
-              <div className="space-y-3">
-                {escalationPolicies.length === 0 && (
-                  // No button: a policy needs a saved, active rule, so there is
-                  // nowhere to send someone who is still creating this one.
-                  <EmptyState message={tt("alertNoEscalationsYet")} />
-                )}
-                {escalationPolicies.map(policy => (
-                  <button
-                    key={policy.id}
-                    onClick={() => setEscalationPolicyId(policy.id)}
-                    className={`w-full p-4 rounded-lg border-2 text-start transition-colors ${
-                      escalationPolicyId === policy.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/30'
-                    }`}
-                  >
-                    <p className="font-medium">{policy.name}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{policy.description}</p>
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {policy.levels.map(level => (
-                        <Badge key={level.level} variant="outline" className="text-xs">
-                          L{level.level}: {level.role} ({level.delayMinutes}min)
-                        </Badge>
-                      ))}
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">SLA: {policy.slaMinutes} min</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 5: Notifications */}
-          {currentStep === 4 && (
-            <div className="space-y-4">
-              <Label>{t("alertSelectChannels")}</Label>
-              <div className="space-y-2">
-                {notificationChannels.length === 0 && (
-                  <EmptyState
-                    message={tt("alertNoChannelsYet")}
-                    action={{ label: t("alertAddChannel"), onClick: () => navigate(localizedPath("/alarms/channels/new", language)) }}
-                  />
-                )}
-                {notificationChannels.map(channel => (
-                  <label key={channel.id} className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/30">
-                    <Checkbox
-                      checked={selectedChannels.includes(channel.id)}
-                      onCheckedChange={(checked) => {
-                        setSelectedChannels(prev => checked ? [...prev, channel.id] : prev.filter(c => c !== channel.id));
-                      }}
-                    />
-                    <div className="flex-1">
-                      <p className="font-medium text-sm">{channel.name}</p>
-                      <p className="text-xs text-muted-foreground">{channel.type.toUpperCase()}</p>
-                    </div>
-                    <Badge variant={channel.enabled ? "default" : "secondary"}>
-                      {channel.enabled ? t("enabled") : t("disabled")}
-                    </Badge>
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 6: Assignment */}
-          {currentStep === 5 && (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>{t("alertAssignTeam")}</Label>
-                <Select value={assignedTeam} onValueChange={setAssignedTeam}>
-                  <SelectTrigger><SelectValue placeholder={t("alertSelectTeam")} /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="operations">{t("alertTeamOperations")}</SelectItem>
-                    <SelectItem value="maintenance">{t("alertTeamMaintenance")}</SelectItem>
-                    <SelectItem value="management">{t("alertTeamManagement")}</SelectItem>
-                    <SelectItem value="safety">{t("alertTeamSafety")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Summary */}
-              <div className="border rounded-lg p-4 bg-muted/30 space-y-2 mt-6">
-                <p className="font-medium">{t("alertRuleSummary")}</p>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <span className="text-muted-foreground">{t("name")}:</span>
-                  <span>{ruleName || '—'}</span>
-                  <span className="text-muted-foreground">{t("alertRuleType")}:</span>
-                  <span>{ruleType}</span>
-                  <span className="text-muted-foreground">{t("alertSeverity")}:</span>
-                  <Badge className={`${severityColors[severity]} w-fit`}>{severity}</Badge>
-                  <span className="text-muted-foreground">{t("alertStepNotifications")}:</span>
-                  <span>{selectedChannels.length} {t("alertChannelsSelected")}</span>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Navigation */}

@@ -1,257 +1,180 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   useDeleteEscalationChainMutation,
-  useGetEscalationChainsQueries,
-  useGetWorkspaceAlarmRulesQuery,
+  usePutEscalationChainMutation,
   type AlarmEscalationChain,
-  type AlarmRuleItem,
 } from "@paapeli/api";
-import type { EscalationPolicy } from "@/features/factory/types/alerts";
-import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
-import { currentProductKey } from "@/features/factory/lib/product";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
 import { Card, CardContent } from "@/features/factory/components/ui/card";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/features/factory/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/factory/components/ui/table";
 import { AddFirst } from "@/features/factory/components/AddFirst";
-import { Badge } from "@/features/factory/components/ui/badge";
 import { Button } from "@/features/factory/components/ui/button";
 import { Switch } from "@/features/factory/components/ui/switch";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/features/factory/components/ui/alert-dialog";
-import { Plus, Edit, Users, ArrowRight, Trash2 } from "lucide-react";
-import { queryLoad, usePageLoad } from "@/shared/hooks/usePageLoad";
+import { Pencil, Trash2, Users } from "lucide-react";
+import { ListToolbar } from "@/features/factory/components/panel/ListToolbar";
+import { TableRowsSkeleton } from "@/features/factory/components/panel/DetailPageSkeleton";
+import { usePageLoad } from "@/shared/hooks/usePageLoad";
 import { LoadFailed } from "@/shared/components/LoadFailed";
-import { LoadingOverlay } from "@/shared/components/LoadingOverlay";
+import { apiErrorMessage } from "@/shared/lib/apiError";
 import { useToast } from "@/features/factory/hooks/use-toast";
 import { SmsRulesNote } from "@/features/factory/components/alerts/SmsRulesNote";
+import { useEscalationChains, useEscalationMembers } from "@/features/factory/components/alerts/escalation";
 
-/* The chain API is addressed by rule id, not chain id, so each card keeps it. */
-type ChainPolicy = EscalationPolicy & { alarmRuleId: string };
-
-/* Same page the Rules tab reads, so the two share react-query's cache. */
-const RULES_PAGE = 0;
-const RULES_PAGE_SIZE = 100;
-
-/* A chain belongs to one alarm rule, so the card is named after the rule.
-   The API has no SLA, so the card's SLA is the time until the last step
-   runs. There is no member lookup endpoint, so a step shows the ids of the
-   users it calls where the role used to be. */
-const toPolicy = (rule: AlarmRuleItem, chain: AlarmEscalationChain): ChainPolicy => {
-  const steps = chain.steps ?? [];
-  const totalSeconds = steps.reduce((sum, s) => sum + (s.delaySeconds ?? 0), 0);
-  return {
-    id: chain.id,
-    alarmRuleId: rule.id,
-    name: rule.name,
-    description: rule.description ?? "",
-    levels: steps.map((s, i) => ({
-      level: i + 1,
-      role: (s.actions ?? []).map((a) => a.userId).join(", "),
-      delayMinutes: Math.round((s.delaySeconds ?? 0) / 60),
-      notificationChannelIds: [],
-    })),
-    slaMinutes: Math.round(totalSeconds / 60),
-    enabled: chain.enabled,
-    createdAt: chain.createdAt,
-  };
-};
-
-const policyI18n: Record<string, { name: string; desc: string }> = {
-  "ESC-001": { name: "escPolStandardName", desc: "escPolStandardDesc" },
-  "ESC-002": { name: "escPolCriticalName", desc: "escPolCriticalDesc" },
-};
-const roleI18n: Record<string, string> = {
-  Operator: "roleOperator",
-  Supervisor: "roleSupervisor",
-  Admin: "roleAdmin",
-  "External API": "roleExternalApi",
-};
+type Row = { id: string; name: string; chain: AlarmEscalationChain };
 
 interface EscalationPoliciesProps {
-  onCreateClick?: () => void;
+  onCreateClick: () => void;
   /** Opens the edit form for the chain of this alarm rule. */
-  onEditClick?: (alarmRuleId: string) => void;
+  onEditClick: (alarmRuleId: string) => void;
 }
 
+/* Who is told when a rule raises an alarm, and after how long: one row per
+   alarm rule that has an escalation, in the Devices page's table. */
 export const EscalationPolicies = ({ onCreateClick, onEditClick }: EscalationPoliciesProps) => {
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, formatNumber } = useLanguage();
   const tt = t as (k: string) => string;
-  /* Chains are fetched per alarm rule, so list the workspace's rules and ask
-     for each active one's chain (only an active rule can have one). Rules
-     without a chain, and failed requests, simply contribute no card. */
-  const workspaceId = useWorkspaceId();
-  const rulesQuery = useGetWorkspaceAlarmRulesQuery(
-    workspaceId ?? "", currentProductKey(), RULES_PAGE, RULES_PAGE_SIZE,
-  );
-  const rulesPage = rulesQuery.data;
-  const rulesLoad = queryLoad(rulesQuery);
-  const activeRules = useMemo(
-    () => (rulesPage?.data ?? []).filter((r) => r.provisioningState === "ACTIVE"),
-    [rulesPage],
-  );
-  const chainQueries = useGetEscalationChainsQueries(workspaceId ?? "", currentProductKey(), activeRules.map((r) => r.id));
-  const chainsLoading = rulesLoad.loading || !workspaceId || chainQueries.some((q) => q.isLoading);
-  // Only the rules list can fail the tab; a failed chain request just drops its card.
-  const pageLoad = usePageLoad({
-    loading: chainsLoading,
-    failed: rulesLoad.failed,
-    onRetry: rulesQuery.refetch,
-  });
-  const chainsVersion = chainQueries.map((q) => q.dataUpdatedAt).join(",");
-  const policies: ChainPolicy[] = useMemo(
-    () => activeRules.flatMap((rule, i) => {
-      const chain = chainQueries[i]?.data;
-      return chain ? [toPolicy(rule, chain)] : [];
-    }),
-    // chainQueries is a new array every render; its data changes are what chainsVersion tracks.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeRules, chainsVersion],
-  );
-
   const { toast } = useToast();
+  const { workspaceId, productKey, rules, loading, failed, fetching, refetch } = useEscalationChains();
+  const { nameOf } = useEscalationMembers(tt("you"));
+  const pageLoad = usePageLoad({ loading, failed, onRetry: refetch });
+
+  const [search, setSearch] = useState("");
+  const rows = rules.filter((r): r is Row => !!r.chain);
+  const shown = rows.filter((r) => r.name.toLowerCase().includes(search.trim().toLowerCase()));
+
+  const putChain = usePutEscalationChainMutation();
   const deleteChain = useDeleteEscalationChainMutation();
-  const [confirmDelete, setConfirmDelete] = useState<ChainPolicy | null>(null);
-  /* The mutation invalidates this rule's chain query; the refetch answers
-     404 → null, which drops the card. */
-  const doDelete = async () => {
-    if (!confirmDelete || !workspaceId) return;
-    const policy = confirmDelete;
-    try {
-      await deleteChain.mutateAsync({ workspaceId, productKey: currentProductKey(), alarmRuleId: policy.alarmRuleId });
-      toast({ title: tt("escalationDeleted"), description: policy.name });
-    } catch (error) {
-      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      toast({ title: tt("error"), description: message || tt("error"), variant: "destructive" });
-    } finally {
-      setConfirmDelete(null);
-    }
+  const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
+
+  const failedToast = (error: unknown, fallback: string) =>
+    toast({ title: tt("error"), description: apiErrorMessage(error, tt(fallback)), variant: "destructive" });
+
+  /* The API replaces a chain whole, so turning one off sends its steps back as they are. */
+  const toggle = (row: Row, enabled: boolean) => {
+    if (!workspaceId) return;
+    putChain.mutate(
+      {
+        workspaceId, productKey, alarmRuleId: row.id, enabled,
+        steps: row.chain.steps.map((s) => ({
+          delaySeconds: s.delaySeconds,
+          actions: s.actions.map((a) => ({ actionType: a.actionType, userId: a.userId })),
+        })),
+      },
+      {
+        onSuccess: () => toast({ title: tt("escalationUpdated"), description: row.name }),
+        onError: (e) => failedToast(e, "escalationSaveFailed"),
+      },
+    );
   };
 
-  /* The switch was never persisted for the seeded policies either; this keeps
-     it responsive without claiming a write the store cannot make. */
-  const [enabledOverrides, setEnabledOverrides] = useState<Record<string, boolean>>({});
-  const isEnabled = (id: string, fallback: boolean) => enabledOverrides[id] ?? fallback;
-  const togglePolicy = (id: string, current: boolean) => {
-    setEnabledOverrides(prev => ({ ...prev, [id]: !current }));
+  const doDelete = () => {
+    if (!confirmDelete || !workspaceId) return;
+    const row = confirmDelete;
+    setConfirmDelete(null);
+    deleteChain.mutate(
+      { workspaceId, productKey, alarmRuleId: row.id },
+      {
+        onSuccess: () => toast({ title: tt("escalationDeleted"), description: row.name }),
+        onError: (e) => failedToast(e, "escalationDeleteFailed"),
+      },
+    );
   };
+
+  const channel = (type: string) =>
+    tt(type === "SMS" ? "escalationChannelSms" : type === "CALL" ? "escalationChannelCall" : "escalationChannelInApp");
+
+  if (pageLoad.status === "failed") return <LoadFailed onRetry={pageLoad.retry} />;
 
   return (
     <div className="space-y-4" dir={isRTL ? "rtl" : "ltr"}>
-      <div className="flex justify-end items-center">
-        <Button size="sm" onClick={onCreateClick} disabled={!onCreateClick} className="h-9 px-4 gap-2">
-          <Plus className="h-4 w-4" />
-          {t("alertCreateEscalation")}
-        </Button>
-      </div>
+      <p className="text-sm text-muted-foreground">{tt("alertEscalationCardDesc")}</p>
+
+      <Card>
+        <CardContent className="pt-6">
+          <ListToolbar
+            search={{ value: search, onChange: setSearch, placeholder: tt("escalationSearch") }}
+            onRefresh={refetch}
+            isRefreshing={fetching && !loading}
+          />
+          <div className="rounded-lg border overflow-hidden text-sm [&_th]:text-xs [&_td]:text-sm [&_th]:h-10 [&_td]:p-3">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead>{tt("alertRule")}</TableHead>
+                  <TableHead>{tt("alertEscalationSteps")}</TableHead>
+                  <TableHead>{tt("enabled")}</TableHead>
+                  <TableHead className="text-end">{tt("actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pageLoad.status === "loading" && <TableRowsSkeleton rows={4} columns={4} />}
+                {pageLoad.status === "ready" && shown.length === 0 && (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={4}>
+                      {rows.length === 0
+                        ? <AddFirst icon={Users} label={tt("addYourFirstEscalation")} onAction={onCreateClick} />
+                        : <p className="py-12 text-center text-muted-foreground">{tt("noResults")}</p>}
+                    </TableCell>
+                  </TableRow>
+                )}
+                {pageLoad.status === "ready" && shown.map((row) => (
+                  <TableRow key={row.id} className="hover:bg-muted/30">
+                    <TableCell className="font-medium"><bdi>{row.name}</bdi></TableCell>
+                    <TableCell>
+                      <ol className="space-y-1">
+                        {row.chain.steps.map((step, i) => (
+                          <li key={step.id ?? i} className="flex flex-wrap items-center gap-x-1.5">
+                            <span className="text-muted-foreground">{formatNumber(i + 1)}.</span>
+                            <span>
+                              {step.actions.map((a) => `${nameOf(a.userId) ?? tt("escalationUnknownMember")} · ${channel(a.actionType)}`).join(isRTL ? "، " : ", ")}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              {step.delaySeconds > 0
+                                ? tt("escalationAfter").replace("{n}", formatNumber(Math.round(step.delaySeconds / 60)))
+                                : tt("escalationAtOnce")}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    </TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={row.chain.enabled}
+                        onCheckedChange={(on) => toggle(row, on)}
+                        disabled={putChain.isPending}
+                        aria-label={`${tt("enabled")}: ${row.name}`}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => onEditClick(row.id)}>
+                          <Pencil className="h-3.5 w-3.5" /> {tt("edit")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive"
+                          onClick={() => setConfirmDelete(row)}
+                          disabled={deleteChain.isPending}
+                          aria-label={tt("delete")}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
 
       <SmsRulesNote />
-
-      {pageLoad.status === "failed" ? (
-        <LoadFailed onRetry={pageLoad.retry} />
-      ) : (
-        /* The table the alarm and device lists use: one card around it, the
-           shared type scale and row height, and the empty state inside the
-           body so the columns stay on screen. Each policy used to be a card
-           of its own, which left this tab looking unlike every other list. */
-        <Card>
-          <CardContent className="pt-6">
-            <div className="relative rounded-lg border bg-card overflow-hidden text-sm [&_th]:text-xs [&_td]:text-sm [&_th]:h-10 [&_td]:p-3">
-              {pageLoad.status === "loading" && <LoadingOverlay className="items-center pt-0" />}
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/40 hover:bg-muted/40">
-                    <TableHead>{tt("name")}</TableHead>
-                    <TableHead className="hidden md:table-cell">{tt("description")}</TableHead>
-                    <TableHead>{tt("alertSlaLabel")}</TableHead>
-                    <TableHead>{tt("alertEscalationSteps")}</TableHead>
-                    <TableHead>{tt("enabled")}</TableHead>
-                    <TableHead className="w-[100px] text-end">{tt("actions")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {policies.length === 0 ? (
-                    pageLoad.status === "loading" ? null : (
-                      <TableRow className="hover:bg-transparent">
-                        <TableCell colSpan={6}>
-                          <AddFirst icon={Users} label={tt("addYourFirstEscalation")} onAction={() => onCreateClick?.()} />
-                        </TableCell>
-                      </TableRow>
-                    )
-                  ) : policies.map(policy => {
-                    const k = policyI18n[policy.id];
-                    const name = k ? tt(k.name) : policy.name;
-                    const desc = k ? tt(k.desc) : policy.description;
-                    return (
-                      <TableRow key={policy.id}>
-                        <TableCell className="font-medium">{name}</TableCell>
-                        <TableCell className="hidden md:table-cell text-muted-foreground">{desc || "\u2014"}</TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {policy.slaMinutes} {tt("alertMinutesShort")}
-                        </TableCell>
-                        <TableCell>
-                          {/* The levels kept, but in one cell: who is called,
-                              and how long after the one before. */}
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {policy.levels.length === 0 && <span className="text-muted-foreground">{"\u2014"}</span>}
-                            {policy.levels.map((level, i) => {
-                              const roleKey = roleI18n[level.role];
-                              const roleLabel = roleKey ? tt(roleKey) : level.role;
-                              return (
-                                <span key={level.level} className="inline-flex items-center gap-1.5">
-                                  <Badge variant="outline" className="font-normal">
-                                    L{level.level}
-                                    {roleLabel ? ` \u00b7 ${roleLabel}` : ""}
-                                    {level.delayMinutes > 0 ? ` +${level.delayMinutes}${tt("alertMinutesShort")}` : ""}
-                                  </Badge>
-                                  {i < policy.levels.length - 1 && (
-                                    <ArrowRight className={`h-3 w-3 shrink-0 text-muted-foreground ${isRTL ? "rotate-180" : ""}`} />
-                                  )}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Switch
-                            checked={isEnabled(policy.id, policy.enabled)}
-                            onCheckedChange={() => togglePolicy(policy.id, isEnabled(policy.id, policy.enabled))}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-1 justify-end">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => onEditClick?.(policy.alarmRuleId)}
-                              disabled={!onEditClick}
-                              aria-label={tt("edit")}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="text-muted-foreground hover:text-destructive"
-                              onClick={() => setConfirmDelete(policy)}
-                              aria-label={tt("delete")}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => { if (!o) setConfirmDelete(null); }}>
         <AlertDialogContent dir={isRTL ? "rtl" : "ltr"}>
@@ -264,11 +187,7 @@ export const EscalationPolicies = ({ onCreateClick, onEditClick }: EscalationPol
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{tt("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={doDelete}
-              disabled={deleteChain.isPending}
-            >
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={doDelete}>
               {tt("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>

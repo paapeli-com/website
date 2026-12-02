@@ -36,7 +36,6 @@ import ConnectorForm from "./pages/panel/ConnectorForm";
 import Alarms from "./pages/panel/Alarms";
 import AlertRuleForm from "./pages/panel/AlertRuleForm";
 import EscalationForm from "./pages/panel/EscalationForm";
-import ChannelForm from "./pages/panel/ChannelForm";
 import Locations from "./pages/panel/Locations";
 import OTA from "./pages/panel/OTA";
 import FirmwareForm from "./pages/panel/FirmwareForm";
@@ -224,8 +223,6 @@ export default function FactoryRoutes() {
                       <Route path="/:lang/alarms/escalation/new" element={<ProtectedRoute><EscalationForm /></ProtectedRoute>} />
                       <Route path="/alarms/escalation/:alarmRuleId/edit" element={<ProtectedRoute><EscalationForm /></ProtectedRoute>} />
                       <Route path="/:lang/alarms/escalation/:alarmRuleId/edit" element={<ProtectedRoute><EscalationForm /></ProtectedRoute>} />
-                      <Route path="/alarms/channels/new" element={<ProtectedRoute><ChannelForm /></ProtectedRoute>} />
-                      <Route path="/:lang/alarms/channels/new" element={<ProtectedRoute><ChannelForm /></ProtectedRoute>} />
 
 
                       <Route path="/greenhouses" element={<ProtectedRoute><GreenhouseOnly><Greenhouses /></GreenhouseOnly></ProtectedRoute>} />
