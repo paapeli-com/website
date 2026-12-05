@@ -219,6 +219,16 @@ const en = {
   ruleStateFailed: "Failed",
   ruleStateDeleting: "Deleting",
   noTrackersForRule: "Add a tracker first. Each rule watches one tracker.",
+  required: "required",
+  deviceTypeMqtt: "MQTT GPS tracker",
+  deviceTypeGt06: "GT06 GPS tracker",
+  deviceTypeHint: "Set by the connection type.",
+  zoneColumn: "Zone",
+  alertColumn: "Alert",
+  conditionColumn: "Condition",
+  actionsColumn: "Actions",
+  zoneAlertNone: "Not set up",
+  zoneAlertHint: "Saving a zone sets up its \"Left safe zone\" alert. If it shows Failed or Not set up, save the zone again.",
 };
 
 export type TranslationKey = keyof typeof en;
@@ -425,6 +435,16 @@ const fa: Record<TranslationKey, string> = {
   ruleStateFailed: "ناموفق",
   ruleStateDeleting: "در حال حذف",
   noTrackersForRule: "ابتدا یک ردیاب اضافه کنید. هر قانون یک ردیاب را پایش می‌کند.",
+  required: "الزامی",
+  deviceTypeMqtt: "ردیاب GPS با MQTT",
+  deviceTypeGt06: "ردیاب GPS با پروتکل GT06",
+  deviceTypeHint: "بر اساس نوع اتصال تعیین می‌شود.",
+  zoneColumn: "منطقه",
+  alertColumn: "هشدار",
+  conditionColumn: "شرط",
+  actionsColumn: "عملیات",
+  zoneAlertNone: "ساخته نشده",
+  zoneAlertHint: "با ذخیرهٔ منطقه، هشدار «خروج از منطقهٔ امن» آن هم ساخته می‌شود. اگر وضعیت آن ناموفق یا ساخته نشده بود، منطقه را دوباره ذخیره کنید.",
 };
 
 const ar: Record<TranslationKey, string> = {
@@ -629,6 +649,16 @@ const ar: Record<TranslationKey, string> = {
   ruleStateFailed: "فشلت",
   ruleStateDeleting: "قيد الحذف",
   noTrackersForRule: "أضف جهاز تتبع أولًا. كل قاعدة تراقب جهازًا واحدًا.",
+  required: "إلزامي",
+  deviceTypeMqtt: "جهاز تتبع GPS عبر MQTT",
+  deviceTypeGt06: "جهاز تتبع GPS ببروتوكول GT06",
+  deviceTypeHint: "يُحدَّد حسب نوع الاتصال.",
+  zoneColumn: "المنطقة",
+  alertColumn: "التنبيه",
+  conditionColumn: "الشرط",
+  actionsColumn: "الإجراءات",
+  zoneAlertNone: "غير مُنشأ",
+  zoneAlertHint: "عند حفظ المنطقة يُنشأ تنبيه «مغادرة المنطقة الآمنة» الخاص بها. إذا ظهر فشل أو غير مُنشأ، احفظ المنطقة مرة أخرى.",
 };
 
 export const translations: Record<Language, Record<TranslationKey, string>> = { en, fa, ar };

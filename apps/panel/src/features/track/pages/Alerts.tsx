@@ -35,6 +35,15 @@ const STATE_LABEL: Record<AlarmState, TranslationKey> = {
   cleared: "alarmCleared",
 };
 
+const SEVERITY_LABEL: Record<string, TranslationKey> = {
+  CRITICAL: "sevCritical",
+  MAJOR: "sevMajor",
+  MINOR: "sevMinor",
+  WARNING: "sevWarning",
+};
+
+const ALERT_GRID = "lg:grid-cols-[2fr_1.3fr_0.8fr_0.9fr_0.9fr_1.4fr]";
+
 const STATE_TONE: Record<AlarmState, string> = {
   active: "bg-destructive/10 text-destructive",
   acknowledged: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
@@ -78,7 +87,7 @@ export default function Alerts() {
   if (tab === "alerts" && pageLoad.status === "failed") return <LoadFailed onRetry={pageLoad.retry} />;
 
   return (
-    <div className="mx-auto max-w-3xl p-4 lg:p-6">
+    <div className="mx-auto max-w-6xl p-4 lg:p-6">
       <PageBreadcrumb />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -109,14 +118,22 @@ export default function Alerts() {
       </div>
 
       {tab === "rules" ? <AlertRules /> : (
-      <div className="flex flex-col gap-2">
+      /* A table, laid out like the Trackers list: a header row on wide
+         screens, each row stacking into a card on narrow ones. */
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className={cn(ALERT_GRID, "hidden border-b border-border px-5 py-3 text-xs font-medium text-muted-foreground lg:grid")}>
+          <span>{t("alertColumn")}</span>
+          <span>{t("ruleDevice")}</span>
+          <span>{t("severity")}</span>
+          <span>{t("status")}</span>
+          <span>{t("time")}</span>
+          <span>{t("actionsColumn")}</span>
+        </div>
         {pageLoad.status === "loading" &&
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-[74px] animate-pulse rounded-2xl border border-border bg-muted/40" />
+            <div key={i} className="m-3 h-10 animate-pulse rounded-xl bg-muted/60" />
           ))}
-        {pageLoad.status === "ready" && alarms.length === 0 && (
-          <NoData size="lg" className="rounded-2xl border border-border bg-card" />
-        )}
+        {pageLoad.status === "ready" && alarms.length === 0 && <NoData size="lg" />}
         {pageLoad.status === "ready" &&
           alarms.map((a) => {
             const m = severityMeta(a.severity);
@@ -125,36 +142,44 @@ export default function Alerts() {
               <div
                 key={a.id}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl border p-4",
-                  a.unread ? "border-primary/30 bg-primary/5" : "border-border bg-card",
+                  ALERT_GRID,
+                  "flex flex-col gap-2 border-b border-border p-4 last:border-0 lg:grid lg:items-center lg:gap-4 lg:px-5",
+                  a.unread && "bg-primary/5",
                 )}
               >
-                <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", m.tone)}>
-                  <m.icon className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", m.tone)}>
+                    <m.icon className="size-4" />
+                  </span>
                   <p dir="auto" className="truncate text-sm font-semibold">{label(a.alarmName)}</p>
-                  <p dir="auto" className="truncate text-xs text-muted-foreground">
-                    {a.deviceName || t("unknownDevice")}
-                    {a.assetName ? ` · ${a.assetName}` : ""}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", STATE_TONE[a.state])}>
-                      {t(STATE_LABEL[a.state])}
-                    </span>
-                    {a.unread && (
-                      <Button variant="outline" size="sm" className="h-7 px-2 text-xs" disabled={busy} onClick={() => run(a, "ack")}>
-                        {t("acknowledge")}
-                      </Button>
-                    )}
-                    {a.state !== "cleared" && (
-                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" disabled={busy} onClick={() => run(a, "clear")}>
-                        {t("clear")}
-                      </Button>
-                    )}
-                  </div>
                 </div>
-                <span className="self-start text-xs text-muted-foreground">{relTime(a.createdAt)}</span>
+                <span dir="auto" className="truncate text-sm text-muted-foreground">
+                  {a.deviceName || t("unknownDevice")}
+                  {a.assetName ? ` · ${a.assetName}` : ""}
+                </span>
+                <span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", m.tone)}>
+                    {SEVERITY_LABEL[(a.severity || "").toUpperCase()] ? t(SEVERITY_LABEL[(a.severity || "").toUpperCase()]) : a.severity}
+                  </span>
+                </span>
+                <span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STATE_TONE[a.state])}>
+                    {t(STATE_LABEL[a.state])}
+                  </span>
+                </span>
+                <span className="text-sm text-muted-foreground">{relTime(a.createdAt)}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {a.unread && (
+                    <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs" disabled={busy} onClick={() => run(a, "ack")}>
+                      {t("acknowledge")}
+                    </Button>
+                  )}
+                  {a.state !== "cleared" && (
+                    <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs" disabled={busy} onClick={() => run(a, "clear")}>
+                      {t("clear")}
+                    </Button>
+                  )}
+                </div>
               </div>
             );
           })}

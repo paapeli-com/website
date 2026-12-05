@@ -8,8 +8,9 @@ import { Button } from "@/features/track/components/ui/button";
  * Factory's credentials dialog (features/factory/pages/panel/Devices.tsx).
  *
  * An MQTT tracker gets the MQTT slice of that dialog. A GT06 tracker signs in
- * to the Paapeli tracker gateway by its IMEI, so it gets that instead. The password can't be read back from the API afterwards, which is
- * why the dialog only closes through its buttons, never on a backdrop tap. */
+ * to the Paapeli tracker gateway by its IMEI, so it gets that instead. The
+ * password can't be read back from the API afterwards, which is why the
+ * dialog only closes through its buttons, never on a backdrop tap. */
 
 export type CreatedDevice = {
   id: string;
@@ -123,16 +124,18 @@ export function DeviceCredentialsModal({
         ) : (
         <>
         <div>
-          <label className="mb-1 block text-xs font-semibold">{t("sendTelemetryInstructions")}</label>
-          <div className="relative">
-            <pre
-              dir="ltr"
-              className="overflow-x-auto whitespace-pre rounded-lg bg-muted p-3 pe-10 text-left font-mono text-[11px] leading-relaxed"
-            >
-              {snippet}
-            </pre>
-            <CopyButton value={snippet} field="snippet" className="absolute end-2 top-2 h-7 w-7 p-0" />
+          {/* The copy button sits beside the heading, not over the code, so it
+              never covers a line whichever way the page reads. */}
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label className="block text-xs font-semibold">{t("sendTelemetryInstructions")}</label>
+            <CopyButton value={snippet} field="snippet" className="h-8 w-8 shrink-0 p-0" />
           </div>
+          <pre
+            dir="ltr"
+            className="overflow-x-auto whitespace-pre rounded-lg bg-muted p-3 text-left font-mono text-[11px] leading-relaxed"
+          >
+            {snippet}
+          </pre>
         </div>
 
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/20">
