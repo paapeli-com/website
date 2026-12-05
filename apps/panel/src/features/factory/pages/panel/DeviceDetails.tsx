@@ -315,6 +315,11 @@ const DeviceDetails = () => {
   const [rawOpen, setRawOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [restartOpen, setRestartOpen] = useState(false);
+  /* Restarting is the device type's own command (restart, reboot or reset in
+     its catalog); a type without one has nothing to restart with. */
+  const { data: commandCatalog } = useGetProductDeviceCommandsQuery(currentProductKey(), device?.type ?? "", !!device?.type);
+  const restartCommand = (commandCatalog ?? []).find((c) => c.enabled && /^(restart|reboot|reset)$/i.test(c.commandKey));
+  const sendRestart = useSendDeviceCommandMutation();
   const [copied, setCopied] = useState<string | null>(null);
   const [eventSearch, setEventSearch] = useState("");
 
@@ -435,7 +440,12 @@ const DeviceDetails = () => {
               <Button variant="outline" onClick={() => setEditOpen(true)}>
                 <Edit className="h-4 w-4 me-2" /> {t("edit")}
               </Button>
-              <Button variant="outline" onClick={() => setRestartOpen(true)}>
+              <Button
+                variant="outline"
+                onClick={() => setRestartOpen(true)}
+                disabled={!restartCommand || sendRestart.isPending}
+                title={restartCommand ? undefined : t("restartNotSupported" as any)}
+              >
                 <RefreshCw className="h-4 w-4 me-2" /> {t("restart")}
               </Button>
               <DropdownMenu>
@@ -772,7 +782,18 @@ const DeviceDetails = () => {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-              <AlertDialogAction onClick={() => toast({ title: t("restart"), description: device.name })}>
+              <AlertDialogAction onClick={async () => {
+                if (!workspaceId || !restartCommand) return;
+                try {
+                  const result = await sendRestart.mutateAsync({
+                    workspaceId, productKey: currentProductKey(), deviceId: device.id, command: restartCommand.commandKey, params: {},
+                  });
+                  if (!result.success) throw new Error(t("commandFailed"));
+                  toast({ title: t("restartCommandSent"), description: device.name });
+                } catch (error) {
+                  toast({ title: t("error"), description: apiErrorMessage(error, t("commandFailed")), variant: "destructive" });
+                }
+              }}>
                 {t("restart")}
               </AlertDialogAction>
             </AlertDialogFooter>

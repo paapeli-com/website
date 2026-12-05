@@ -1,3 +1,4 @@
+import { formatDate } from "@/shared/lib/formatDate";
 import { useMemo, useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
@@ -113,24 +114,6 @@ const InfoRow = ({ label, value }: { label: string; value: React.ReactNode }) =>
   );
 };
 
-const OfflineNotice = ({ t }: { t: (k: string) => string }) => (
-  <div className="flex flex-col items-center justify-center text-center gap-2 py-8">
-    <WifiOff className="h-8 w-8 text-muted-foreground/40" />
-    <p className="text-sm font-medium">{t("offlineMetricsTitle")}</p>
-    <p className="text-xs text-muted-foreground max-w-[16rem]">{t("offlineMetricsDesc")}</p>
-  </div>
-);
-
-const ResourceBar = ({ label, value, tone }: { label: string; value: number; tone: string }) => (
-  <div>
-    <div className="flex items-center justify-between text-sm mb-1">
-      <span>{label}</span>
-      <span className={`font-semibold ${tone}`}>{value}%</span>
-    </div>
-    <Progress value={value} className="h-2" />
-  </div>
-);
-
 const SeverityBadge = ({ severity, t }: { severity: string; t: (k: string) => string }) => {
   const cls = severity === "High" ? "bg-rose-500/10 text-rose-600 hover:bg-rose-500/10"
     : severity === "Medium" ? "bg-amber-500/10 text-amber-600 hover:bg-amber-500/10"
@@ -180,7 +163,6 @@ const GatewayDetails = () => {
   const [discoveryConnectorId, setDiscoveryConnectorId] = useState<string>("all");
   const [editOpen, setEditOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
-  const [restartOpen, setRestartOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [onboardDismissed, setOnboardDismissed] = useState<boolean>(() => onboardingIsDismissed(gatewayId));
   const [credentials, setCredentials] = useState<{ name: string; gatewayId: string; pairingKey: string } | null>(null);
@@ -211,14 +193,10 @@ const GatewayDetails = () => {
     );
   }
 
-  const seed = (gateway.id.charCodeAt(0) || 1) * 7;
-  const cpu = 20 + (seed % 70);
-  const mem = 30 + ((seed * 3) % 60);
-  const disk = 10 + ((seed * 7) % 80);
-  const signal = 40 + ((seed * 11) % 60);
-  const latency = 5 + ((seed * 13) % 80);
-  const packetLoss = (seed % 5) + ((seed * 3) % 10) / 10;
-  const status = gateway.status || "online";
+  /* Gateways are kept in this browser and nothing reports their state, so
+     there is no status, uptime or resource reading to show until a gateway
+     service exists. */
+  const status = gateway.status;
   const statusDot = status === "online" ? "bg-emerald-500" : status === "offline" ? "bg-muted-foreground/50" : "bg-rose-500";
   const connectedDevices = devices.filter((d) => d.gateway === gateway.name || d.gateway === gateway.gatewayId);
   const connectors = connectorsByGateway(gateway.gatewayId);
@@ -284,7 +262,7 @@ const GatewayDetails = () => {
                 </Badge>
                 <span className="text-muted-foreground inline-flex items-center gap-1 text-sm">
                   <MapPin className="h-3.5 w-3.5" />
-                  <LocationCell path={gateway.location || "Qazvin > Factory A > Network Room"} />
+                  <LocationCell path={gateway.location || ""} />
                 </span>
                 {(gateway.tags?.split(",").map((s: string) => s.trim()).filter(Boolean) || []).map((tg: string) => (
                   <Badge key={tg} variant="outline" className="text-xs font-normal">{tg}</Badge>
@@ -294,7 +272,6 @@ const GatewayDetails = () => {
             <div className="flex items-center gap-2">
               <Button onClick={addConnector}><Plus className="h-4 w-4 me-2" /> {t("addConnector")}</Button>
               <Button variant="outline" onClick={() => setEditOpen(true)}><Edit className="h-4 w-4 me-2" /> {t("edit")}</Button>
-              <Button variant="outline" onClick={() => setRestartOpen(true)}><RefreshCw className="h-4 w-4 me-2" /> {t("restart")}</Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline"><ChevronDown className="h-4 w-4 me-1" /> {t("more")} <MoreHorizontal className="h-4 w-4 ms-2" /></Button>
@@ -317,10 +294,10 @@ const GatewayDetails = () => {
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-          <StatCard icon={Wifi} label={t("status")} value={status === "online" ? t("online") : status === "offline" ? t("offline") : t("errorStatus")} tone={status === "online" ? "emerald" : "rose"} />
+          <StatCard icon={Wifi} label={t("status")} value={status === "online" ? t("online") : status === "offline" ? t("offline") : status === "error" ? t("errorStatus") : t("noData")} tone={status === "online" ? "emerald" : status ? "rose" : "muted"} />
           <StatCard icon={Smartphone} label={t("connectedDevicesTitle")} value={formatNumber(connectedDevices.length)} tone="violet" onClick={() => setActiveTab("devices")} trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />} />
-          <StatCard icon={Clock} label={t("uptime")} value={formatUptime(gateway.createdAt, t, formatNumber)} tone="blue" />
-          <StatCard icon={Bell} label={t("activeAlarmsLabel")} value={t("noData")} tone="rose" onClick={() => setActiveTab("alarms")} trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />} />
+          <StatCard icon={Clock} label={t("created")} value={formatDate(gateway.createdAt, language)} tone="blue" />
+          <StatCard icon={Cable} label={t("connectors")} value={formatNumber(connectors.length)} tone="primary" onClick={() => setActiveTab("connectors")} trailing={isRTL ? <ChevronLeft className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />} />
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -328,10 +305,7 @@ const GatewayDetails = () => {
             {[
               { v: "overview", label: t("overview"), icon: Activity },
               { v: "connectors", label: t("connectors"), icon: Cable, badge: connectors.length },
-              { v: "discovery", label: t("discovery"), icon: Radar },
               { v: "devices", label: t("devicesTabTitle"), icon: Smartphone, badge: connectedDevices.length },
-              { v: "alarms", label: t("alarms"), icon: Bell },
-              { v: "events", label: t("events"), icon: Calendar },
               { v: "settings", label: t("settings"), icon: SettingsIcon },
             ].map(({ v, label, icon: I, badge }) => (
               <TabsTrigger key={v} value={v}
@@ -344,75 +318,21 @@ const GatewayDetails = () => {
 
           {/* OVERVIEW */}
           <TabsContent value="overview" className="space-y-4 mt-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <Card>
                 <CardHeader><CardTitle className="text-base">{t("gatewayInformation")}</CardTitle></CardHeader>
                 <CardContent className="space-y-2.5">
                   <InfoRow label={t("gatewayId")} value={<span className="font-mono text-xs">{gateway.gatewayId}</span>} />
                   <InfoRow label={t("protocol")} value={gateway.protocol} />
-                  <InfoRow label={t("modelLabel")} value={gateway.model || "Paapeli GW-X1"} />
+                  {gateway.model && <InfoRow label={t("modelLabel")} value={gateway.model} />}
                   <InfoRow label={t("connectedDevicesTitle")} value={formatNumber(connectedDevices.length)} />
-                  <InfoRow label={t("uptime")} value={formatUptime(gateway.createdAt, t, formatNumber)} />
-                  <InfoRow label={t("lastSeen")} value={formatRelativeTime(gateway.lastSeen || gateway.createdAt, t, formatNumber)} />
-                  <InfoRow label={t("softwareVersionLabel")} value="v3.1.0" />
-                  <InfoRow label={t("location")} value={<LocationCell path={gateway.location || "Qazvin > Factory A > Network Room"} />} />
+                  <InfoRow label={t("created")} value={formatDate(gateway.createdAt, language)} />
+                  <InfoRow label={t("location")} value={<LocationCell path={gateway.location || ""} />} />
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader><CardTitle className="text-base">{t("resourceUsage")}</CardTitle></CardHeader>
-                <CardContent className="space-y-4">
-                  {status === "offline" ? <OfflineNotice t={t} /> : (<>
-                  <ResourceBar label={t("cpuLabel")} value={cpu} tone={cpu > 80 ? "text-rose-500" : cpu > 60 ? "text-amber-500" : "text-emerald-500"} />
-                  <ResourceBar label={t("memoryLabel")} value={mem} tone={mem > 80 ? "text-rose-500" : mem > 60 ? "text-amber-500" : "text-emerald-500"} />
-                  <ResourceBar label={t("diskLabel")} value={disk} tone={disk > 80 ? "text-rose-500" : disk > 60 ? "text-amber-500" : "text-emerald-500"} />
-                  </>)}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader><CardTitle className="text-base">{t("networkLabel")}</CardTitle></CardHeader>
-                <CardContent className="space-y-4">
-                  {status === "offline" ? <OfflineNotice t={t} /> : (<>
-                  <div>
-                    <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="inline-flex items-center gap-2"><SignalHigh className="h-4 w-4" /> {t("signalStrength")}</span>
-                      <span className="font-semibold text-emerald-500">{formatNumber(signal)} dBm</span>
-                    </div>
-                    <Progress value={signal} className="h-2" />
-                  </div>
-                  <Separator />
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <div className="text-xs text-muted-foreground">{t("latencyLabel")}</div>
-                      <div className="text-lg font-semibold">{formatNumber(latency)} <span className="text-xs text-muted-foreground">ms</span></div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-muted-foreground">{t("packetLoss")}</div>
-                      <div className={`text-lg font-semibold ${packetLoss > 3 ? "text-rose-500" : "text-emerald-500"}`}>
-                        {formatNumber(packetLoss.toFixed(1))}<span className="text-xs text-muted-foreground">%</span>
-                      </div>
-                    </div>
-                  </div>
-                  </>)}
-                </CardContent>
-              </Card>
             </div>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-base">{t("recentEvents")}</CardTitle>
-                <Button variant="link" className="text-primary h-auto p-0" onClick={() => setActiveTab("events")}>{t("viewAll")}</Button>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader><TableRow><TableHead>{t("time")}</TableHead><TableHead>{t("activity")}</TableHead></TableRow></TableHeader>
-                  <TableBody>
-                    <TableRow className="hover:bg-transparent"><TableCell colSpan={2} className="py-8 text-center text-muted-foreground">{t("noData")}</TableCell></TableRow>
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
           </TabsContent>
 
           {/* CONNECTORS */}
@@ -432,35 +352,11 @@ const GatewayDetails = () => {
             />
           </TabsContent>
 
-          {/* DISCOVERY */}
-          <TabsContent value="discovery" className="space-y-4 mt-4">
-            <DiscoveryTab
-              gateway={gateway}
-              connectors={connectors}
-              connectorId={discoveryConnectorId}
-              setConnectorId={setDiscoveryConnectorId}
-              lp={lp}
-              navigate={navigate}
-              t={t}
-              fa={fa}
-              formatNumber={formatNumber}
-              toast={toast}
-              updateConnector={updateConnector}
-              updateGw={updateGw}
-              goToDevices={() => setActiveTab("devices")}
-            />
-          </TabsContent>
-
           {/* DEVICES */}
           <TabsContent value="devices" className="space-y-4 mt-4">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <CardTitle className="text-base">{t("devicesTabTitle")}</CardTitle>
-                {connectedDevices.length > 0 && (
-                  <Button size="sm" variant="outline" onClick={() => goToDiscovery()}>
-                    <Radar className="h-4 w-4 me-2" /> {t("discoverDevices")}
-                  </Button>
-                )}
               </CardHeader>
               <CardContent>
                 {connectedDevices.length === 0 ? (
@@ -468,9 +364,6 @@ const GatewayDetails = () => {
                     <Smartphone className="h-10 w-10 text-muted-foreground/50" />
                     <p className="font-medium">{t("noDevicesProvisionedTitle")}</p>
                     <p className="text-xs text-muted-foreground max-w-sm lg:max-w-3xl">{t("noDevicesProvisionedDesc")}</p>
-                    <Button size="sm" onClick={() => goToDiscovery()}>
-                      <Radar className="h-4 w-4 me-2" /> {t("discoverDevices")}
-                    </Button>
                   </div>
                 ) : (
                   <Table>
@@ -498,45 +391,6 @@ const GatewayDetails = () => {
             </Card>
           </TabsContent>
 
-          {/* ALARMS */}
-          <TabsContent value="alarms" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader><CardTitle className="text-base">{t("gatewayAlarms")}</CardTitle></CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("time")}</TableHead><TableHead>{t("severity")}</TableHead>
-                      <TableHead>{t("rule")}</TableHead><TableHead>{t("status")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <TableRow className="hover:bg-transparent"><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">{t("noData")}</TableCell></TableRow>
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* EVENTS */}
-          <TabsContent value="events" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader><CardTitle className="text-base">{t("connectionEvents")}</CardTitle></CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("time")}</TableHead><TableHead>{t("activity")}</TableHead><TableHead>{t("triggeredBy")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <TableRow className="hover:bg-transparent"><TableCell colSpan={3} className="py-8 text-center text-muted-foreground">{t("noData")}</TableCell></TableRow>
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
           {/* SETTINGS */}
           <TabsContent value="settings" className="space-y-4 mt-4">
             <Card>
@@ -547,16 +401,7 @@ const GatewayDetails = () => {
               <CardContent className="space-y-3">
                 <InfoRow label={t("name")} value={gateway.name} />
                 <InfoRow label={t("description")} value={gateway.description || "—"} />
-                <InfoRow label={t("location")} value={<LocationCell path={gateway.location || "Qazvin > Factory A > Network Room"} />} />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Network className="h-4 w-4" /> {t("networkSettings")}</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <InfoRow label={t("ipAddress")} value={<span className="font-mono text-xs" dir="ltr">10.0.{seed % 255}.{(seed * 3) % 255}</span>} />
-                <InfoRow label={t("subnet")} value={<span className="font-mono text-xs" dir="ltr">255.255.255.0</span>} />
-                <InfoRow label={t("gateway")} value={<span className="font-mono text-xs" dir="ltr">10.0.{seed % 255}.1</span>} />
-                <InfoRow label={t("dns")} value={<span className="font-mono text-xs" dir="ltr">8.8.8.8, 1.1.1.1</span>} />
+                <InfoRow label={t("location")} value={<LocationCell path={gateway.location || ""} />} />
               </CardContent>
             </Card>
             <Card>
@@ -586,18 +431,6 @@ const GatewayDetails = () => {
         <CredentialsDialog open={credentialsOpen} onOpenChange={setCredentialsOpen} credentials={credentials} t={t} fa={fa} toast={toast} />
         <EditGatewaySheet open={editOpen} onOpenChange={setEditOpen} gateway={gateway} isRTL={isRTL} />
         <MoveLocationDialog open={moveOpen} onOpenChange={setMoveOpen} gateway={gateway} />
-        <AlertDialog open={restartOpen} onOpenChange={setRestartOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("restartThisGateway")}</AlertDialogTitle>
-              <AlertDialogDescription>{t("restartGatewayDesc")}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-              <AlertDialogAction onClick={() => toast({ title: t("restartCommandSent"), description: gateway.name })}>{t("restart")}</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
         <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -696,9 +529,6 @@ const ConnectorsTab = ({
                         <DropdownMenuContent align="end" className="w-48">
                           <DropdownMenuItem onClick={() => navigate(lp(`/devices/gateways/${gateway.gatewayId}/connectors/${c.id}`))}>
                             <SettingsIcon className="h-4 w-4 me-2" /> {t("configureConnector")}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => goToDiscovery(c.id)}>
-                            <Radar className="h-4 w-4 me-2" /> {t("discoverDevices")}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteFor(c)}>
@@ -828,255 +658,6 @@ const DeploymentCard = ({ gateway, t, toast }: any) => {
         )}
       </CardContent>
     </Card>
-  );
-};
-
-/* ---------------- Discovery tab ---------------- */
-interface DiscoveredDevice {
-  id: string;
-  name: string;
-  protocol: string;
-  connectorId: string;
-  connectorName: string;
-  deviceType: string;
-  signal: number;
-  lastSeen: string;
-  ignored: boolean;
-}
-
-const DEVICE_TYPES = ["Sensor", "PLC", "Meter", "Actuator", "Controller", "Drive"];
-
-const buildDiscovered = (connectors: GatewayConnector[]): DiscoveredDevice[] => {
-  const out: DiscoveredDevice[] = [];
-  connectors.forEach((c) => {
-    const meta = CONNECTOR_META[c.type];
-    const names = connectorCandidates(c);
-    // Always surface at least a couple of devices per connector so discovery feels real.
-    const base = names.length ? names : [`${c.name} Device 1`, `${c.name} Device 2`];
-    base.forEach((name, i) => {
-      const h = (name.charCodeAt(0) || 65) * (i + 3);
-      out.push({
-        id: `${c.id}-disc-${i}`,
-        name,
-        protocol: meta.protocol,
-        connectorId: c.id,
-        connectorName: c.name,
-        deviceType: DEVICE_TYPES[h % DEVICE_TYPES.length],
-        signal: 55 + (h % 45),
-        lastSeen: new Date(Date.now() - (h % 50) * 60_000).toISOString(),
-        ignored: false,
-      });
-    });
-  });
-  return out;
-};
-
-const QualityBadge = ({ signal }: { signal: number }) => {
-  const tone = signal >= 80 ? "text-emerald-500" : signal >= 60 ? "text-amber-500" : "text-rose-500";
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${tone}`}>
-      <SignalHigh className="h-3.5 w-3.5" /> {signal}%
-    </span>
-  );
-};
-
-const DiscoveryTab = ({
-  gateway, connectors, connectorId, setConnectorId, lp, navigate,
-  t, fa, formatNumber, toast, updateConnector, updateGw, goToDevices,
-}: any) => {
-  const [scanning, setScanning] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [hasScanned, setHasScanned] = useState(false);
-  const [results, setResults] = useState<DiscoveredDevice[]>([]);
-  const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [search, setSearch] = useState("");
-
-  const scopedConnectors: GatewayConnector[] = useMemo(
-    () => (connectorId === "all" ? connectors : connectors.filter((c: GatewayConnector) => c.id === connectorId)),
-    [connectors, connectorId],
-  );
-
-  const startScan = () => {
-    if (!scopedConnectors.length) return;
-    setScanning(true);
-    setProgress(0);
-    setResults([]);
-    const id = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 100) {
-          clearInterval(id);
-          const found = buildDiscovered(scopedConnectors);
-          setResults(found);
-          setSelected(Object.fromEntries(found.map((d) => [d.id, true])));
-          setScanning(false);
-          setHasScanned(true);
-          return 100;
-        }
-        return p + 20;
-      });
-    }, 180);
-  };
-
-  const visible = results.filter((d) => {
-    if (d.ignored) return false;
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return d.name.toLowerCase().includes(q) || d.connectorName.toLowerCase().includes(q) || d.deviceType.toLowerCase().includes(q);
-  });
-  const ignoredList = results.filter((d) => d.ignored);
-  const selectedVisible = visible.filter((d) => selected[d.id]);
-
-  const toggleIgnore = (id: string, ignored: boolean) =>
-    setResults((prev) => prev.map((d) => (d.id === id ? { ...d, ignored } : d)));
-
-  /* Provisioning discovered devices has no API path. Gateways themselves are
-     not a gateway-side concept the endpoints know about: creating a device
-     needs an assetId and a credentialType, neither of which a discovery result
-     carries. This used to call the local device store, which no longer exists —
-     firing the real create with this shape would just 400. Say so instead of
-     pretending it worked. */
-  const provision = () => {
-    if (!selectedVisible.length) return;
-    toast({
-      title: t("comingSoon") || "Coming soon",
-      description: t("gatewayProvisionUnavailable"),
-    });
-  };
-
-  if (!connectors.length) {
-    return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-          <Radar className="h-10 w-10 text-muted-foreground/50" />
-          <p className="font-medium">{t("discoveryEmptyTitle")}</p>
-          <p className="text-xs text-muted-foreground max-w-sm lg:max-w-3xl">{t("discoveryEmptyDesc")}</p>
-          <Button size="sm" onClick={() => navigate(lp(`/devices/gateways/${gateway.gatewayId}/connectors/new`))}>
-            <Plus className="h-4 w-4 me-2" /> {t("addConnector")}
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <>
-      {/* Scan controls */}
-      <Card>
-        <CardContent className="p-4 flex flex-wrap items-end gap-3">
-          <div className="min-w-[220px]">
-            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("selectConnectorToScan")}</Label>
-            <Select value={connectorId} onValueChange={setConnectorId}>
-              <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t("allConnectors")}</SelectItem>
-                {connectors.map((c: GatewayConnector) => (
-                  <SelectItem key={c.id} value={c.id}>{c.name} — {CONNECTOR_META[c.type].label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button onClick={startScan} disabled={scanning}>
-            {scanning
-              ? <><RefreshCw className="h-4 w-4 me-2 animate-spin" /> {t("scanningForDevices")}</>
-              : <><Radar className="h-4 w-4 me-2" /> {hasScanned ? t("rescan") : t("startDiscovery")}</>}
-          </Button>
-          {scanning && <div className="flex-1 min-w-[160px]"><Progress value={progress} className="h-2" /></div>}
-        </CardContent>
-      </Card>
-
-      {/* Results */}
-      {(hasScanned || scanning) && (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-            <CardTitle className="text-base">{t("discoveredDevicesTitle")} {results.length ? `(${formatNumber(visible.length)})` : ""}</CardTitle>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="h-4 w-4 text-muted-foreground absolute start-2.5 top-1/2 -translate-y-1/2" />
-                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("searchDevicesPlaceholder")} className="h-9 w-48 ps-8" />
-              </div>
-              <Button variant="outline" size="sm" onClick={startScan} disabled={scanning}>
-                <RefreshCw className={`h-4 w-4 me-1 ${scanning ? "animate-spin" : ""}`} /> {t("refreshScan")}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {visible.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-10 text-center">{t("discoveryNoResults")}</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-10">
-                      <Checkbox
-                        checked={visible.length > 0 && selectedVisible.length === visible.length}
-                        onCheckedChange={(c) => setSelected((prev) => {
-                          const next = { ...prev };
-                          visible.forEach((d) => { next[d.id] = !!c; });
-                          return next;
-                        })}
-                      />
-                    </TableHead>
-                    <TableHead>{t("name")}</TableHead>
-                    <TableHead>{t("protocol")}</TableHead>
-                    <TableHead>{t("connectors")}</TableHead>
-                    <TableHead>{t("deviceTypeLabel")}</TableHead>
-                    <TableHead>{t("status")}</TableHead>
-                    <TableHead>{t("signalQuality")}</TableHead>
-                    <TableHead>{t("lastSeen")}</TableHead>
-                    <TableHead className="w-10"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {visible.map((d) => (
-                    <TableRow key={d.id}>
-                      <TableCell>
-                        <Checkbox checked={!!selected[d.id]} onCheckedChange={(c) => setSelected((prev) => ({ ...prev, [d.id]: !!c }))} />
-                      </TableCell>
-                      <TableCell className={`font-medium ${fa(d.name)}`}>{d.name}</TableCell>
-                      <TableCell>{d.protocol}</TableCell>
-                      <TableCell className="text-muted-foreground">{d.connectorName}</TableCell>
-                      <TableCell>{d.deviceType}</TableCell>
-                      <TableCell><Badge className="bg-sky-500/10 text-sky-600 hover:bg-sky-500/10">{t("statusNew")}</Badge></TableCell>
-                      <TableCell><QualityBadge signal={d.signal} /></TableCell>
-                      <TableCell className="text-muted-foreground">{formatRelativeTime(d.lastSeen, t, formatNumber)}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title={t("ignoreLabel")} onClick={() => toggleIgnore(d.id, true)}>
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-
-            {ignoredList.length > 0 && (
-              <div className="mt-4 pt-3 border-t border-border">
-                <div className="text-xs text-muted-foreground mb-2">{t("ignoredLabel")} ({formatNumber(ignoredList.length)})</div>
-                <div className="flex flex-wrap gap-2">
-                  {ignoredList.map((d) => (
-                    <Badge key={d.id} variant="outline" className="gap-1.5 font-normal">
-                      <span className={fa(d.name)}>{d.name}</span>
-                      <button type="button" className="inline-flex items-center" title={t("restoreLabel")} onClick={() => toggleIgnore(d.id, false)}>
-                        <RotateCcw className="h-3 w-3" />
-                      </button>
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-          {visible.length > 0 && (
-            <div className="flex items-center justify-between gap-3 px-6 py-3 border-t border-border">
-              <span className="text-sm text-muted-foreground">{formatNumber(selectedVisible.length)} {t("selectedCount")}</span>
-              <Button onClick={provision} disabled={selectedVisible.length === 0}>
-                <CheckCircle2 className="h-4 w-4 me-2" /> {t("provisionSelectedDevices")}
-              </Button>
-            </div>
-          )}
-        </Card>
-      )}
-    </>
   );
 };
 
