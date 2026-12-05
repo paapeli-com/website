@@ -315,6 +315,11 @@ html[lang="fa"] body {
 [data-uniform-type] .text-sm { font-size: 0.875rem !important; line-height: 1.25rem !important; }
 [data-uniform-type] .text-xs { font-size: 0.75rem !important; line-height: 1rem !important; }
 [data-uniform-type] .text-\[11px\] { font-size: 11px !important; line-height: 1.25 !important; }
+/* Inputs are text-base below md and md:text-sm above it; the restated
+   text-base would otherwise win at every width. */
+@media (min-width: 768px) {
+  [data-uniform-type] .md\:text-sm { font-size: 0.875rem !important; line-height: 1.25rem !important; }
+}
 /* After the sizes, so an explicit leading- utility still wins the tie. */
 [data-uniform-type] .leading-relaxed { line-height: 1.625 !important; }
 [data-uniform-type] .leading-tight { line-height: 1.25 !important; }

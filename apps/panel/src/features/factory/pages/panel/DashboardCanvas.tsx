@@ -457,8 +457,8 @@ const DashboardCanvas = () => {
     if (!draft) return "";
     const names = [...new Set(w.data.map((d) => {
       const s = draft.dataSources[d.source];
-      return s?.type === "device" ? deviceName.get(s.deviceId) ?? d.source : s?.type === "deviceQuery" ? tt("deviceQuery") : d.source;
-    }))];
+      return s?.type === "device" ? deviceName.get(s.deviceId) ?? "" : s?.type === "deviceQuery" ? tt("deviceQuery") : "";
+    }).filter(Boolean))];
     return names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ");
   };
 
@@ -517,8 +517,9 @@ const DashboardCanvas = () => {
                 <GripVertical className="h-4 w-4" />
               </button>
             )}
-            <span className="text-sm font-medium text-foreground truncate">{w.title}</span>
-            {sourceBadge(w) && <Badge variant="outline" className="text-[10px] py-0 h-4 max-w-[45%] truncate">{sourceBadge(w)}</Badge>}
+            {/* dir="auto": an English title on a Persian page is cut at its own end, not its start. */}
+            <span dir="auto" className="text-sm font-medium text-foreground truncate">{w.title}</span>
+            {sourceBadge(w) && <Badge dir="auto" variant="outline" className="text-[10px] py-0 h-4 max-w-[45%] truncate shrink-0">{sourceBadge(w)}</Badge>}
           </div>
           <div className="flex items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
             {def && (
