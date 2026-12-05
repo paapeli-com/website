@@ -56,8 +56,69 @@ const T = {
   wholeWindow: { en: "Whole time range (one bar)", ar: "كامل النطاق الزمني (عمود واحد)", fa: "کل بازه زمانی (یک میله)" },
   every: { en: "Every", ar: "كل", fa: "هر" },
   invalidJson: { en: "Not valid JSON", ar: "JSON غير صالح", fa: "JSON نامعتبر است" },
+  general: { en: "General", ar: "عام", fa: "عمومی" },
+  display: { en: "Display", ar: "العرض", fa: "نمایش" },
+  more: { en: "More settings", ar: "إعدادات أخرى", fa: "تنظیمات بیشتر" },
+  errMinData: { en: "Choose at least {n} reading.", ar: "اختر {n} قراءة على الأقل.", fa: "دست‌کم {n} داده انتخاب کنید." },
+  errMaxData: { en: "This widget takes at most {n} readings.", ar: "يقبل هذا العنصر {n} قراءات على الأكثر.", fa: "این ویجت حداکثر {n} داده می‌پذیرد." },
+  errOneSeries: { en: "This widget takes only one reading.", ar: "يقبل هذا العنصر قراءة واحدة فقط.", fa: "این ویجت فقط یک داده می‌پذیرد." },
+  errRowSource: { en: "Row {i}: choose its data again.", ar: "السطر {i}: اختر بياناته من جديد.", fa: "ردیف {i}: داده‌اش را دوباره انتخاب کنید." },
+  errRowKind: { en: "Row {i}: this kind of data does not fit this widget.", ar: "السطر {i}: هذا النوع من البيانات لا يناسب هذا العنصر.", fa: "ردیف {i}: این نوع داده برای این ویجت مناسب نیست." },
+  errRequired: { en: "Fill in {f}.", ar: "املأ {f}.", fa: "{f} را وارد کنید." },
+  errMin: { en: "{f} must be at least {n}.", ar: "يجب أن تكون {f} {n} على الأقل.", fa: "{f} باید دست‌کم {n} باشد." },
+  errMax: { en: "{f} must be at most {n}.", ar: "يجب أن تكون {f} {n} على الأكثر.", fa: "{f} باید حداکثر {n} باشد." },
+  errValue: { en: "{f} has a value this widget does not accept.", ar: "قيمة {f} غير مقبولة لهذا العنصر.", fa: "مقدار {f} برای این ویجت پذیرفته نیست." },
+  errWindow: { en: "This widget follows the time range of the dashboard.", ar: "يتبع هذا العنصر النطاق الزمني للوحة.", fa: "این ویجت از بازهٔ زمانی داشبورد پیروی می‌کند." },
+  errType: { en: "This kind of widget is not available.", ar: "هذا النوع من العناصر غير متاح.", fa: "این نوع ویجت در دسترس نیست." },
+  errOther: { en: "Some settings of this widget are not complete.", ar: "بعض إعدادات هذا العنصر غير مكتملة.", fa: "برخی تنظیمات این ویجت کامل نیست." },
 };
 const tr = (k: keyof typeof T, lang: WidgetLang) => T[k][lang] ?? T[k].en;
+const fill = (text: string, vars: Record<string, string | number>) =>
+  Object.entries(vars).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(String(v)), text);
+
+/* The validator speaks schema ("data: needs at least 1", "options.max: must be
+   ≤ 10"). People see the same problem in words, with the field named as the
+   form names it. Anything not recognised gets a general line, never the
+   schema text. */
+const describeProblem = (problem: string, lang: WidgetLang): string => {
+  const [path, rest = ""] = problem.split(/:\s(.*)/s);
+  const field = (path.split(".").pop() ?? "").replace(/\[\d+\]$/, "");
+  const f = `«${optionLabel(field, lang) ?? humanize(field)}»`;
+  const n = rest.match(/(-?\d+(?:\.\d+)?)/)?.[1] ?? "";
+  const row = path.match(/^data\[(\d+)\]/)?.[1];
+  if (path === "data" && rest.startsWith("needs at least")) return fill(tr("errMinData", lang), { n });
+  if (path === "data" && rest.startsWith("allows at most")) return fill(tr("errMaxData", lang), { n });
+  if (path === "data" && rest.startsWith("only one series")) return tr("errOneSeries", lang);
+  if (row && rest.startsWith("unknown data source")) return fill(tr("errRowSource", lang), { i: row });
+  if (row && rest.includes("not supported")) return fill(tr("errRowKind", lang), { i: row });
+  if (row && rest === "is required") return fill(tr("errRowSource", lang), { i: row });
+  if (path === "timeWindow") return tr("errWindow", lang);
+  if (/not an available widget type|widgets are disabled/.test(problem)) return tr("errType", lang);
+  if (rest === "is required") return fill(tr("errRequired", lang), { f });
+  if (rest.startsWith("must be ≥")) return fill(tr("errMin", lang), { f, n });
+  if (rest.startsWith("must be ≤")) return fill(tr("errMax", lang), { f, n });
+  if (/must be one of|expected|is not allowed/.test(rest)) return fill(tr("errValue", lang), { f });
+  return tr("errOther", lang);
+};
+
+/* A boxed group of fields, so a long form reads in parts. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-3 rounded-lg border border-border bg-muted/20 p-3">
+      <h4 className="text-xs font-semibold text-foreground">{title}</h4>
+      {children}
+    </section>
+  );
+}
+
+/* Options that are a single control (a number, a choice, a switch, a colour)
+   sit together in a "Display" box, two to a row; groups and lists keep their
+   own boxes. */
+const isSimpleOption = (schema: JsonSchema) => {
+  if (isWindowOrBucket(schema) || schema.enum) return true;
+  const t = primaryType(schema);
+  return t === "number" || t === "integer" || t === "string" || t === "boolean";
+};
 
 const DASHBOARD_WINDOW = "__dashboard";
 const EMPTY = "__empty";
@@ -227,7 +288,7 @@ function SchemaField({
     const obj = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
     const nested = (uiSchema?.[name] as { order?: string[] } | undefined)?.order;
     return (
-      <fieldset className={`space-y-3 ${depth > 0 ? "" : "rounded-md border border-border p-3"}`}>
+      <fieldset className={`space-y-3 ${depth > 0 ? "" : "rounded-lg border border-border bg-muted/20 p-3"}`}>
         <legend className="px-1 text-xs font-medium text-muted-foreground">{label}</legend>
         <div className={Object.keys(schema.properties).length === 2 ? "grid grid-cols-2 gap-3" : "space-y-3"}>
           {orderedKeys(schema, nested).map((k) => (
@@ -258,7 +319,7 @@ function SchemaField({
     const itemSchema = schema.items;
     const full = typeof schema.maxItems === "number" && list.length >= schema.maxItems;
     return (
-      <fieldset className="space-y-2 rounded-md border border-border p-3">
+      <fieldset className="space-y-2 rounded-lg border border-border bg-muted/20 p-3">
         <legend className="px-1 text-xs font-medium text-muted-foreground">{label}</legend>
         {list.map((item, i) => (
           <div key={i} className="flex items-end gap-2">
@@ -403,14 +464,27 @@ export function WidgetConfigSheet({ open, onOpenChange, widget, definition, dash
           )}
         </SheetHeader>
 
-        <div className="space-y-5 py-4">
+        <div className="space-y-4 py-4">
+          <Section title={tr("general", lang)}>
           <div className="space-y-1.5">
-            <Label>{tr("title", lang)}</Label>
+            <Label className="text-xs">{tr("title", lang)}</Label>
             <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
           </div>
+          {caps.supportsTimeWindow && (
+            <div className="space-y-1.5">
+              <Label className="text-xs">{tr("timeWindow", lang)}</Label>
+              <Select value={windowValue} onValueChange={setWindowValue}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={DASHBOARD_WINDOW}>{tr("useDashboard", lang)}</SelectItem>
+                  {TIME_WINDOW_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label[lang]}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          </Section>
 
-          <div className="space-y-2">
-            <Label>{tr("series", lang)}</Label>
+          <Section title={tr("series", lang)}>
             {rows.map((r) => (
               <RowEditor
                 key={r.rowId}
@@ -432,42 +506,42 @@ export function WidgetConfigSheet({ open, onOpenChange, widget, definition, dash
                 <Plus className="h-3.5 w-3.5 me-1" />{tr("addSeries", lang)}
               </Button>
             )}
-          </div>
+          </Section>
 
-          {caps.supportsTimeWindow && (
-            <div className="space-y-1.5">
-              <Label>{tr("timeWindow", lang)}</Label>
-              <Select value={windowValue} onValueChange={setWindowValue}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={DASHBOARD_WINDOW}>{tr("useDashboard", lang)}</SelectItem>
-                  {TIME_WINDOW_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label[lang]}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {configSchema?.properties && Object.keys(configSchema.properties).length > 0 && (
-            <div className="space-y-3">
-              <Label>{tr("options", lang)}</Label>
-              {orderedKeys(configSchema, uiSchema.order).map((k) => (
-                <SchemaField
-                  key={`${widget.id}-${k}`}
-                  name={k}
-                  schema={configSchema.properties![k]}
-                  value={options[k]}
-                  uiSchema={uiSchema}
-                  lang={lang}
-                  onChange={(v) => setOptions((o) => ({ ...o, [k]: v }))}
-                />
-              ))}
-            </div>
-          )}
+          {configSchema?.properties && Object.keys(configSchema.properties).length > 0 && (() => {
+            const keys = orderedKeys(configSchema, uiSchema.order);
+            const field = (k: string) => (
+              <SchemaField
+                key={`${widget.id}-${k}`}
+                name={k}
+                schema={configSchema.properties![k]}
+                value={options[k]}
+                uiSchema={uiSchema}
+                lang={lang}
+                onChange={(v) => setOptions((o) => ({ ...o, [k]: v }))}
+              />
+            );
+            const simple = keys.filter((k) => isSimpleOption(configSchema.properties![k]) && k !== "scene");
+            const grouped = keys.filter((k) => !simple.includes(k));
+            const switches = simple.filter((k) => primaryType(configSchema.properties![k]) === "boolean");
+            const inputs = simple.filter((k) => !switches.includes(k));
+            return (
+              <>
+                {simple.length > 0 && (
+                  <Section title={tr("display", lang)}>
+                    {inputs.length > 0 && <div className="grid grid-cols-2 gap-3">{inputs.map(field)}</div>}
+                    {switches.map(field)}
+                  </Section>
+                )}
+                {grouped.map(field)}
+              </>
+            );
+          })()}
 
           {errors.length > 0 && (
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-medium text-destructive"><TriangleAlert className="h-3.5 w-3.5" />{tr("fix", lang)}</div>
-              <ul className="list-disc ps-5 text-destructive">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
+              <ul className="list-disc ps-5 text-destructive">{[...new Set(errors.map((e) => describeProblem(e, lang)))].map((e) => <li key={e}>{e}</li>)}</ul>
             </div>
           )}
         </div>

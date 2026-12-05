@@ -164,6 +164,13 @@ const DICT: Record<string, Record<Lang, string>> = {
   catExecutive: { en: "Executive", ar: "تنفيذي", fa: "مدیریتی" },
 };
 
+/* The dashboards tutorial on docs.paapeli.com, in the language of the panel. */
+const DOCS_URL: Record<string, string> = {
+  en: "https://docs.paapeli.com/docs/Tutorials/dashboards",
+  fa: "https://docs.paapeli.com/fa/docs/Tutorials/dashboards",
+  ar: "https://docs.paapeli.com/ar/docs/Tutorials/dashboards",
+};
+
 const categoryColor = (cat?: string) => {
   switch (cat) {
     case "Operations": return "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300";
@@ -457,18 +464,10 @@ const Dashboard = () => {
             <h1 className="text-xl font-bold text-foreground">{tt("dashboards")}</h1>
             <p className="text-sm text-muted-foreground mt-1">{tt("pageDesc")}</p>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-                <Plus className="h-4 w-4" />{tt("createDashboard")}<ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => navigate(lp("/dashboard/new"))}>
-                <Plus className="h-4 w-4 mr-2" />{tt("newDashboard")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* One way to create a dashboard, so the button goes straight to it. */}
+          <Button onClick={() => navigate(lp("/dashboard/new"))} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+            <Plus className="h-4 w-4" />{tt("createDashboard")}
+          </Button>
         </div>
 
         <Card className="p-8 min-h-[520px] flex flex-col items-center justify-center text-center py-16">
@@ -499,9 +498,14 @@ const Dashboard = () => {
               </Button>
             )}
           </div>
-          <button className="mt-4 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
+          <a
+            href={DOCS_URL[lang] ?? DOCS_URL.en}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+          >
             {tt("learnMore")} <HelpCircle className="h-4 w-4" />
-          </button>
+          </a>
         </Card>
       </div>
     );
@@ -521,18 +525,10 @@ const Dashboard = () => {
           </div>
           <p className="text-sm text-muted-foreground mt-1">{tt("pageDesc")}</p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-              <Plus className="h-4 w-4" />{tt("createDashboard")}<ChevronDown className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => navigate(lp("/dashboard/new"))}>
-              <Plus className="h-4 w-4 mr-2" />{tt("newDashboard")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* One way to create a dashboard, so the button goes straight to it. */}
+        <Button onClick={() => navigate(lp("/dashboard/new"))} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+          <Plus className="h-4 w-4" />{tt("createDashboard")}
+        </Button>
       </div>
 
       {/* Toolbar */}

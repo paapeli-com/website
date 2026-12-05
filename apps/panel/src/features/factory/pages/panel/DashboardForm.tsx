@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/factory/components/ui/tooltip";
 import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -100,6 +101,11 @@ const DICT: Record<string, Record<Lang, string>> = {
   visPrivate: { en: "Only me (and people I share with)", ar: "أنا فقط (ومن أشاركهم)", fa: "فقط من (و افرادی که با آن‌ها به اشتراک می‌گذارم)" },
   visWorkspace: { en: "Everyone in this workspace", ar: "كل من في مساحة العمل", fa: "همه اعضای این فضای کاری" },
   shareWith: { en: "Share with", ar: "مشاركة مع", fa: "اشتراک‌گذاری با" },
+  shareTip: {
+    en: "You can share this dashboard with other people.",
+    ar: "يمكنك مشاركة لوحة التحكم هذه مع الآخرين.",
+    fa: "شما می‌توانید این داشبورد را با دیگران به اشتراک بگذارید.",
+  },
   searchMembers: { en: "Search members by name or email…", ar: "ابحث عن الأعضاء بالاسم أو البريد…", fa: "جستجوی اعضا با نام یا ایمیل…" },
   noMembers: { en: "No matching members", ar: "لا يوجد أعضاء مطابقون", fa: "عضوی یافت نشد" },
   canView: { en: "Can view", ar: "يمكنه العرض", fa: "مشاهده" },
@@ -186,11 +192,22 @@ const SectionHeader = ({ title, optional, optionalLabel, open }: { title: string
   </CollapsibleTrigger>
 );
 
-const FieldLabel = ({ children, required, hint, optionalLabel }: { children: React.ReactNode; required?: boolean; hint?: boolean; optionalLabel: string }) => (
+const FieldLabel = ({ children, required, tip }: { children: React.ReactNode; required?: boolean; tip?: string; optionalLabel?: string }) => (
   <Label className="text-xs font-medium text-foreground inline-flex items-center gap-1.5 mb-1.5">
     {children}
     {required && <span className="text-destructive">*</span>}
-    {hint && <Info className="h-3.5 w-3.5 text-muted-foreground" />}
+    {tip && (
+      <TooltipProvider delayDuration={150}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button type="button" aria-label={tip} className="relative -top-0.5 text-muted-foreground hover:text-foreground">
+              <Info className="h-3.5 w-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs text-xs">{tip}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    )}
   </Label>
 );
 
@@ -519,7 +536,7 @@ const DashboardForm = () => {
               <div className="px-4 pb-4 pt-0 border-t border-border">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
-                    <FieldLabel required hint optionalLabel={optionalLabel}>{tt("dashboardName")}</FieldLabel>
+                    <FieldLabel required>{tt("dashboardName")}</FieldLabel>
                     <Input
                       value={form.name}
                       maxLength={255}
@@ -528,7 +545,7 @@ const DashboardForm = () => {
                     />
                   </div>
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("description")}</FieldLabel>
+                    <FieldLabel>{tt("description")}</FieldLabel>
                     <Textarea
                       value={form.description}
                       maxLength={1000}
@@ -541,7 +558,7 @@ const DashboardForm = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("category")}</FieldLabel>
+                    <FieldLabel>{tt("category")}</FieldLabel>
                     {newCategory === null ? (
                       <Select
                         value={form.categoryId}
@@ -581,7 +598,7 @@ const DashboardForm = () => {
                   </div>
 
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("location")}</FieldLabel>
+                    <FieldLabel>{tt("location")}</FieldLabel>
                     <Select value={form.assetId} onValueChange={(v) => setForm({ ...form, assetId: v })}>
                       <SelectTrigger><SelectValue placeholder={locationsLoading ? tt("locLoading") : tt("selectLocation")} /></SelectTrigger>
                       <SelectContent>
@@ -608,7 +625,7 @@ const DashboardForm = () => {
               <div className="px-4 pb-4 pt-0 border-t border-border">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("whoCanAccess")}</FieldLabel>
+                    <FieldLabel>{tt("whoCanAccess")}</FieldLabel>
                     <Select value={form.visibility} onValueChange={(v: DashboardVisibility) => setForm({ ...form, visibility: v })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -618,7 +635,7 @@ const DashboardForm = () => {
                     </Select>
                   </div>
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("shareWith")}</FieldLabel>
+                    <FieldLabel tip={tt("shareTip")}>{tt("shareWith")}</FieldLabel>
                     <SharePicker
                       workspaceId={workspaceId}
                       value={form.share.map((s) => ({ ...s, name: s.name || nameOf.get(s.workspaceMembershipId) || s.workspaceMembershipId.slice(0, 8) }))}
@@ -640,7 +657,7 @@ const DashboardForm = () => {
               <div className="px-4 pb-4 pt-0 border-t border-border">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("refreshInterval")}</FieldLabel>
+                    <FieldLabel>{tt("refreshInterval")}</FieldLabel>
                     <Select
                       value={form.settings.refreshInterval ?? MANUAL}
                       onValueChange={(v) => setForm({ ...form, settings: { ...form.settings, refreshInterval: v === MANUAL ? null : v } })}
@@ -657,7 +674,7 @@ const DashboardForm = () => {
                     </Select>
                   </div>
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("timeRange")}</FieldLabel>
+                    <FieldLabel>{tt("timeRange")}</FieldLabel>
                     <Select
                       value={form.settings.timeWindow.last}
                       onValueChange={(v) => setForm({ ...form, settings: { ...form.settings, timeWindow: { type: "relative", last: v } } })}
@@ -672,7 +689,7 @@ const DashboardForm = () => {
                     </Select>
                   </div>
                   <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("timezone")}</FieldLabel>
+                    <FieldLabel>{tt("timezone")}</FieldLabel>
                     <Select
                       value={tzValue}
                       onValueChange={(v) => setForm({ ...form, settings: { ...form.settings, timeZone: valueToTimeZone(v) } })}
@@ -690,7 +707,7 @@ const DashboardForm = () => {
                 </div>
 
                 <div className="mt-4">
-                  <FieldLabel hint optionalLabel={optionalLabel}>{tt("tags")}</FieldLabel>
+                  <FieldLabel>{tt("tags")}</FieldLabel>
                   <div className="border border-border rounded-md px-3 py-2 flex flex-wrap items-center gap-1.5 min-h-[42px] focus-within:ring-2 focus-within:ring-ring/30">
                     {form.tags.map((tag) => (
                       <Badge key={tag} variant="secondary" className="gap-1">
