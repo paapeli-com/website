@@ -459,7 +459,7 @@ const DeviceDetails = () => {
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline"><ChevronDown className="h-4 w-4 me-1" /> {t("more")} <MoreHorizontal className="h-4 w-4 ms-2" /></Button>
+                  <Button variant="outline"><ChevronDown className="h-4 w-4 me-1" /> {t("more")}</Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
