@@ -110,7 +110,9 @@ const DICT: Record<string, Record<Lang, string>> = {
   timezone: { en: "Timezone", ar: "المنطقة الزمنية", fa: "منطقه زمانی" },
   tags: { en: "Tags", ar: "الوسوم", fa: "برچسب‌ها" },
   addTags: { en: "Add tags...", ar: "أضف وسوماً...", fa: "افزودن برچسب‌ها..." },
-  tagsHint: { en: "Press Enter to add multiple tags", ar: "اضغط Enter لإضافة وسوم متعددة", fa: "برای افزودن چند برچسب Enter را بزنید" },
+  tagsHint: { en: "Press Enter after each tag. Up to 20 tags, 40 characters each.", ar: "اضغط Enter بعد كل وسم. حتى 20 وسمًا، 40 حرفًا لكل وسم.", fa: "بعد از هر برچسب Enter را بزنید. حداکثر ۲۰ برچسب، هر کدام تا ۴۰ نویسه." },
+  tagTooLong: { en: "A tag can be at most 40 characters.", ar: "يمكن أن يكون الوسم 40 حرفًا على الأكثر.", fa: "هر برچسب حداکثر ۴۰ نویسه است." },
+  tooManyTags: { en: "A dashboard can have at most 20 tags.", ar: "يمكن أن تحتوي اللوحة على 20 وسمًا على الأكثر.", fa: "هر داشبورد حداکثر ۲۰ برچسب دارد." },
   cancel: { en: "Cancel", ar: "إلغاء", fa: "انصراف" },
   saveChanges: { en: "Save Changes", ar: "حفظ التغييرات", fa: "ذخیره تغییرات" },
   nameRequired: { en: "Dashboard name is required", ar: "اسم اللوحة مطلوب", fa: "نام داشبورد الزامی است" },
@@ -339,6 +341,7 @@ const DashboardForm = () => {
       categoryId: existing.categoryId ?? NONE,
       assetId: existing.assetId ?? NONE,
       coverImage: existing.coverImageUri ?? "",
+      tags: existing.tags ?? [],
       visibility: existing.visibility,
       settings: { ...DEFAULT_DASHBOARD_SETTINGS, ...existing.definition?.settings },
     }));
@@ -358,10 +361,14 @@ const DashboardForm = () => {
     }));
   }, [grantsQuery.data]);
 
+  /* The gateway's limits (DashboardTags), checked here so the message comes
+     before saving: at most 20 tags of at most 40 characters, no repeats. */
   const addTag = (raw: string) => {
-    const t = raw.trim();
+    const t = raw.trim().replace(/\s+/g, " ");
     if (!t) return;
-    if (form.tags.includes(t)) return;
+    if ([...t].length > 40) return void toast.error(tt("tagTooLong"));
+    if (form.tags.some((x) => x.toLowerCase() === t.toLowerCase())) return void setTagInput("");
+    if (form.tags.length >= 20) return void toast.error(tt("tooManyTags"));
     setForm((f) => ({ ...f, tags: [...f.tags, t] }));
     setTagInput("");
   };
@@ -391,7 +398,7 @@ const DashboardForm = () => {
     coverImageUri: /^https?:\/\//.test(form.coverImage) ? form.coverImage : null,
     visibility: form.visibility,
     definition,
-    // TODO(backend): tags have no field on the dashboard API yet; form.tags is not sent.
+    tags: form.tags,
   });
 
   /** Brings the server's grants in line with the share list. */

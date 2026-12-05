@@ -107,7 +107,50 @@ export interface DeviceActivityResponse {
     details: string;
 }
 
+/** One row of a bulk import. Every device gets an access token generated for it. */
+export interface BulkImportDeviceRow {
+    name: string;
+    type: string;
+    label?: string | null;
+    description?: string | null;
+    assetId: string;
+}
+
+/** Limits the gateway enforces on a bulk import. */
+export const BULK_IMPORT_MAX_ROWS = 200;
+export const BULK_IMPORT_WINDOW_MINUTES = 15;
+
+export interface BulkImportResultRow {
+    /** 1-based position of the row in the request. */
+    row: number;
+    name: string;
+    status: "CREATED" | "FAILED";
+    deviceId?: string | null;
+    /** Returned only in this response; it is not shown again. */
+    accessToken?: string | null;
+    error?: string | null;
+}
+
+export interface BulkImportResponse {
+    importId: string;
+    requested: number;
+    created: number;
+    failed: number;
+    results: BulkImportResultRow[];
+}
+
 export const deviceService = {
+    async bulkCreateDevices(
+        workspaceId: string,
+        productKey: string,
+        devices: BulkImportDeviceRow[],
+    ): Promise<BulkImportResponse> {
+        const { data } = await napiHttpHandler.post<BulkImportResponse>(
+            `/api/v1/aiot/devices/${workspaceId}/${productKey}/bulk`,
+            { devices },
+        );
+        return data;
+    },
     async editDevice(
         workspaceId: string,
         productKey: string,

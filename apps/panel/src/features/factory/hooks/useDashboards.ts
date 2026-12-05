@@ -160,7 +160,7 @@ export const useDashboards = () => {
       assetId: d.assetId ?? undefined,
       coverImage: d.coverImageUri ?? undefined,
       access: d.visibility === "PRIVATE" ? "private" : "workspace",
-      tags: [],
+      tags: d.tags ?? [],
       owner: memberName.get(d.createdByUserId) || "—",
       mine: !!d.createdByUserId && d.createdByUserId === me,
       status: "Published",

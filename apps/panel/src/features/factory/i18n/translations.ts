@@ -172,7 +172,7 @@ export const translations = {
     // Additional Panel Features
     createDashboard: "Create Dashboard",
     addNewDevice: "Add New Device",
-    importDevice: "Import Device",
+    importDevice: "Import devices (CSV)",
     addNewTemplate: "Add New Template",
     createAlarm: "Create Alarm",
     helpCenter: "Help Center",
@@ -2661,7 +2661,7 @@ export const translations = {
     // Additional Panel Features
     createDashboard: "إنشاء لوحة تحكم",
     addNewDevice: "إضافة جهاز جديد",
-    importDevice: "استيراد جهاز",
+    importDevice: "استيراد أجهزة (CSV)",
     addNewTemplate: "إضافة قالب جديد",
     createAlarm: "إنشاء تنبيه",
     helpCenter: "مركز المساعدة",
@@ -5135,7 +5135,7 @@ export const translations = {
     // Additional Panel Features
     createDashboard: "ایجاد داشبورد",
     addNewDevice: "افزودن دستگاه جدید",
-    importDevice: "ورود دستگاه",
+    importDevice: "افزودن دسته‌جمعی (CSV)",
     addNewTemplate: "افزودن قالب جدید",
     createAlarm: "ایجاد هشدار",
     helpCenter: "مرکز راهنما",

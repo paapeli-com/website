@@ -298,11 +298,16 @@ const DashboardCard = ({ d, compact, selected, onToggleSelect, onOpen, onAction,
         </div>
         <RowActions d={d} onAction={onAction} lang={lang} />
       </div>
-      {(d.category || d.builtIn) && (
+      {(d.category || d.builtIn || d.tags.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {d.category && (
             <Badge variant="secondary" className={`${categoryColor(d.category)} border-0 font-normal`}>{categoryLabel(d.category, lang)}</Badge>
           )}
+          {/* A few tags; the rest are counted, so a card never grows tall. */}
+          {d.tags.slice(0, 3).map((tag) => (
+            <Badge key={tag} variant="outline" dir="auto" className="font-normal text-muted-foreground">#{tag}</Badge>
+          ))}
+          {d.tags.length > 3 && <Badge variant="outline" className="font-normal text-muted-foreground">+{d.tags.length - 3}</Badge>}
           {d.builtIn && (
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 font-normal">
               {lang === "fa" ? "داشبورد داخلی" : lang === "ar" ? "لوحة مدمجة" : "Built-in"}
@@ -349,7 +354,8 @@ const Dashboard = () => {
       list = list.filter((d) =>
         d.name.toLowerCase().includes(s) ||
         dashboardDescription(d, lang).toLowerCase().includes(s) ||
-        d.category?.toLowerCase().includes(s)
+        d.category?.toLowerCase().includes(s) ||
+        d.tags.some((tag) => tag.toLowerCase().includes(s))
       );
     }
     if (sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));

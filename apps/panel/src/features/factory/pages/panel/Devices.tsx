@@ -1,4 +1,5 @@
 import { FIRST_DATA_NOTE } from "@/features/factory/lib/autoDashboard";
+import { DeviceImportDialog } from "@/features/factory/components/panel/DeviceImportDialog";
 import { csvCell } from "@/shared/lib/csv";
 import { useState, useEffect, Fragment as FragmentWithKey } from "react";
 import { formatDate } from "@/shared/lib/formatDate";
@@ -175,6 +176,7 @@ const ExpandField = ({ label, value, mono }: { label: string; value: string; mon
 
 const Devices = () => {
   const { t, isRTL, language, formatNumber } = useLanguage();
+  const [importOpen, setImportOpen] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
   const lp = (p: string) => localizedPath(p, language);
@@ -605,13 +607,13 @@ const Devices = () => {
                             <Plus className="h-4 w-4 me-2" />
                             {t('addNewDevice')}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => { try { (document.getElementById('device-import-input') as HTMLInputElement | null)?.click(); } catch {} }}>
+                          <DropdownMenuItem onClick={() => setImportOpen(true)}>
                             <Upload className="h-4 w-4 me-2" />
                             {t('importDevice')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
-                      <input id="device-import-input" type="file" accept=".csv,.json,.xlsx" className="hidden" onChange={() => { toast({ title: t('comingSoon') }); }} />
+                      <DeviceImportDialog open={importOpen} onOpenChange={setImportOpen} />
                     </>
                   }
                 />
