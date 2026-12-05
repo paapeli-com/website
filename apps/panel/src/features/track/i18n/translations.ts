@@ -156,7 +156,7 @@ const en = {
   delivered: "Delivered",
 
   // safe zones
-  safeZonesDesc: "Draw a safe zone for a tracker and get an alert whenever it enters or leaves.",
+  safeZonesDesc: "Draw a safe zone for a tracker and get an alert when it leaves.",
   addZone: "Add zone",
   zoneCircle: "Circle",
   zoneRectangle: "Rectangle",
@@ -374,7 +374,7 @@ const fa: Record<TranslationKey, string> = {
   noCommandsYet: "هنوز فرمانی ارسال نشده است.",
   delivered: "تحویل شد",
 
-  safeZonesDesc: "برای هر ردیاب یک منطقهٔ امن رسم کنید و هنگام ورود یا خروج آن هشدار بگیرید.",
+  safeZonesDesc: "برای هر ردیاب یک منطقهٔ امن رسم کنید تا با خروج ردیاب از آن هشدار بگیرید.",
   addZone: "افزودن منطقه",
   zoneCircle: "دایره",
   zoneRectangle: "مستطیل",
@@ -588,7 +588,7 @@ const ar: Record<TranslationKey, string> = {
   noCommandsYet: "لم يُرسَل أي أمر بعد.",
   delivered: "تم التسليم",
 
-  safeZonesDesc: "ارسم منطقة آمنة لكل جهاز تتبع وتلقَّ تنبيهًا عند دخوله إليها أو خروجه منها.",
+  safeZonesDesc: "ارسم منطقة آمنة لكل جهاز تتبع وتلقَّ تنبيهًا عند خروجه منها.",
   addZone: "إضافة منطقة",
   zoneCircle: "دائرة",
   zoneRectangle: "مستطيل",

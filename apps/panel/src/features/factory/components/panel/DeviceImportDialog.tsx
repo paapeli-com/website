@@ -151,7 +151,7 @@ type Checked = { line: number; name: string; typeLabel: string; locationLabel: s
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s*[>/]\s*/g, " > ").replace(/\s+/g, " ");
 
 export function DeviceImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { language, isRTL } = useLanguage();
+  const { language, isRTL, t } = useLanguage();
   const lang = ((language as Lang) in T.title ? language : "en") as Lang;
   const tt = (k: keyof typeof T, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce((s, [k2, v]) => s.split(`{${k2}}`).join(String(v)), T[k][lang]);
@@ -324,7 +324,7 @@ export function DeviceImportDialog({ open, onOpenChange }: { open: boolean; onOp
                           <td className={cn(td, "text-muted-foreground")}>{c.line}</td>
                           <td className={td} dir="auto">{c.name}</td>
                           <td className={td} dir="auto">{c.typeLabel}</td>
-                          <td className={cn(td, "max-w-[14rem] truncate")} dir="auto" title={c.locationLabel}>{c.locationLabel}</td>
+                          <td className={cn(td, "max-w-[14rem] truncate")} dir="auto" title={c.locationLabel}>{c.locationLabel.replace(ROOT_LOCATION_NAME, t("rootLocationName"))}</td>
                           <td className={td}>
                             {c.error
                               ? <span className="inline-flex items-center gap-1 text-destructive"><XCircle className="h-3.5 w-3.5 shrink-0" />{c.error}</span>

@@ -155,7 +155,6 @@ export default function Alerts() {
                 </div>
                 <span dir="auto" className="truncate text-sm text-muted-foreground">
                   {a.deviceName || t("unknownDevice")}
-                  {a.assetName ? ` · ${a.assetName}` : ""}
                 </span>
                 <span>
                   <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", m.tone)}>
