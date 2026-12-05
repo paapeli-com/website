@@ -16797,10 +16797,7 @@
           "float": {
             "type": "boolean"
           },
-          "integralNumber": {
-            "type": "boolean"
-          },
-          "floatingPointNumber": {
+          "string": {
             "type": "boolean"
           },
           "valueNode": {
@@ -16810,15 +16807,6 @@
             "type": "boolean"
           },
           "missingNode": {
-            "type": "boolean"
-          },
-          "pojo": {
-            "type": "boolean"
-          },
-          "short": {
-            "type": "boolean"
-          },
-          "int": {
             "type": "boolean"
           },
           "nodeType": {
@@ -16835,7 +16823,19 @@
               "STRING"
             ]
           },
-          "string": {
+          "integralNumber": {
+            "type": "boolean"
+          },
+          "floatingPointNumber": {
+            "type": "boolean"
+          },
+          "pojo": {
+            "type": "boolean"
+          },
+          "short": {
+            "type": "boolean"
+          },
+          "int": {
             "type": "boolean"
           },
           "long": {
@@ -17579,6 +17579,18 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "origin": {
+            "type": "string",
+            "description": "USER: made by a person. AUTO: the Devices overview Paapeli builds by itself; it stays AUTO after a person edits it, and is not counted as a dashboard they built.",
+            "enum": [
+              "USER",
+              "AUTO"
+            ]
+          },
+          "autoUpdating": {
+            "type": "boolean",
+            "description": "AUTO only: whether new devices are still added to it. False once a person edits it."
           }
         }
       },
@@ -20314,7 +20326,8 @@
               "ALARM_RAISED",
               "OTA_DEPLOYMENT_COMPLETED",
               "OTA_DEPLOYMENT_FAILED",
-              "SMS_DAILY_LIMIT_REACHED"
+              "SMS_DAILY_LIMIT_REACHED",
+              "DEVICE_FIRST_DATA"
             ]
           },
           "title": {
