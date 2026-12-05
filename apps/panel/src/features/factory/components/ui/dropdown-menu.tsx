@@ -1,4 +1,5 @@
 import * as React from "react";
+import { portalContainer } from "@/shared/lib/portalContainer";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
@@ -59,7 +60,7 @@ const DropdownMenuContent = React.forwardRef<
 >(({ className, sideOffset = 4, style, ...props }, ref) => {
   const { isRTL } = useLanguage();
   return (
-    <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPrimitive.Portal container={portalContainer()}>
       <DropdownMenuPrimitive.Content
         ref={ref}
         sideOffset={sideOffset}

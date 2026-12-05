@@ -1,4 +1,5 @@
 import * as React from "react";
+import { portalContainer } from "@/shared/lib/portalContainer";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
@@ -31,7 +32,7 @@ const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
-  <DialogPortal>
+  <DialogPortal container={portalContainer()}>
     <DialogOverlay />
     {/* Opened outside the page, so it carries the panel's type scale itself. */}
     <DialogPrimitive.Content

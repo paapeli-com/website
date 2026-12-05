@@ -1,4 +1,5 @@
 import * as React from "react";
+import { portalContainer } from "@/shared/lib/portalContainer";
 import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
@@ -56,7 +57,7 @@ const ContextMenuContent = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>
 >(({ className, ...props }, ref) => (
-  <ContextMenuPrimitive.Portal>
+  <ContextMenuPrimitive.Portal container={portalContainer()}>
     <ContextMenuPrimitive.Content
       ref={ref}
       className={cn(

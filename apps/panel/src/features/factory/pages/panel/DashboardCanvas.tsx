@@ -556,12 +556,12 @@ const DashboardCanvas = () => {
   };
 
   const emptyState = (
-    <div className="flex items-center justify-center p-4 py-16">
+    <div data-uniform-type className="flex items-center justify-center p-4 py-16">
       <div className="flex max-w-sm flex-col items-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-10 text-center">
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <LayoutGrid className="h-7 w-7 text-primary" />
         </div>
-        <h2 className="text-lg font-semibold text-foreground">{tt("createFirst")}</h2>
+        <h2 className="text-base font-semibold text-foreground">{tt("createFirst")}</h2>
         <p className="mt-1 mb-5 text-sm text-muted-foreground">{tt("noWidgets")}</p>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -580,7 +580,7 @@ const DashboardCanvas = () => {
   const body = (
     <>
       {/* Header */}
-      <div className={`${toolbarCollapsed ? "mb-4" : ""} ${fullscreen ? "px-4 pt-3" : ""}`}>
+      <div data-uniform-type className={`${toolbarCollapsed ? "mb-4" : ""} ${fullscreen ? "px-4 pt-3" : ""}`}>
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             {!fullscreen && (
@@ -597,7 +597,7 @@ const DashboardCanvas = () => {
               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => go("/dashboard")} aria-label={tt("back")}>
                 <ArrowLeft className={`h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
               </Button>
-              <h1 className="text-xl lg:text-2xl font-bold text-foreground truncate">{dashboardName(record, language)}</h1>
+              <h1 className="text-xl font-bold text-foreground truncate">{dashboardName(record, language)}</h1>
               {dirty && <Badge variant="secondary" className="font-normal bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border-0">{tt("unsaved")}</Badge>}
             </div>
           </div>
@@ -616,7 +616,7 @@ const DashboardCanvas = () => {
 
       {/* Toolbar */}
       {!toolbarCollapsed && (
-        <div data-print-hide className={`sticky top-0 z-[35] mb-3 py-3 border-b border-border bg-background/95 backdrop-blur ${fullscreen ? "px-4" : "-mx-4 px-4 lg:-mx-6 lg:px-6"}`}>
+        <div data-print-hide data-uniform-type className={`sticky top-0 z-[35] mb-3 py-3 border-b border-border bg-background/95 backdrop-blur ${fullscreen ? "px-4" : "-mx-4 px-4 lg:-mx-6 lg:px-6"}`}>
           <div className="flex items-center gap-2 flex-wrap">
             <Select
               value={rangeValue}

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { portalContainer } from "@/shared/lib/portalContainer";
 import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "@/shared/lib/utils";
@@ -26,7 +27,7 @@ const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
-  <DrawerPortal>
+  <DrawerPortal container={portalContainer()}>
     <DrawerOverlay />
     <DrawerPrimitive.Content
       ref={ref}

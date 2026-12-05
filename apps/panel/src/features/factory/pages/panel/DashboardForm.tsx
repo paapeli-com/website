@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { UniformPage } from "@/features/factory/components/UniformPage";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -46,7 +47,7 @@ import {
   BreadcrumbSeparator,
 } from "@/features/factory/components/ui/breadcrumb";
 import { HomeCrumb } from "@/shell/HomeCrumb";
-import { ChevronUp, UploadCloud, X, Info, Loader2, Plus } from "lucide-react";
+import { ChevronUp, X, Info, Loader2, Plus } from "lucide-react";
 import { isBuiltInDashboardId } from "@/features/factory/hooks/useDashboards";
 import { useAssetLocations } from "@/features/factory/hooks/useAssetLocations";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
@@ -175,16 +176,16 @@ const useDebounced = <T,>(value: T, ms: number) => {
 };
 
 const SectionHeader = ({ title, optional, optionalLabel, open }: { title: string; optional?: boolean; optionalLabel: string; open: boolean }) => (
-  <CollapsibleTrigger className="w-full flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors">
+  <CollapsibleTrigger className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/30 transition-colors">
     <div className="flex items-center gap-2">
-      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
     </div>
-    <ChevronUp className={`h-5 w-5 text-muted-foreground transition-transform ${open ? "" : "rotate-180"}`} />
+    <ChevronUp className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "" : "rotate-180"}`} />
   </CollapsibleTrigger>
 );
 
 const FieldLabel = ({ children, required, hint, optionalLabel }: { children: React.ReactNode; required?: boolean; hint?: boolean; optionalLabel: string }) => (
-  <Label className="text-sm font-medium text-foreground inline-flex items-center gap-1.5 mb-2">
+  <Label className="text-xs font-medium text-foreground inline-flex items-center gap-1.5 mb-1.5">
     {children}
     {required && <span className="text-destructive">*</span>}
     {hint && <Info className="h-3.5 w-3.5 text-muted-foreground" />}
@@ -322,7 +323,6 @@ const DashboardForm = () => {
   const [openBasic, setOpenBasic] = useState(true);
   const [openAccess, setOpenAccess] = useState(true);
   const [openAdvanced, setOpenAdvanced] = useState(true);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   /* Fill the form once per loaded record version, so a refetch after a 409
      brings in the other person's changes. */
@@ -358,16 +358,6 @@ const DashboardForm = () => {
     }));
   }, [grantsQuery.data]);
 
-  const handleImage = (file: File) => {
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error(tt("imageTooLarge"));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (e) => setForm((f) => ({ ...f, coverImage: e.target?.result as string }));
-    reader.readAsDataURL(file);
-  };
-
   const addTag = (raw: string) => {
     const t = raw.trim();
     if (!t) return;
@@ -380,7 +370,8 @@ const DashboardForm = () => {
     const name = newCategory?.trim();
     if (!name || !workspaceId) return;
     try {
-      const created = await createCategory.mutateAsync({ workspaceId, productKey: currentProductKey(), name });
+      // sortOrder is required by the gateway (a 400 without it); new ones go last.
+      const created = await createCategory.mutateAsync({ workspaceId, productKey: currentProductKey(), name, sortOrder: categories.length });
       setForm((f) => ({ ...f, categoryId: created.id }));
       setNewCategory(null);
       toast.success(tt("categoryCreated"));
@@ -395,10 +386,8 @@ const DashboardForm = () => {
     description: form.description.trim() || null,
     categoryId: form.categoryId === NONE ? null : form.categoryId,
     assetId: form.assetId === NONE ? null : form.assetId,
-    /* An uploaded image is only held in the page as a data: URL, which the
-       gateway can't take (coverImageUri is a URI of at most 2048 chars).
-       TODO(backend): upload the file and send the URI it returns. Until then
-       only a URI that was already stored is sent back. */
+    /* The cover field is hidden until the gateway can take an upload. A
+       cover URI the dashboard already has is kept, not wiped, on save. */
     coverImageUri: /^https?:\/\//.test(form.coverImage) ? form.coverImage : null,
     visibility: form.visibility,
     definition,
@@ -495,7 +484,7 @@ const DashboardForm = () => {
   }
 
   return (
-    <>
+    <UniformPage>
       <Breadcrumb className="mb-3">
         <BreadcrumbList>
           <HomeCrumb />
@@ -510,7 +499,7 @@ const DashboardForm = () => {
       </Breadcrumb>
 
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-foreground">{isEdit ? tt("editDashboard") : tt("createNewDashboard")}</h1>
+        <h1 className="text-xl font-bold text-foreground">{isEdit ? tt("editDashboard") : tt("createNewDashboard")}</h1>
         <p className="text-sm text-muted-foreground mt-1">{tt("pageSubtitle")}</p>
       </div>
 
@@ -520,8 +509,8 @@ const DashboardForm = () => {
           <Collapsible open={openBasic} onOpenChange={setOpenBasic}>
             <SectionHeader title={tt("basicInfo")} optionalLabel={optionalLabel} open={openBasic} />
             <CollapsibleContent>
-              <div className="px-5 pb-5 pt-1 border-t border-border">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+              <div className="px-4 pb-4 pt-0 border-t border-border">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
                     <FieldLabel required hint optionalLabel={optionalLabel}>{tt("dashboardName")}</FieldLabel>
                     <Input
@@ -543,7 +532,7 @@ const DashboardForm = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
                     <FieldLabel hint optionalLabel={optionalLabel}>{tt("category")}</FieldLabel>
                     {newCategory === null ? (
@@ -598,40 +587,6 @@ const DashboardForm = () => {
                     </Select>
                   </div>
 
-                  <div>
-                    <FieldLabel hint optionalLabel={optionalLabel}>{tt("coverImage")}</FieldLabel>
-                    <input
-                      ref={fileRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      hidden
-                      onChange={(e) => e.target.files?.[0] && handleImage(e.target.files[0])}
-                    />
-                    {form.coverImage ? (
-                      <div className="relative border border-border rounded-md overflow-hidden h-[88px]">
-                        <img src={form.coverImage} alt="cover" className="w-full h-full object-cover" />
-                        <button
-                          onClick={() => setForm({ ...form, coverImage: "" })}
-                          className="absolute top-1 right-1 bg-background/90 hover:bg-background rounded-full p-1 border border-border"
-                          aria-label={tt("removeImage")}
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => fileRef.current?.click()}
-                        className="w-full h-[88px] border-2 border-dashed border-border rounded-md flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-primary hover:text-primary transition-colors"
-                      >
-                        <div className="flex items-center gap-1.5 text-sm font-medium">
-                          <UploadCloud className="h-4 w-4" />
-                          {tt("uploadImage")}
-                        </div>
-                        <span className="text-xs">{tt("imageHint")}</span>
-                      </button>
-                    )}
-                  </div>
                 </div>
               </div>
             </CollapsibleContent>
@@ -643,8 +598,8 @@ const DashboardForm = () => {
           <Collapsible open={openAccess} onOpenChange={setOpenAccess}>
             <SectionHeader title={tt("accessVisibility")} optionalLabel={optionalLabel} open={openAccess} />
             <CollapsibleContent>
-              <div className="px-5 pb-5 pt-1 border-t border-border">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+              <div className="px-4 pb-4 pt-0 border-t border-border">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
                     <FieldLabel hint optionalLabel={optionalLabel}>{tt("whoCanAccess")}</FieldLabel>
                     <Select value={form.visibility} onValueChange={(v: DashboardVisibility) => setForm({ ...form, visibility: v })}>
@@ -675,8 +630,8 @@ const DashboardForm = () => {
           <Collapsible open={openAdvanced} onOpenChange={setOpenAdvanced}>
             <SectionHeader title={tt("advancedOptions")} optional optionalLabel={optionalLabel} open={openAdvanced} />
             <CollapsibleContent>
-              <div className="px-5 pb-5 pt-1 border-t border-border">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
+              <div className="px-4 pb-4 pt-0 border-t border-border">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                   <div>
                     <FieldLabel hint optionalLabel={optionalLabel}>{tt("refreshInterval")}</FieldLabel>
                     <Select
@@ -727,7 +682,7 @@ const DashboardForm = () => {
                   </div>
                 </div>
 
-                <div className="mt-5">
+                <div className="mt-4">
                   <FieldLabel hint optionalLabel={optionalLabel}>{tt("tags")}</FieldLabel>
                   <div className="border border-border rounded-md px-3 py-2 flex flex-wrap items-center gap-1.5 min-h-[42px] focus-within:ring-2 focus-within:ring-ring/30">
                     {form.tags.map((tag) => (
@@ -770,7 +725,7 @@ const DashboardForm = () => {
           </Button>
         </div>
       </div>
-    </>
+    </UniformPage>
   );
 };
 

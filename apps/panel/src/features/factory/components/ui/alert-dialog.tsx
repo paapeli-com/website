@@ -1,4 +1,5 @@
 import * as React from "react";
+import { portalContainer } from "@/shared/lib/portalContainer";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "@/shared/lib/utils";
@@ -32,7 +33,7 @@ const AlertDialogContent = React.forwardRef<
     container?: HTMLElement | null;
   }
 >(({ className, container, ...props }, ref) => (
-  <AlertDialogPortal container={container}>
+  <AlertDialogPortal container={container ?? portalContainer()}>
     <AlertDialogOverlay />
     {/* Opened outside the page, so it carries the panel's type scale itself. */}
     <AlertDialogPrimitive.Content

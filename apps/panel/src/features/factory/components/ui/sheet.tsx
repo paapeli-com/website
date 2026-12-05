@@ -1,4 +1,5 @@
 import * as SheetPrimitive from "@radix-ui/react-dialog";
+import { portalContainer } from "@/shared/lib/portalContainer";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import * as React from "react";
@@ -59,7 +60,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
       side ??
       (typeof document !== "undefined" && document.documentElement.dir === "rtl" ? "left" : "right");
     return (
-      <SheetPortal>
+      <SheetPortal container={portalContainer()}>
         <SheetOverlay />
         <SheetPrimitive.Content ref={ref} data-uniform-type className={cn(sheetVariants({ side: resolvedSide }), className)} {...props}>
           {children}
