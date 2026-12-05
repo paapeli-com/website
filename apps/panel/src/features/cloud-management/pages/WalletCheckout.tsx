@@ -6,7 +6,7 @@ import { topUps, type TopUpAmounts, type UserWorkspace } from "@paapeli/api/work
 import { getCurrentUserId } from "@paapeli/brand/session";
 import { localizeDigits, useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useShellT } from "@/shared/i18n/shell";
-import { STAGING_WALLET_CHECKOUT, WALLET_PROVIDER_LABEL } from "@/shared/config";
+import { LIVE_WALLET_CHECKOUT, WALLET_PROVIDER_LABEL } from "@/shared/config";
 import { apiProblem } from "@/shared/lib/apiError";
 import { currencyName } from "@/shared/lib/billingCurrency";
 import { useWorkspaceSelection } from "../contexts/WorkspaceContext";
@@ -91,7 +91,7 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
       const path = `/CloudManagement/wallet/${id}/payments/${payment.paymentId}`;
       if (payment.checkout) {
         const target = new URL(payment.checkout.action);
-        const validTarget = STAGING_WALLET_CHECKOUT
+        const validTarget = LIVE_WALLET_CHECKOUT
           ? target.href === "https://ikc.shaparak.ir/iuiv3/IPG/Index/"
           : target.protocol === "https:" && ["127.0.0.1", "[::1]"].includes(target.hostname);
         if (!validTarget) throw new Error("Unexpected payment provider");

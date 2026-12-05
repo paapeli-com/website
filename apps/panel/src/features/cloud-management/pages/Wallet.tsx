@@ -7,7 +7,7 @@ import { Button, Card, PageHeader, Table } from "../ui";
 import { useShellT } from "@/shared/i18n/shell";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { apiProblem } from "@/shared/lib/apiError";
-import { currencyName } from "@/shared/lib/billingCurrency";
+import { currencyName, formatWalletBalance } from "@/shared/lib/billingCurrency";
 import { WALLET_CHECKOUT } from "@/shared/config";
 import { WalletCheckout } from "./WalletCheckout";
 
@@ -52,7 +52,9 @@ export default function Wallet() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold">{t("Available balance")}</h2>
-          <p className="mt-2 text-xl font-semibold">{t("Balance unavailable")}</p>
+          <p className="mt-2 text-xl font-semibold">{account.data?.balanceRials != null
+            ? <bdi>{formatWalletBalance(account.data.balanceRials, language)}</bdi>
+            : t("Balance unavailable")}</p>
         </div>
         <span className="rounded-xl bg-primary/10 p-3 text-primary"><Coins aria-hidden="true" /></span>
       </div>

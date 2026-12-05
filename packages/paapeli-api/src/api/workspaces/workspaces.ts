@@ -101,7 +101,7 @@ export interface WorkspaceMember {
 
 export const workspacesService = {
     async readBillingAccount(workspaceId: string, signal: AbortSignal) {
-        const { data } = await napiHttpHandler.get<{ workspaceId: string; userId: string; role: WorkspaceRole }>(
+        const { data } = await napiHttpHandler.get<{ workspaceId: string; userId: string; role: WorkspaceRole; balanceRials?: string }>(
             `/api/billing/v1/workspaces/${encodeURIComponent(workspaceId)}/account`, undefined, { signal },
         );
         return data;
