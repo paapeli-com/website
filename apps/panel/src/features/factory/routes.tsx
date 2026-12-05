@@ -22,8 +22,6 @@ import PanelHome from "./pages/panel/PanelHome";
 import Dashboard from "./pages/panel/Dashboard";
 import DashboardForm from "./pages/panel/DashboardForm";
 import DashboardTemplates from "./pages/panel/DashboardTemplates";
-import ManagersDashboard from "./pages/panel/ManagersDashboard";
-import ExecutiveDashboard from "./pages/panel/ExecutiveDashboard";
 import DashboardCanvas from "./pages/panel/DashboardCanvas";
 import Devices from "./pages/panel/Devices";
 import DeviceForm from "./pages/panel/DeviceForm";
@@ -75,6 +73,10 @@ import WorkOrderDetails from "./pages/panel/WorkOrderDetails";
    `relative="path"` + ".." drops exactly one URL segment, so "/home" → the
    solution root and "/fa/home" → "/fa". An absolute "/" would instead resolve
    against the whole app root, and would drop the language too. */
+const DashboardsRedirect = () => {
+  const { language } = useLanguage();
+  return <Navigate to={localizedPath("/dashboard", language)} replace />;
+};
 const AlarmsRedirect = () => {
   const { language } = useLanguage();
   return <Navigate to={localizedPath("/alarms", language)} replace />;
@@ -190,10 +192,10 @@ export default function FactoryRoutes() {
                      <Route path="/:lang/dashboard/new" element={<ProtectedRoute><DashboardForm /></ProtectedRoute>} />
                      <Route path="/dashboard/templates" element={<ProtectedRoute><DashboardTemplates /></ProtectedRoute>} />
                      <Route path="/:lang/dashboard/templates" element={<ProtectedRoute><DashboardTemplates /></ProtectedRoute>} />
-                     <Route path="/dashboard/ai-managers" element={<ProtectedRoute><ManagersDashboard /></ProtectedRoute>} />
-                     <Route path="/:lang/dashboard/ai-managers" element={<ProtectedRoute><ManagersDashboard /></ProtectedRoute>} />
-                     <Route path="/dashboard/ai-executive" element={<ProtectedRoute><ExecutiveDashboard /></ProtectedRoute>} />
-                     <Route path="/:lang/dashboard/ai-executive" element={<ProtectedRoute><ExecutiveDashboard /></ProtectedRoute>} />
+                     <Route path="/dashboard/ai-managers" element={<DashboardsRedirect />} />
+                     <Route path="/:lang/dashboard/ai-managers" element={<DashboardsRedirect />} />
+                     <Route path="/dashboard/ai-executive" element={<DashboardsRedirect />} />
+                     <Route path="/:lang/dashboard/ai-executive" element={<DashboardsRedirect />} />
                       <Route path="/dashboard/:id/edit" element={<ProtectedRoute><DashboardForm /></ProtectedRoute>} />
                       <Route path="/:lang/dashboard/:id/edit" element={<ProtectedRoute><DashboardForm /></ProtectedRoute>} />
                       <Route path="/dashboard/:id" element={<ProtectedRoute><DashboardCanvas /></ProtectedRoute>} />

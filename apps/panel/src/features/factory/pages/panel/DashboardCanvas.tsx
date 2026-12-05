@@ -17,7 +17,7 @@ import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey } from "@/features/factory/lib/product";
 import { useDevices } from "@/features/factory/hooks/useDevices";
 import { useIsMobile } from "@/features/factory/hooks/use-mobile";
-import { AI_EXECUTIVE_DASHBOARD_ID, AI_MANAGERS_DASHBOARD_ID } from "@/features/factory/hooks/useDashboards";
+import { isBuiltInDashboardId } from "@/features/factory/hooks/useDashboards";
 import {
   DEFAULT_DASHBOARD_SETTINGS,
   REFRESH_OPTIONS,
@@ -219,10 +219,9 @@ const DashboardCanvas = () => {
   const workspaceId = useWorkspaceId() ?? "";
   const isMobile = useIsMobile();
 
-  /* The built-ins have their own routes; an old link to /dashboard/<built-in id> lands there. */
+  /* An old link to a removed built-in dashboard lands on the list. */
   useEffect(() => {
-    if (dashboardId === AI_MANAGERS_DASHBOARD_ID) navigate(lp("/dashboard/ai-managers"), { replace: true });
-    if (dashboardId === AI_EXECUTIVE_DASHBOARD_ID) navigate(lp("/dashboard/ai-executive"), { replace: true });
+    if (isBuiltInDashboardId(dashboardId)) navigate(lp("/dashboard"), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dashboardId]);
 
