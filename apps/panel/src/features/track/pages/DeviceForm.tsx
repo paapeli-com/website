@@ -98,6 +98,9 @@ export default function DeviceForm() {
   const workspaceId = useActiveWorkspaceId();
 
   const [name, setName] = useState("");
+  /* MQTT: the tracker signs in with credentials made here. GT06: it speaks its
+     own protocol to the Paapeli tracker gateway, which knows it by its IMEI. */
+  const [connection, setConnection] = useState<"mqtt" | "gt06">("mqtt");
   const [imei, setImei] = useState("");
   const [description, setDescription] = useState("");
   const [icon, setIcon] = useState<TrackerIconKey | null>(null);
@@ -130,6 +133,7 @@ export default function DeviceForm() {
     setCreated(null);
     setName("");
     setImei("");
+    setConnection("mqtt");
     setDescription("");
     setIcon(null);
     setClientId(randomToken());
@@ -140,7 +144,7 @@ export default function DeviceForm() {
   const handleCreate = async () => {
     if (busy) return;
     if (!name.trim()) return void toast.error(t("deviceNameRequired"));
-    if (!IMEI_PATTERN.test(imei)) return void toast.error(t("imeiInvalid"));
+    if (connection === "gt06" ? !IMEI_PATTERN.test(imei) : imei !== "" && !IMEI_PATTERN.test(imei)) return void toast.error(t("imeiInvalid"));
     if (!icon) return void toast.error(t("iconRequired"));
     if (!workspaceId) return void toast.error(t("noWorkspaceSelected"));
 
@@ -161,7 +165,7 @@ export default function DeviceForm() {
         // The API has no icon field; the label carries it (see lib/trackerIcons).
         label: icon,
         // The backend doesn't accept imei yet; sent now so it lands once it does.
-        imei,
+        ...(imei ? { imei } : {}),
         type: deviceType || FALLBACK_DEVICE_TYPE,
         // Optional; left out when empty rather than sent as "".
         ...(description.trim() ? { description: description.trim() } : {}),
@@ -171,7 +175,7 @@ export default function DeviceForm() {
       });
 
       // Snapshot what was sent: the password can't be read back later.
-      setCreated({ id: device.id, name: device.name, imei, clientId, username, password });
+      setCreated({ id: device.id, name: device.name, imei, clientId, username, password, connection });
     } catch (error) {
       toast.error(apiErrorMessage(error, t("failedToAddDevice")));
     } finally {
@@ -194,6 +198,31 @@ export default function DeviceForm() {
       <Card className="mb-4">
         <CardHeader><CardTitle>{t("info")}</CardTitle></CardHeader>
         <CardContent className="space-y-4 pt-0">
+          <div className="min-w-0">
+            <label id="tracker-connection-label" className="mb-1.5 block text-sm font-medium">{t("connectionType")}</label>
+            <div role="radiogroup" aria-labelledby="tracker-connection-label" className="grid grid-cols-2 gap-2">
+              {(["mqtt", "gt06"] as const).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  role="radio"
+                  aria-checked={connection === kind}
+                  onClick={() => setConnection(kind)}
+                  className={cn(
+                    "rounded-xl border px-3 py-2.5 text-start transition-colors",
+                    connection === kind ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted",
+                  )}
+                >
+                  <span className={cn("block text-sm font-medium", connection === kind ? "text-primary" : "text-foreground")}>
+                    {t(kind === "mqtt" ? "connectionMqtt" : "connectionGt06")}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {t(kind === "mqtt" ? "connectionMqttHint" : "connectionGt06Hint")}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="min-w-0">
             <label className="mb-1.5 block text-sm font-medium">{t("deviceType")}</label>
             <Select value={deviceType} onValueChange={setDeviceType} disabled={!deviceTypeOptions.length}>
@@ -247,8 +276,8 @@ export default function DeviceForm() {
             dir="auto"
           />
           <Field
-            label={t("imei")}
-            hint={t("imeiHint")}
+            label={connection === "gt06" ? t("imei") : `${t("imei")} (${t("optional")})`}
+            hint={t(connection === "gt06" ? "imeiHint" : "imeiHintOptional")}
             value={imei}
             onChange={(v) => setImei(v.replace(/\D/g, "").slice(0, 15))}
             placeholder="861971080061526"
@@ -275,7 +304,7 @@ export default function DeviceForm() {
       </Card>
 
       <div className="flex gap-2">
-        <Button onClick={handleCreate} disabled={busy || deviceTypesLoading || !icon || !name.trim() || !IMEI_PATTERN.test(imei)} className={cn(busy && "opacity-70")}>
+        <Button onClick={handleCreate} disabled={busy || deviceTypesLoading || !icon || !name.trim() || (connection === "gt06" ? !IMEI_PATTERN.test(imei) : imei !== "" && !IMEI_PATTERN.test(imei))} className={cn(busy && "opacity-70")}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : null}
           {busy ? t("creating") : t("create")}
         </Button>

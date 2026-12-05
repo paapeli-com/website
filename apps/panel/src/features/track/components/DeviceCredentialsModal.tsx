@@ -7,8 +7,8 @@ import { Button } from "@/features/track/components/ui/button";
 /* Shown once, right after a tracker is registered — modelled on Smart
  * Factory's credentials dialog (features/factory/pages/panel/Devices.tsx).
  *
- * Trackers always use MQTT_BASIC, so this is the MQTT-only slice of that
- * dialog. The password can't be read back from the API afterwards, which is
+ * An MQTT tracker gets the MQTT slice of that dialog. A GT06 tracker signs in
+ * to the Paapeli tracker gateway by its IMEI, so it gets that instead. The password can't be read back from the API afterwards, which is
  * why the dialog only closes through its buttons, never on a backdrop tap. */
 
 export type CreatedDevice = {
@@ -18,6 +18,7 @@ export type CreatedDevice = {
   clientId: string;
   username: string;
   password: string;
+  connection?: "mqtt" | "gt06";
 };
 
 const MQTT_HOST = "mqtt.paapeli.com";
@@ -58,12 +59,15 @@ export function DeviceCredentialsModal({
     `topic       = "${TELEMETRY_TOPIC}";`,
   ].join("\n");
 
+  const gt06 = device.connection === "gt06";
   const rows: { field: string; label: string; value: string }[] = [
-    { field: "imei", label: t("imei"), value: device.imei },
+    ...(device.imei ? [{ field: "imei", label: t("imei"), value: device.imei }] : []),
     { field: "deviceId", label: t("deviceId"), value: device.id },
-    { field: "clientId", label: t("clientId"), value: device.clientId },
-    { field: "username", label: t("username"), value: device.username },
-    { field: "password", label: t("password"), value: device.password },
+    ...(gt06 ? [] : [
+      { field: "clientId", label: t("clientId"), value: device.clientId },
+      { field: "username", label: t("username"), value: device.username },
+      { field: "password", label: t("password"), value: device.password },
+    ]),
   ];
 
   const CopyButton = ({ value, field, className }: { value: string; field: string; className?: string }) => (
@@ -86,7 +90,7 @@ export function DeviceCredentialsModal({
       title={t("deviceCreatedSuccessfully")}
       className="max-h-[85vh] max-w-lg overflow-y-auto"
     >
-      <p className="-mt-1 mb-4 text-sm text-muted-foreground">{t("saveCredentialsWarning")}</p>
+      {!gt06 && <p className="-mt-1 mb-4 text-sm text-muted-foreground">{t("saveCredentialsWarning")}</p>}
 
       <div className="space-y-3">
         <div>
@@ -114,6 +118,10 @@ export function DeviceCredentialsModal({
           </div>
         ))}
 
+        {gt06 ? (
+          <p className="rounded-lg bg-muted p-3 text-xs leading-5 text-muted-foreground">{t("gt06Instructions")}</p>
+        ) : (
+        <>
         <div>
           <label className="mb-1 block text-xs font-semibold">{t("sendTelemetryInstructions")}</label>
           <div className="relative">
@@ -130,6 +138,8 @@ export function DeviceCredentialsModal({
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/20">
           <p className="text-xs text-amber-800 dark:text-amber-200">⚠️ {t("credentialsOnceWarning")}</p>
         </div>
+        </>
+        )}
       </div>
 
       <div className="mt-5 flex justify-end gap-2">
