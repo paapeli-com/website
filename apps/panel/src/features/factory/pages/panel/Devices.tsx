@@ -581,9 +581,6 @@ const Devices = () => {
 
             const actionItems: ActionItem[] = [
               { key: 'export', label: t('export'), icon: Download, onSelect: handleExport },
-              { key: 'bulkEdit', label: t('bulkEdit'), icon: Pencil, comingSoon: true },
-              { key: 'bulkAssign', label: t('bulkAssign'), icon: UserPlus, comingSoon: true },
-              { key: 'archive', label: t('archive'), icon: Archive, comingSoon: true },
               { key: 'delete', label: t('delete'), icon: Trash2, destructive: true, onSelect: handleDeleteSelected },
             ];
 
@@ -815,7 +812,6 @@ const Devices = () => {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                                   <ExpandField label={t("deviceId")} value={deviceId || t('noData')} mono={!!deviceId} />
                                   <ExpandField label={t("deviceTypeLabel")} value={meta.deviceType} />
-                                  <ExpandField label={t("gateway")} value={meta.gateway} />
                                   <ExpandField label={t("channels")} value={meta.channels} />
                                 </div>
                                 <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2">

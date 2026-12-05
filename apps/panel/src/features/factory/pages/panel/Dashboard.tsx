@@ -70,6 +70,8 @@ import { AUTO_BADGE, NEW_BADGE } from "@/features/factory/lib/autoDashboard";
 
 type Lang = "en" | "ar" | "fa";
 
+const YOU: Record<Lang, string> = { en: "You", ar: "أنت", fa: "شما" };
+
 const DICT: Record<string, Record<Lang, string>> = {
   dashboards: { en: "Dashboards", ar: "لوحات التحكم", fa: "داشبوردها" },
   pageDesc: { en: "Create and manage dashboards to visualize your industrial data", ar: "إنشاء وإدارة لوحات التحكم لتصور بياناتك الصناعية", fa: "ساخت و مدیریت داشبوردها برای مصورسازی داده‌های صنعتی شما" },
@@ -311,7 +313,7 @@ const DashboardCard = ({ d, compact, selected, onToggleSelect, onOpen, onAction,
       <div className="mt-2 space-y-1 text-xs text-muted-foreground">
         {d.location && <div className="flex items-center gap-1.5 truncate"><MapPin className="h-3 w-3 shrink-0" />{d.location}</div>}
         <div className="flex items-center gap-1.5"><Clock className="h-3 w-3 shrink-0" />{DICT.updated[lang]} {timeAgo(d.updatedAt)}</div>
-        <div className="flex items-center gap-1.5 truncate"><User className="h-3 w-3 shrink-0" />{d.owner}</div>
+        <div className="flex items-center gap-1.5 truncate"><User className="h-3 w-3 shrink-0" />{d.mine ? YOU[lang] : d.owner}</div>
       </div>
     </div>
   </Card>
@@ -340,7 +342,7 @@ const Dashboard = () => {
     let list = items;
     if (filter === "archived") list = list.filter((d) => d.archived);
     else list = list.filter((d) => !d.archived);
-    if (filter === "mine") list = list.filter((d) => d.owner === "You");
+    if (filter === "mine") list = list.filter((d) => d.mine);
     if (filter === "shared") list = list.filter((d) => d.access === "workspace");
     if (search) {
       const s = search.toLowerCase();
@@ -459,9 +461,6 @@ const Dashboard = () => {
               <DropdownMenuItem onClick={() => navigate(lp("/dashboard/new"))}>
                 <Plus className="h-4 w-4 mr-2" />{tt("newDashboard")}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate(lp("/dashboard/templates"))}>
-                <Copy className="h-4 w-4 mr-2" />{tt("createFromTemplate")}
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -486,9 +485,6 @@ const Dashboard = () => {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button onClick={() => navigate(lp("/dashboard/new"))} size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
               <Plus className="h-5 w-5" />{tt("createFirst")}
-            </Button>
-            <Button variant="outline" size="lg" onClick={() => navigate(lp("/dashboard/templates"))}>
-              {tt("loadFromTemplate")}
             </Button>
             {items.some((d) => d.archived) && (
               <Button variant="ghost" size="lg" onClick={() => setFilter("archived")} className="gap-2">
@@ -528,9 +524,6 @@ const Dashboard = () => {
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => navigate(lp("/dashboard/new"))}>
               <Plus className="h-4 w-4 mr-2" />{tt("newDashboard")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate(lp("/dashboard/templates"))}>
-              <Copy className="h-4 w-4 mr-2" />{tt("createFromTemplate")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -749,8 +742,8 @@ const Dashboard = () => {
                         <td className="px-4 py-3"><LocationCell path={d.location} /></td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <div className="h-6 w-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-semibold">{d.owner.charAt(0)}</div>
-                            <span className="text-foreground">{d.owner}</span>
+                            <div className="h-6 w-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-semibold">{(d.mine ? YOU[lang] : d.owner).charAt(0)}</div>
+                            <span className="text-foreground">{d.mine ? YOU[lang] : d.owner}</span>
                           </div>
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">{timeAgo(d.updatedAt)}</td>

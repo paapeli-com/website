@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/shared/lib/toast";
-import { Bell, LayoutGrid, MapPin, Plus, Server, Settings, Wrench, type LucideIcon } from "lucide-react";
+import { Bell, LayoutGrid, MapPin, Plus, Settings, Wrench, type LucideIcon } from "lucide-react";
 import { solutionPath } from "@paapeli/brand/config";
 import { cn } from "@/shared/lib/utils";
 import { menuRowBase, menuRowIdle } from "@/shell/menuRow";
@@ -21,7 +21,6 @@ const factory = (path: string) => `${solutionPath("SmartFactory")}${path}`;
 
 const MAIN_ITEMS: CreateNewItem[] = [
   { title: "Device", subtitle: "Add industrial devices", icon: Settings, path: factory("/devices/new") },
-  { title: "Gateway", subtitle: "Register edge gateways", icon: Server },
   /* Locations are created in the tree on that page (each node's "..." menu),
      not on a dedicated form, so this opens the page itself. */
   { title: "Location", subtitle: "Create regions and production lines", icon: MapPin, path: factory("/locations") },
@@ -29,7 +28,7 @@ const MAIN_ITEMS: CreateNewItem[] = [
 ];
 
 const ADVANCED_ITEMS: CreateNewItem[] = [
-  { title: "Work Order", subtitle: "Create maintenance tasks", icon: Wrench },
+  { title: "Work Order", subtitle: "Create maintenance tasks", icon: Wrench, path: factory("/work-orders/new") },
   { title: "Dashboard", subtitle: "Create operational dashboards", icon: LayoutGrid, path: factory("/dashboard/new") },
 ];
 
@@ -74,7 +73,6 @@ export function CreateNewMenu() {
       navigate(item.path);
       return;
     }
-    // Gateway and Work Order have no page and no endpoint yet.
     toast.info(t(item.title), { description: t("Coming soon.") });
   };
 

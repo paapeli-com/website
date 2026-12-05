@@ -47,6 +47,8 @@ export interface DashboardItem {
   pinned?: boolean;
   archived?: boolean;
   builtIn?: boolean;
+  /** Made by the signed-in user. */
+  mine?: boolean;
   /** The Devices overview Paapeli built by itself. */
   auto?: boolean;
   /** An overview this browser has not opened yet. */
@@ -159,7 +161,8 @@ export const useDashboards = () => {
       coverImage: d.coverImageUri ?? undefined,
       access: d.visibility === "PRIVATE" ? "private" : "workspace",
       tags: [],
-      owner: d.createdByUserId && d.createdByUserId === me ? "You" : memberName.get(d.createdByUserId) || "—",
+      owner: memberName.get(d.createdByUserId) || "—",
+      mine: !!d.createdByUserId && d.createdByUserId === me,
       status: "Published",
       createdAt: toMillis(d.createdAt),
       updatedAt: toMillis(d.updatedAt),

@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Package,
   HardDrive,
-  Router,
   MapPin,
   Bell,
   ClipboardList,
@@ -34,7 +33,6 @@ const items = [
     icon: Package,
     children: [
       { title: "Devices", icon: HardDrive, path: p("/devices") },
-      { title: "Gateways", icon: Router, path: p("/devices/gateways") },
     ],
   },
   { title: "Dashboards", icon: LayoutDashboard, path: p("/dashboard") },

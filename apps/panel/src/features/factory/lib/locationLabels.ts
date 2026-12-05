@@ -1,7 +1,6 @@
 // Maps seed location node ids to translation keys so the tree, breadcrumbs
 // and detail panel show localized names in FA/AR while preserving English.
 
-import { ROOT_LOCATION_NAME } from "@/features/factory/hooks/useAssetLocations";
 
 const NODE_NAME_KEYS: Record<string, string> = {
   // The root is deliberately unmapped, but no longer for the reason this note
@@ -42,15 +41,13 @@ export const localizedNodeName = (
  * on this side. The real name stays on the node, so any request that carries a
  * name still carries the server's.
  *
- * The root's name stays English in every language: it stands in for a
- * server-side name, and a translated root read oddly mid-path next to the
- * untranslated names below it (e.g. "پوشه اصلی > Asset2 > Unit").
+ * The root is said in the reader's language, as the folder every place sits in.
  */
 export const nodeDisplayName = (
   node: { id: string; name: string; type: string },
   t: (k: any) => string,
 ): string =>
-  node.type === "organization" ? ROOT_LOCATION_NAME : localizedNodeName(node.id, node.name, t);
+  node.type === "organization" ? t("rootLocationName") : localizedNodeName(node.id, node.name, t);
 
 /**
  * A node's tags as shown. The server gives the root a fixed "ROOT_LABEL", which

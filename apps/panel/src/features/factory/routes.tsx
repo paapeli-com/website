@@ -21,7 +21,6 @@ import PanelNotFound from "./pages/panel/PanelNotFound";
 import PanelHome from "./pages/panel/PanelHome";
 import Dashboard from "./pages/panel/Dashboard";
 import DashboardForm from "./pages/panel/DashboardForm";
-import DashboardTemplates from "./pages/panel/DashboardTemplates";
 import DashboardCanvas from "./pages/panel/DashboardCanvas";
 import Devices from "./pages/panel/Devices";
 import DeviceForm from "./pages/panel/DeviceForm";
@@ -73,6 +72,14 @@ import WorkOrderDetails from "./pages/panel/WorkOrderDetails";
    `relative="path"` + ".." drops exactly one URL segment, so "/home" → the
    solution root and "/fa/home" → "/fa". An absolute "/" would instead resolve
    against the whole app root, and would drop the language too. */
+/* Gateways are stored only in the browser until the gateway service exists
+   (ThingsBoard gateways with remote connector settings). Their pages stay in
+   the code, out of the menus, and a link to them lands on Devices. */
+const GATEWAYS_ENABLED = false;
+const DevicesRedirect = () => {
+  const { language } = useLanguage();
+  return <Navigate to={localizedPath("/devices", language)} replace />;
+};
 const DashboardsRedirect = () => {
   const { language } = useLanguage();
   return <Navigate to={localizedPath("/dashboard", language)} replace />;
@@ -190,8 +197,8 @@ export default function FactoryRoutes() {
                       <Route path="/:lang/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                      <Route path="/dashboard/new" element={<ProtectedRoute><DashboardForm /></ProtectedRoute>} />
                      <Route path="/:lang/dashboard/new" element={<ProtectedRoute><DashboardForm /></ProtectedRoute>} />
-                     <Route path="/dashboard/templates" element={<ProtectedRoute><DashboardTemplates /></ProtectedRoute>} />
-                     <Route path="/:lang/dashboard/templates" element={<ProtectedRoute><DashboardTemplates /></ProtectedRoute>} />
+                     <Route path="/dashboard/templates" element={<DashboardsRedirect />} />
+                     <Route path="/:lang/dashboard/templates" element={<DashboardsRedirect />} />
                      <Route path="/dashboard/ai-managers" element={<DashboardsRedirect />} />
                      <Route path="/:lang/dashboard/ai-managers" element={<DashboardsRedirect />} />
                      <Route path="/dashboard/ai-executive" element={<DashboardsRedirect />} />
@@ -208,16 +215,16 @@ export default function FactoryRoutes() {
                       <Route path="/:lang/devices/:deviceId" element={<ProtectedRoute><DeviceDetails /></ProtectedRoute>} />
                       <Route path="/devices/group" element={<ProtectedRoute><DeviceGroup /></ProtectedRoute>} />
                       <Route path="/:lang/devices/group" element={<ProtectedRoute><DeviceGroup /></ProtectedRoute>} />
-                      <Route path="/devices/gateways" element={<ProtectedRoute><Gateways /></ProtectedRoute>} />
-                      <Route path="/:lang/devices/gateways" element={<ProtectedRoute><Gateways /></ProtectedRoute>} />
-                      <Route path="/devices/gateways/new" element={<ProtectedRoute><GatewayForm /></ProtectedRoute>} />
-                      <Route path="/:lang/devices/gateways/new" element={<ProtectedRoute><GatewayForm /></ProtectedRoute>} />
-                      <Route path="/devices/gateways/:gatewayId/connectors/new" element={<ProtectedRoute><ConnectorForm /></ProtectedRoute>} />
-                      <Route path="/:lang/devices/gateways/:gatewayId/connectors/new" element={<ProtectedRoute><ConnectorForm /></ProtectedRoute>} />
-                      <Route path="/devices/gateways/:gatewayId/connectors/:connectorId" element={<ProtectedRoute><ConnectorForm /></ProtectedRoute>} />
-                      <Route path="/:lang/devices/gateways/:gatewayId/connectors/:connectorId" element={<ProtectedRoute><ConnectorForm /></ProtectedRoute>} />
-                      <Route path="/devices/gateways/:gatewayId" element={<ProtectedRoute><GatewayDetails /></ProtectedRoute>} />
-                      <Route path="/:lang/devices/gateways/:gatewayId" element={<ProtectedRoute><GatewayDetails /></ProtectedRoute>} />
+                      <Route path="/devices/gateways" element={GATEWAYS_ENABLED ? <ProtectedRoute><Gateways /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/:lang/devices/gateways" element={GATEWAYS_ENABLED ? <ProtectedRoute><Gateways /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/devices/gateways/new" element={GATEWAYS_ENABLED ? <ProtectedRoute><GatewayForm /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/:lang/devices/gateways/new" element={GATEWAYS_ENABLED ? <ProtectedRoute><GatewayForm /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/devices/gateways/:gatewayId/connectors/new" element={GATEWAYS_ENABLED ? <ProtectedRoute><ConnectorForm /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/:lang/devices/gateways/:gatewayId/connectors/new" element={GATEWAYS_ENABLED ? <ProtectedRoute><ConnectorForm /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/devices/gateways/:gatewayId/connectors/:connectorId" element={GATEWAYS_ENABLED ? <ProtectedRoute><ConnectorForm /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/:lang/devices/gateways/:gatewayId/connectors/:connectorId" element={GATEWAYS_ENABLED ? <ProtectedRoute><ConnectorForm /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/devices/gateways/:gatewayId" element={GATEWAYS_ENABLED ? <ProtectedRoute><GatewayDetails /></ProtectedRoute> : <DevicesRedirect />} />
+                      <Route path="/:lang/devices/gateways/:gatewayId" element={GATEWAYS_ENABLED ? <ProtectedRoute><GatewayDetails /></ProtectedRoute> : <DevicesRedirect />} />
                       <Route path="/alarms" element={<ProtectedRoute><Alarms /></ProtectedRoute>} />
                       <Route path="/:lang/alarms" element={<ProtectedRoute><Alarms /></ProtectedRoute>} />
                       <Route path="/alarms/rules/new" element={<ProtectedRoute><AlertRuleForm /></ProtectedRoute>} />

@@ -9,7 +9,6 @@ import {
 import {
   Plus,
   Cpu,
-  Server,
   MapPin,
   Bell,
   FileCode,
@@ -44,12 +43,6 @@ export const QuickCreatePanel = () => {
       title: t("device"),
       description: (t as any)("deviceDesc") || "Add a new sensor, machine, PLC or industrial device.",
       path: lp("/devices/new"),
-    },
-    {
-      icon: Server,
-      title: (t as any)("gateway") || "Gateway",
-      description: (t as any)("gatewayDesc") || "Register an edge gateway and connect devices.",
-      path: lp("/devices/gateways/new"),
     },
     {
       icon: MapPin,

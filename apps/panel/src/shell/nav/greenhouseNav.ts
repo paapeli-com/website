@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   HardDrive,
-  Router,
   Bell,
   ClipboardList,
   Wrench,
@@ -38,7 +37,6 @@ const items = [
     icon: HardDrive,
     children: [
       { title: "Devices", icon: HardDrive, path: p("/devices") },
-      { title: "Gateways", icon: Router, path: p("/devices/gateways") },
     ],
   },
   { title: "Dashboards", icon: LayoutDashboard, path: p("/dashboard") },

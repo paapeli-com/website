@@ -313,7 +313,6 @@ const DeviceDetails = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [firmwareOpen, setFirmwareOpen] = useState(false);
-  const [moveOpen, setMoveOpen] = useState(false);
   const [rawOpen, setRawOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [restartOpen, setRestartOpen] = useState(false);
@@ -477,10 +476,9 @@ const DeviceDetails = () => {
 
 
         {/* Stat strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <StatCard icon={Wifi} label={t("status")} value={statusLabel} tone={status === "online" ? "emerald" : "rose"} />
           <StatCard icon={Clock} label={t("lastUpdate")} value={formatRelativeTime(lastUpdate, t, formatNumber)} tone="blue" />
-          <StatCard icon={Network} label={t("gateway")} value={device.gateway || t("noData")} tone="violet" />
           <StatCard
             icon={Bell}
             label={t("activeAlarms")}
@@ -522,7 +520,6 @@ const DeviceDetails = () => {
                   <InfoRow label={t("deviceId")} value={device.deviceId} />
                   <InfoRow label={t("type")} value={profileLabelT(profile, t)} />
                   <InfoRow label={t("protocol")} value={device.protocol} />
-                  <InfoRow label={t("gateway")} value={device.gateway || "—"} />
                   <InfoRow label={t("location")} value={<LocationCell path={device.location} />} />
                   <InfoRow label={t("created")} value={formatDate(device.createdAt, language)} />
                   {/* Through InfoRow like every other row, rather than a
@@ -739,11 +736,6 @@ const DeviceDetails = () => {
                   </div>
                 } />
                 <InfoRow label={t("location")} value={<LocationCell path={device.location} />} />
-                <InfoRow label={t("gateway")} value={device.gateway || t("noData")} />
-                <div className="flex gap-2 pt-2">
-                  {/* No endpoint moves a device between locations yet. */}
-                  <Button variant="outline" size="sm" disabled><MapPin className="h-4 w-4 me-2" /> {t("moveLocation")}</Button>
-                </div>
               </CardContent>
             </Card>
 
@@ -782,7 +774,6 @@ const DeviceDetails = () => {
         <EditDeviceDialog open={editOpen} onOpenChange={setEditOpen} device={device} />
         <SendCommandDialog open={commandOpen} onOpenChange={setCommandOpen} device={device} />
         <FirmwareDialog open={firmwareOpen} onOpenChange={setFirmwareOpen} />
-        <MoveLocationDialog open={moveOpen} onOpenChange={setMoveOpen} device={device} />
         <RawDataDialog open={rawOpen} onOpenChange={setRawOpen} channels={channels} seed={seed} />
         <AlertDialog open={restartOpen} onOpenChange={setRestartOpen}>
           <AlertDialogContent>
@@ -2331,44 +2322,6 @@ const FirmwareDialog = ({ open, onOpenChange }: any) => {
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
           <Button onClick={start} disabled={progress !== null && progress < 100}>Start Update</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const MoveLocationDialog = ({ open, onOpenChange, device }: any) => {
-  const { t } = useLanguage();
-  const [loc, setLoc] = useState(device.location || "");
-  const { toast } = useToast();
-  const presets = getLocationOptions().map((l) => l.path);
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Move Location</DialogTitle>
-          <DialogDescription>Choose a new location path.</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <Label>Location Path</Label>
-          <Input value={loc} onChange={e => setLoc(e.target.value)} />
-          <div className="flex flex-wrap gap-2">
-            {presets.map(p => (
-              <Button key={p} variant="outline" size="sm" onClick={() => setLoc(p)} className="text-xs">{p}</Button>
-            ))}
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          {/* A device's location is its assetId, and no endpoint reassigns one
-              after creation — PUT /devices carries name/label/description only.
-              Until one exists this cannot be saved, so it says so. */}
-          <Button
-            onClick={() => {
-              toast({ title: t("comingSoon") || "Coming soon" });
-              onOpenChange(false);
-            }}
-          >Move</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
