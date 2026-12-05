@@ -66,6 +66,7 @@ import { useDashboards, useViewMode, dashboardDescription, DashboardItem } from 
 import { apiErrorMessage } from "@/shared/lib/apiError";
 import { toast } from "@/shared/lib/toast";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
+import { AUTO_BADGE, NEW_BADGE } from "@/features/factory/lib/autoDashboard";
 
 type Lang = "en" | "ar" | "fa";
 
@@ -287,6 +288,8 @@ const DashboardCard = ({ d, compact, selected, onToggleSelect, onOpen, onAction,
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 min-w-0">
             <h3 className="font-semibold text-sm text-foreground truncate">{d.name}</h3>
+            {d.auto && <Badge variant="secondary" className="shrink-0 border-0 bg-primary/10 font-normal text-primary">{AUTO_BADGE[lang]}</Badge>}
+            {d.isNew && <Badge className="shrink-0 border-0 bg-emerald-500/15 font-normal text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300">{NEW_BADGE[lang]}</Badge>}
             {d.pinned && <Star className="h-3.5 w-3.5 text-primary fill-primary shrink-0" />}
           </div>
           {describe(d) && <p className={`text-xs text-muted-foreground mt-0.5 ${compact ? "line-clamp-1" : "line-clamp-2"}`}>{describe(d)}</p>}
@@ -732,6 +735,8 @@ const Dashboard = () => {
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-medium text-foreground truncate">{d.name}</span>
+                                {d.auto && <Badge variant="secondary" className="shrink-0 border-0 bg-primary/10 font-normal text-primary">{AUTO_BADGE[lang]}</Badge>}
+            {d.isNew && <Badge className="shrink-0 border-0 bg-emerald-500/15 font-normal text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300">{NEW_BADGE[lang]}</Badge>}
                                 {d.pinned && <Star className="h-3.5 w-3.5 text-primary fill-primary" />}
                               </div>
                               {dashboardDescription(d, lang) && <p className="text-xs text-muted-foreground truncate max-w-[280px]">{dashboardDescription(d, lang)}</p>}

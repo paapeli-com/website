@@ -1,3 +1,5 @@
+import { useListDashboardsQuery } from "@paapeli/api";
+import { isAutoDashboard, showsDevice, VIEW_ON_DASHBOARD } from "@/features/factory/lib/autoDashboard";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
@@ -315,6 +317,9 @@ const DeviceDetails = () => {
   const [rawOpen, setRawOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [restartOpen, setRestartOpen] = useState(false);
+  // The Devices overview, when it has charts for this device.
+  const { data: dashboardPage } = useListDashboardsQuery(workspaceId ?? "", currentProductKey(), 1, 100);
+  const overview = (dashboardPage?.data ?? []).find((d) => isAutoDashboard(d) && !!device && showsDevice(d, device.id));
   /* Restarting is the device type's own command (restart, reboot or reset in
      its catalog); a type without one has nothing to restart with. */
   const { data: commandCatalog } = useGetProductDeviceCommandsQuery(currentProductKey(), device?.type ?? "", !!device?.type);
@@ -437,6 +442,11 @@ const DeviceDetails = () => {
               <Button onClick={() => setCommandOpen(true)}>
                 <Play className="h-4 w-4 me-2" /> {t("sendCommand")}
               </Button>
+              {overview && (
+                <Button variant="outline" onClick={() => navigate(lp(`/dashboard/${overview.id}`))}>
+                  <LayoutGrid className="h-4 w-4 me-2" /> {VIEW_ON_DASHBOARD[language === "fa" || language === "ar" ? language : "en"]}
+                </Button>
+              )}
               <Button variant="outline" onClick={() => setEditOpen(true)}>
                 <Edit className="h-4 w-4 me-2" /> {t("edit")}
               </Button>

@@ -1,3 +1,5 @@
+import { autoDashboardSeen, dashboardDescriptionText, dashboardName, isAutoDashboard } from "@/features/factory/lib/autoDashboard";
+import { useLanguage } from "@/features/factory/contexts/LanguageContext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -46,6 +48,10 @@ export interface DashboardItem {
   pinned?: boolean;
   archived?: boolean;
   builtIn?: boolean;
+  /** The Devices overview Paapeli built by itself. */
+  auto?: boolean;
+  /** An overview this browser has not opened yet. */
+  isNew?: boolean;
   /** In-app route for built-ins; server dashboards open at /dashboard/:id. */
   route?: string;
   createdAt: number;
@@ -169,6 +175,7 @@ export const useDashboards = () => {
   const categories = useListDashboardCategoriesQuery(workspaceId, currentProductKey());
   const members = useListWorkspaceMembersQuery(workspaceId, "", 1, 100);
   const { options: locations } = useAssetLocations();
+  const { language } = useLanguage();
   const deleteMutation = useDeleteDashboardMutation();
 
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
@@ -190,8 +197,10 @@ export const useDashboards = () => {
     );
     const remote = (list.data?.data ?? []).map<DashboardItem>((d) => ({
       id: d.id,
-      name: d.name,
-      description: d.description ?? undefined,
+      name: dashboardName(d, language),
+      description: dashboardDescriptionText(d, language),
+      auto: isAutoDashboard(d),
+      isNew: isAutoDashboard(d) && !autoDashboardSeen(d.id),
       category: d.categoryId ? categoryName.get(d.categoryId) : undefined,
       categoryId: d.categoryId ?? undefined,
       location: d.assetId ? locationPath.get(d.assetId) : undefined,
@@ -210,7 +219,7 @@ export const useDashboards = () => {
       const archived = p?.archived ?? false;
       return { ...d, pinned, archived, status: archived ? "Archived" : d.status };
     });
-  }, [list.data, categories.data, members.data, locations, prefs]);
+  }, [list.data, categories.data, members.data, locations, prefs, language]);
 
   /** Pin / archive only — the rest of a dashboard is edited through the form. */
   const update = useCallback((id: string, patch: Partial<Pick<DashboardItem, "pinned" | "archived" | "status">>) => {

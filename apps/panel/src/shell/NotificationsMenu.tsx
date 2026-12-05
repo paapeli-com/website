@@ -120,6 +120,7 @@ const WORK_ORDER_HEADLINE: Record<NotificationResponse["type"], string> = {
   OTA_DEPLOYMENT_COMPLETED: "A firmware update finished",
   OTA_DEPLOYMENT_FAILED: "A firmware update failed",
   SMS_DAILY_LIMIT_REACHED: "Today's alarm text limit was reached",
+  DEVICE_FIRST_DATA: "A device sent its first data",
 };
 
 const STATUS_PHRASE: Record<string, string> = {
@@ -143,6 +144,10 @@ const workOrderPath = (productKey: string, workOrderId?: string | null) =>
 const deploymentsPath = (productKey: string) =>
   productKey === productKeyFor("SmartFactory") ? `${solutionPath("SmartFactory")}/firmware?tab=deployments` : undefined;
 
+/* The Devices overview is built only in Smart Factory. */
+const overviewPath = (productKey: string, dashboardId?: string | null) =>
+  dashboardId && productKey === productKeyFor("SmartFactory") ? `${solutionPath("SmartFactory")}/dashboard/${dashboardId}` : undefined;
+
 /* Alarms, too, have their page only in Smart Factory. */
 const alarmsPath = (productKey: string) =>
   productKey === productKeyFor("SmartFactory") ? `${solutionPath("SmartFactory")}/alarms` : undefined;
@@ -160,19 +165,24 @@ const fromServer = (
   const firmware = n.type === "OTA_DEPLOYMENT_COMPLETED" || n.type === "OTA_DEPLOYMENT_FAILED";
   // The daily SMS limit: detail is the limit; until tomorrow, alerts arrive here.
   const smsLimit = n.type === "SMS_DAILY_LIMIT_REACHED";
+  // detail is the Devices overview's ID.
+  const firstData = n.type === "DEVICE_FIRST_DATA";
   return {
     id: n.id,
-    category: alarm || smsLimit ? "alarm" : firmware ? "system" : "workOrder",
-    tone: n.type === "OTA_DEPLOYMENT_FAILED" || smsLimit ? "warning" : priorityTone(n.priority),
+    category: alarm || smsLimit ? "alarm" : firmware || firstData ? "system" : "workOrder",
+    tone: n.type === "OTA_DEPLOYMENT_FAILED" || smsLimit ? "warning" : firstData ? "info" : priorityTone(n.priority),
     title: t(WORK_ORDER_HEADLINE[n.type] ?? "Work Orders"),
     source: smsLimit
       ? t("Until tomorrow, alarm texts arrive as panel notifications instead.")
+      : firstData
+      ? `${n.title} · ${t("Its charts are ready on the Devices overview.")}`
       : detail ? `${n.title} · ${detail}` : n.title,
     time: timeAgo(n.createdAt, lang),
     at: new Date(n.createdAt).getTime() || 0,
     unread: !n.read,
     productKey: n.productKey,
     path: alarm || smsLimit ? alarmsPath(n.productKey)
+      : firstData ? overviewPath(n.productKey, n.detail)
       : firmware ? deploymentsPath(n.productKey)
       : workOrderPath(n.productKey, n.workOrderId),
   };

@@ -153,6 +153,13 @@ export interface DashboardResponse {
     definition: DashboardDefinition;
     createdAt: string;
     updatedAt: string;
+    /**
+     * USER: made by a person. AUTO: the "Devices overview" Paapeli builds from
+     * each new device's first data. It stays AUTO after a person edits it.
+     */
+    origin?: 'USER' | 'AUTO';
+    /** AUTO only: whether new devices are still added. False once a person edits it. */
+    autoUpdating?: boolean;
 }
 
 export interface CreateDashboardRequest {

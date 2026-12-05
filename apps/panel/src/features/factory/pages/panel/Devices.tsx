@@ -1,3 +1,4 @@
+import { FIRST_DATA_NOTE } from "@/features/factory/lib/autoDashboard";
 import { csvCell } from "@/shared/lib/csv";
 import { useState, useEffect, Fragment as FragmentWithKey } from "react";
 import { formatDate } from "@/shared/lib/formatDate";
@@ -893,6 +894,7 @@ const Devices = () => {
             <DialogDescription className="text-xs pt-1">
               {t("saveCredentialsWarning")}
             </DialogDescription>
+            <p className="pt-1 text-xs text-primary">{FIRST_DATA_NOTE[(language === "fa" || language === "ar" ? language : "en")]}</p>
           </DialogHeader>
 
           {newDeviceCredentials && (() => {

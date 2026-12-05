@@ -1,3 +1,4 @@
+import { dashboardName, isAutoDashboard, markAutoDashboardSeen } from "@/features/factory/lib/autoDashboard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -227,6 +228,8 @@ const DashboardCanvas = () => {
 
   const query = useGetDashboardQuery(workspaceId, currentProductKey(), dashboardId);
   const record = query.data;
+  // Opened once, the overview is no longer new.
+  useEffect(() => { if (record && isAutoDashboard(record)) markAutoDashboardSeen(record.id); }, [record]);
   const defsQuery = useListWidgetDefinitionsQuery(workspaceId, currentProductKey());
   const defs = defsQuery.data;
   const creatable = useMemo(() => creatableDefinitions(defs), [defs]);
@@ -587,7 +590,7 @@ const DashboardCanvas = () => {
                   <HomeCrumb />
                   <BreadcrumbItem><BreadcrumbLink onClick={() => go("/dashboard")} className="cursor-pointer">{tt("dashboards")}</BreadcrumbLink></BreadcrumbItem>
                   <BreadcrumbSeparator />
-                  <BreadcrumbItem><BreadcrumbPage>{record.name}</BreadcrumbPage></BreadcrumbItem>
+                  <BreadcrumbItem><BreadcrumbPage>{dashboardName(record, language)}</BreadcrumbPage></BreadcrumbItem>
                 </BreadcrumbList>
               </Breadcrumb>
             )}
@@ -595,7 +598,7 @@ const DashboardCanvas = () => {
               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => go("/dashboard")} aria-label={tt("back")}>
                 <ArrowLeft className={`h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
               </Button>
-              <h1 className="text-xl lg:text-2xl font-bold text-foreground truncate">{record.name}</h1>
+              <h1 className="text-xl lg:text-2xl font-bold text-foreground truncate">{dashboardName(record, language)}</h1>
               {dirty && <Badge variant="secondary" className="font-normal bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border-0">{tt("unsaved")}</Badge>}
             </div>
           </div>
