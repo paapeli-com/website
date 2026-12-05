@@ -8,7 +8,7 @@ export type Language = "en" | "fa" | "ar";
 const en = {
   // navigation
   liveMap: "Live Map",
-  devices: "Devices",
+  devices: "Trackers",
   geofences: "Safe Zones",
   playback: "Route Playback",
   alerts: "Alerts",
