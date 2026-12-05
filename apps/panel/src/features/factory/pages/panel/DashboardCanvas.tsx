@@ -506,7 +506,7 @@ const DashboardCanvas = () => {
     const draggable = !isMobile;
     return (
       <Card key={w.id} style={style} className="overflow-hidden flex flex-col group">
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-border bg-card">
+        <div data-uniform-type className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-border bg-card">
           <div className="flex items-center gap-1.5 min-w-0">
             {draggable && (
               <button
@@ -519,7 +519,7 @@ const DashboardCanvas = () => {
             )}
             {/* dir="auto": an English title on a Persian page is cut at its own end, not its start. */}
             <span dir="auto" className="text-sm font-medium text-foreground truncate">{w.title}</span>
-            {sourceBadge(w) && <Badge dir="auto" variant="outline" className="text-[10px] py-0 h-4 max-w-[45%] truncate shrink-0">{sourceBadge(w)}</Badge>}
+            {sourceBadge(w) && <Badge dir="auto" variant="outline" className="text-[11px] font-normal py-0 h-4 max-w-[45%] truncate shrink-0">{sourceBadge(w)}</Badge>}
           </div>
           <div className="flex items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
             {def && (
