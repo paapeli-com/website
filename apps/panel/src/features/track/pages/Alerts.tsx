@@ -42,7 +42,7 @@ const STATE_TONE: Record<AlarmState, string> = {
 };
 
 export default function Alerts() {
-  const { t, relTime } = useLanguage();
+  const { t, relTime, label } = useLanguage();
   const [tab, setTab] = useState<"alerts" | "rules">("alerts");
   const { workspaceId, alarms, unread, load, noWorkspace, refetch } = useTrackerAlarms();
   const pageLoad = usePageLoad({
@@ -133,7 +133,7 @@ export default function Alerts() {
                   <m.icon className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p dir="auto" className="truncate text-sm font-semibold">{a.alarmName}</p>
+                  <p dir="auto" className="truncate text-sm font-semibold">{label(a.alarmName)}</p>
                   <p dir="auto" className="truncate text-xs text-muted-foreground">
                     {a.deviceName || t("unknownDevice")}
                     {a.assetName ? ` · ${a.assetName}` : ""}

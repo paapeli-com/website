@@ -123,11 +123,16 @@ export default function DeviceForm() {
     [catalogTypes],
   );
 
-  /* Empty until the catalog resolves — the first type is selected then. */
+  /* Follows the connection: the catalog's MQTT tracker for MQTT, its GT06
+     tracker for GT06, the first type when the catalog has neither. It can
+     still be changed by hand. */
   const [deviceType, setDeviceType] = useState("");
   useEffect(() => {
-    if (!deviceType && deviceTypeOptions.length) setDeviceType(deviceTypeOptions[0].deviceType);
-  }, [deviceTypeOptions, deviceType]);
+    if (!deviceTypeOptions.length) return;
+    const match = deviceTypeOptions.find((dt) =>
+      connection === "mqtt" ? /mqtt/i.test(dt.deviceType) : /gt06/i.test(`${dt.deviceType} ${dt.label ?? ""}`));
+    setDeviceType((match ?? deviceTypeOptions[0]).deviceType);
+  }, [deviceTypeOptions, connection]);
 
   const resetForm = () => {
     setCreated(null);

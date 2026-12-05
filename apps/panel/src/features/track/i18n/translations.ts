@@ -636,7 +636,7 @@ export const translations: Record<Language, Record<TranslationKey, string>> = { 
 /* Localized labels for asset subtypes and zone names, looked up through
    useLanguage().label(token); unknown tokens pass through as they are. */
 export const LABELS: Record<Language, Record<string, string>> = {
-  en: { Dog: "Dog", Cat: "Cat", Kid: "Child", Elder: "Elderly person", Car: "Car", Van: "Van", Home: "Home", School: "School", Parking: "Parking" },
-  fa: { Dog: "سگ", Cat: "گربه", Kid: "کودک", Elder: "سالمند", Car: "خودرو", Van: "ون", Home: "خانه", School: "مدرسه", Parking: "پارکینگ" },
-  ar: { Dog: "كلب", Cat: "قطة", Kid: "طفل", Elder: "مسن", Car: "سيارة", Van: "شاحنة", Home: "المنزل", School: "المدرسة", Parking: "موقف السيارات" },
+  en: { Dog: "Dog", Cat: "Cat", Kid: "Child", Elder: "Elderly person", Car: "Car", Van: "Van", Home: "Home", School: "School", Parking: "Parking", "Left safe zone": "Left safe zone" },
+  fa: { Dog: "سگ", Cat: "گربه", Kid: "کودک", Elder: "سالمند", Car: "خودرو", Van: "ون", Home: "خانه", School: "مدرسه", Parking: "پارکینگ", "Left safe zone": "خروج از منطقهٔ امن" },
+  ar: { Dog: "كلب", Cat: "قطة", Kid: "طفل", Elder: "مسن", Car: "سيارة", Van: "شاحنة", Home: "المنزل", School: "المدرسة", Parking: "موقف السيارات", "Left safe zone": "مغادرة المنطقة الآمنة" },
 };
