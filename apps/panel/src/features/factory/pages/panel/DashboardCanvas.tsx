@@ -1,3 +1,4 @@
+import { dashboardName, isAutoDashboard, markAutoDashboardSeen } from "@/features/factory/lib/autoDashboard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -16,7 +17,7 @@ import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
 import { currentProductKey } from "@/features/factory/lib/product";
 import { useDevices } from "@/features/factory/hooks/useDevices";
 import { useIsMobile } from "@/features/factory/hooks/use-mobile";
-import { AI_EXECUTIVE_DASHBOARD_ID, AI_MANAGERS_DASHBOARD_ID } from "@/features/factory/hooks/useDashboards";
+import { isBuiltInDashboardId } from "@/features/factory/hooks/useDashboards";
 import {
   DEFAULT_DASHBOARD_SETTINGS,
   REFRESH_OPTIONS,
@@ -218,15 +219,16 @@ const DashboardCanvas = () => {
   const workspaceId = useWorkspaceId() ?? "";
   const isMobile = useIsMobile();
 
-  /* The built-ins have their own routes; an old link to /dashboard/<built-in id> lands there. */
+  /* An old link to a removed built-in dashboard lands on the list. */
   useEffect(() => {
-    if (dashboardId === AI_MANAGERS_DASHBOARD_ID) navigate(lp("/dashboard/ai-managers"), { replace: true });
-    if (dashboardId === AI_EXECUTIVE_DASHBOARD_ID) navigate(lp("/dashboard/ai-executive"), { replace: true });
+    if (isBuiltInDashboardId(dashboardId)) navigate(lp("/dashboard"), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dashboardId]);
 
   const query = useGetDashboardQuery(workspaceId, currentProductKey(), dashboardId);
   const record = query.data;
+  // Opened once, the overview is no longer new.
+  useEffect(() => { if (record && isAutoDashboard(record)) markAutoDashboardSeen(record.id); }, [record]);
   const defsQuery = useListWidgetDefinitionsQuery(workspaceId, currentProductKey());
   const defs = defsQuery.data;
   const creatable = useMemo(() => creatableDefinitions(defs), [defs]);
@@ -455,8 +457,8 @@ const DashboardCanvas = () => {
     if (!draft) return "";
     const names = [...new Set(w.data.map((d) => {
       const s = draft.dataSources[d.source];
-      return s?.type === "device" ? deviceName.get(s.deviceId) ?? d.source : s?.type === "deviceQuery" ? tt("deviceQuery") : d.source;
-    }))];
+      return s?.type === "device" ? deviceName.get(s.deviceId) ?? "" : s?.type === "deviceQuery" ? tt("deviceQuery") : "";
+    }).filter(Boolean))];
     return names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ");
   };
 
@@ -504,7 +506,7 @@ const DashboardCanvas = () => {
     const draggable = !isMobile;
     return (
       <Card key={w.id} style={style} className="overflow-hidden flex flex-col group">
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-border bg-card">
+        <div data-uniform-type className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-border bg-card">
           <div className="flex items-center gap-1.5 min-w-0">
             {draggable && (
               <button
@@ -515,8 +517,9 @@ const DashboardCanvas = () => {
                 <GripVertical className="h-4 w-4" />
               </button>
             )}
-            <span className="text-sm font-medium text-foreground truncate">{w.title}</span>
-            {sourceBadge(w) && <Badge variant="outline" className="text-[10px] py-0 h-4 max-w-[45%] truncate">{sourceBadge(w)}</Badge>}
+            {/* dir="auto": an English title on a Persian page is cut at its own end, not its start. */}
+            <span dir="auto" className="text-sm font-medium text-foreground truncate">{w.title}</span>
+            {sourceBadge(w) && <Badge dir="auto" variant="outline" className="text-[11px] font-normal py-0 h-4 max-w-[45%] truncate shrink-0">{sourceBadge(w)}</Badge>}
           </div>
           <div className="flex items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
             {def && (
@@ -554,12 +557,12 @@ const DashboardCanvas = () => {
   };
 
   const emptyState = (
-    <div className="flex items-center justify-center p-4 py-16">
+    <div data-uniform-type className="flex items-center justify-center p-4 py-16">
       <div className="flex max-w-sm flex-col items-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-10 text-center">
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <LayoutGrid className="h-7 w-7 text-primary" />
         </div>
-        <h2 className="text-lg font-semibold text-foreground">{tt("createFirst")}</h2>
+        <h2 className="text-base font-semibold text-foreground">{tt("createFirst")}</h2>
         <p className="mt-1 mb-5 text-sm text-muted-foreground">{tt("noWidgets")}</p>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -578,7 +581,7 @@ const DashboardCanvas = () => {
   const body = (
     <>
       {/* Header */}
-      <div className={`${toolbarCollapsed ? "mb-4" : ""} ${fullscreen ? "px-4 pt-3" : ""}`}>
+      <div data-uniform-type className={`${toolbarCollapsed ? "mb-4" : ""} ${fullscreen ? "px-4 pt-3" : ""}`}>
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             {!fullscreen && (
@@ -587,7 +590,7 @@ const DashboardCanvas = () => {
                   <HomeCrumb />
                   <BreadcrumbItem><BreadcrumbLink onClick={() => go("/dashboard")} className="cursor-pointer">{tt("dashboards")}</BreadcrumbLink></BreadcrumbItem>
                   <BreadcrumbSeparator />
-                  <BreadcrumbItem><BreadcrumbPage>{record.name}</BreadcrumbPage></BreadcrumbItem>
+                  <BreadcrumbItem><BreadcrumbPage>{dashboardName(record, language)}</BreadcrumbPage></BreadcrumbItem>
                 </BreadcrumbList>
               </Breadcrumb>
             )}
@@ -595,7 +598,7 @@ const DashboardCanvas = () => {
               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => go("/dashboard")} aria-label={tt("back")}>
                 <ArrowLeft className={`h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
               </Button>
-              <h1 className="text-xl lg:text-2xl font-bold text-foreground truncate">{record.name}</h1>
+              <h1 className="text-xl font-bold text-foreground truncate">{dashboardName(record, language)}</h1>
               {dirty && <Badge variant="secondary" className="font-normal bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border-0">{tt("unsaved")}</Badge>}
             </div>
           </div>
@@ -614,7 +617,7 @@ const DashboardCanvas = () => {
 
       {/* Toolbar */}
       {!toolbarCollapsed && (
-        <div data-print-hide className={`sticky top-0 z-[35] mb-3 py-3 border-b border-border bg-background/95 backdrop-blur ${fullscreen ? "px-4" : "-mx-4 px-4 lg:-mx-6 lg:px-6"}`}>
+        <div data-print-hide data-uniform-type className={`sticky top-0 z-[35] mb-3 py-3 border-b border-border bg-background/95 backdrop-blur ${fullscreen ? "px-4" : "-mx-4 px-4 lg:-mx-6 lg:px-6"}`}>
           <div className="flex items-center gap-2 flex-wrap">
             <Select
               value={rangeValue}

@@ -317,6 +317,7 @@ const en: CareersContent = {
         {
           title: "Nice to have",
           items: [
+            "Experience with IoT platforms and systems of this kind, such as device management and data ingestion platforms",
             "Experience with MQTT, time series data and stream processing",
             "A background in device data ingestion, device fleet management or OTA updates",
             "Experience designing rule, alarm and notification engines",
@@ -350,8 +351,8 @@ const en: CareersContent = {
       reference: "Senior Go Developer (Cloud Management)",
       shortTitle: "Senior Go Developer (Cloud Management)",
       formEyebrow: "Paapeli job application",
-      status: "open",
-      statusLabel: "Accepting applications",
+      status: "archived",
+      statusLabel: "Closed",
       team: "Cloud Management",
       teamTone: "sky",
       location: "Tehran",
@@ -690,6 +691,7 @@ const fa: CareersContent = {
         {
           title: "امتیاز محسوب می‌شود",
           items: [
+            "تجربه کار با پلتفرم‌های اینترنت اشیا و سامانه‌های مشابه، مانند پلتفرم‌های مدیریت دستگاه و دریافت داده",
             "تجربه MQTT، داده‌های سری زمانی و پردازش جریان داده",
             "سابقه توسعه سامانه‌های دریافت داده از دستگاه، مدیریت ناوگان دستگاه‌ها یا به‌روزرسانی OTA",
             "تجربه طراحی موتور قواعد، هشدار و اعلان",
@@ -723,8 +725,8 @@ const fa: CareersContent = {
       reference: "Senior Go Developer (Cloud Management)",
       shortTitle: "توسعه‌دهنده ارشد Go (Cloud Management)",
       formEyebrow: "فرم درخواست همکاری پاپلی",
-      status: "open",
-      statusLabel: "پذیرش فعال",
+      status: "archived",
+      statusLabel: "بسته شده",
       team: "Cloud Management",
       teamTone: "sky",
       location: "تهران",
@@ -875,7 +877,7 @@ const fa: CareersContent = {
     shortTitle: "درخواست آزاد همکاری",
     label: "GENERAL APPLICATION",
     title: "موقعیت مد نظر خودت را در لیست نمی‌بینی؟",
-    body: "اگر در حوزه‌های هوش مصنوعی، سخت‌افزار صنعتی، دواپس، سیستم‌های نهفته یا توسعه محصول تخصص داری و دوست داری در مقیاس پاپلی اثرگذار باشی، رزومه‌ات را برایمان بفرست.",
+    body: "اگر در حوزه‌های هوش مصنوعی، سخت‌افزار صنعتی، DevOps، Embedded Systems یا توسعه محصول تخصص داری و دوست داری در مقیاس پاپلی اثرگذار باشی، رزومه‌ات را برایمان بفرست.",
     action: "ارسال رزومه آزاد",
   },
   form: {
@@ -1063,6 +1065,7 @@ const ar: CareersContent = {
         {
           title: "مزايا إضافية",
           items: [
+            "خبرة في العمل مع منصات إنترنت الأشياء والأنظمة المشابهة، مثل منصات إدارة الأجهزة واستقبال البيانات",
             "خبرة في MQTT وبيانات السلاسل الزمنية ومعالجة تدفق البيانات",
             "خلفية في أنظمة استقبال بيانات الأجهزة أو إدارة أساطيل الأجهزة أو تحديثات OTA",
             "خبرة في تصميم محركات القواعد والإنذارات والإشعارات",
@@ -1096,8 +1099,8 @@ const ar: CareersContent = {
       reference: "Senior Go Developer (Cloud Management)",
       shortTitle: "مطور Go أول (Cloud Management)",
       formEyebrow: "نموذج التقديم للعمل في بابيلي",
-      status: "open",
-      statusLabel: "التقديم مفتوح",
+      status: "archived",
+      statusLabel: "مغلق",
       team: "Cloud Management",
       teamTone: "sky",
       location: "طهران",

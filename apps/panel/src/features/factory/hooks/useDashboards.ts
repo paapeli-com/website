@@ -1,3 +1,5 @@
+import { autoDashboardSeen, dashboardDescriptionText, dashboardName, isAutoDashboard } from "@/features/factory/lib/autoDashboard";
+import { useLanguage } from "@/features/factory/contexts/LanguageContext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,7 +14,6 @@ import {
   type DashboardResponse,
 } from "@paapeli/api";
 import { getCurrentUserId } from "@paapeli/brand/session";
-import aiManagersCover from "@/features/factory/assets/ai-managers-dashboard-cover.svg";
 import { currentProductKey } from "@/features/factory/lib/product";
 import { DEFAULT_DASHBOARD_SETTINGS } from "@/features/factory/lib/dashboardSettings";
 import { useWorkspaceId } from "@/features/factory/store/workspaceStore";
@@ -46,6 +47,12 @@ export interface DashboardItem {
   pinned?: boolean;
   archived?: boolean;
   builtIn?: boolean;
+  /** Made by the signed-in user. */
+  mine?: boolean;
+  /** The Devices overview Paapeli built by itself. */
+  auto?: boolean;
+  /** An overview this browser has not opened yet. */
+  isNew?: boolean;
   /** In-app route for built-ins; server dashboards open at /dashboard/:id. */
   route?: string;
   createdAt: number;
@@ -55,63 +62,15 @@ export interface DashboardItem {
 export const AI_MANAGERS_DASHBOARD_ID = "ai-dashboard-managers";
 export const AI_EXECUTIVE_DASHBOARD_ID = "ai-dashboard-executive";
 
+/* The two "AI" dashboards that used to be built in showed invented figures and
+   were removed. Their ids stay known so an old link still lands on the list. */
 export const isBuiltInDashboardId = (id: string | undefined) =>
   id === AI_MANAGERS_DASHBOARD_ID || id === AI_EXECUTIVE_DASHBOARD_ID;
 
-const BUILT_INS: DashboardItem[] = [
-  {
-    id: AI_EXECUTIVE_DASHBOARD_ID,
-    name: "AI Executive Dashboard",
-    description: "Built-in executive overview — KPIs, AI insights, forecasts, recommendations, system status and quick actions.",
-    category: "Executive",
-    location: "All Sites",
-    coverImage: aiManagersCover,
-    access: "workspace",
-    tags: ["ai", "executive", "overview", "built-in"],
-    owner: "System",
-    status: "Published",
-    pinned: true,
-    builtIn: true,
-    route: "/dashboard/ai-executive",
-    createdAt: 0,
-    updatedAt: 0,
-  },
-  {
-    id: AI_MANAGERS_DASHBOARD_ID,
-    name: "AI Dashboard - Managers",
-    description: "Executive AI Operations Center — real-time insights on risks, anomalies and opportunities. Optimized for PC and TV display.",
-    category: "Executive",
-    location: "All Sites",
-    coverImage: aiManagersCover,
-    access: "workspace",
-    tags: ["ai", "executive", "managers", "tv"],
-    owner: "System",
-    status: "Published",
-    pinned: true,
-    builtIn: true,
-    route: "/dashboard/ai-managers",
-    createdAt: 0,
-    updatedAt: 0,
-  },
-];
-
-/* The built-in dashboards' descriptions, translated. Their names stay English
-   on purpose — "AI Executive Dashboard" is what the product is called. Keyed
-   by id, so a dashboard someone wrote themselves is never touched. */
-const BUILT_IN_DESCRIPTIONS: Record<string, { ar: string; fa: string }> = {
-  [AI_EXECUTIVE_DASHBOARD_ID]: {
-    fa: "نمای کلی مدیریتی داخلی: شاخص‌های کلیدی، بینش‌های هوش مصنوعی، پیش‌بینی‌ها، پیشنهادها، وضعیت سیستم و اقدامات سریع.",
-    ar: "نظرة تنفيذية مدمجة: مؤشرات الأداء، ورؤى الذكاء الاصطناعي، والتنبؤات، والتوصيات، وحالة النظام، والإجراءات السريعة.",
-  },
-  [AI_MANAGERS_DASHBOARD_ID]: {
-    fa: "مرکز عملیات هوش مصنوعی مدیریتی: بینش لحظه‌ای دربارهٔ ریسک‌ها، ناهنجاری‌ها و فرصت‌ها. بهینه‌شده برای نمایش روی رایانه و تلویزیون.",
-    ar: "مركز عمليات الذكاء الاصطناعي التنفيذي: رؤى لحظية حول المخاطر والحالات الشاذة والفرص. محسّن للعرض على الحاسوب والتلفاز.",
-  },
-};
-
 /** A dashboard's description in the reader's language, English as written. */
-export const dashboardDescription = (d: Pick<DashboardItem, "id" | "description">, language: string): string =>
-  (language === "fa" || language === "ar" ? BUILT_IN_DESCRIPTIONS[d.id]?.[language] : undefined) ?? d.description ?? "";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const dashboardDescription = (d: Pick<DashboardItem, "id" | "description">, _language: string): string =>
+  d.description ?? "";
 
 /* ---------------- legacy localStorage ---------------- */
 
@@ -169,6 +128,7 @@ export const useDashboards = () => {
   const categories = useListDashboardCategoriesQuery(workspaceId, currentProductKey());
   const members = useListWorkspaceMembersQuery(workspaceId, "", 1, 100);
   const { options: locations } = useAssetLocations();
+  const { language } = useLanguage();
   const deleteMutation = useDeleteDashboardMutation();
 
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
@@ -190,27 +150,30 @@ export const useDashboards = () => {
     );
     const remote = (list.data?.data ?? []).map<DashboardItem>((d) => ({
       id: d.id,
-      name: d.name,
-      description: d.description ?? undefined,
+      name: dashboardName(d, language),
+      description: dashboardDescriptionText(d, language),
+      auto: isAutoDashboard(d),
+      isNew: isAutoDashboard(d) && !autoDashboardSeen(d.id),
       category: d.categoryId ? categoryName.get(d.categoryId) : undefined,
       categoryId: d.categoryId ?? undefined,
       location: d.assetId ? locationPath.get(d.assetId) : undefined,
       assetId: d.assetId ?? undefined,
       coverImage: d.coverImageUri ?? undefined,
       access: d.visibility === "PRIVATE" ? "private" : "workspace",
-      tags: [],
-      owner: d.createdByUserId && d.createdByUserId === me ? "You" : memberName.get(d.createdByUserId) || "—",
+      tags: d.tags ?? [],
+      owner: memberName.get(d.createdByUserId) || "—",
+      mine: !!d.createdByUserId && d.createdByUserId === me,
       status: "Published",
       createdAt: toMillis(d.createdAt),
       updatedAt: toMillis(d.updatedAt),
     }));
-    return [...BUILT_INS, ...remote].map((d) => {
+    return remote.map((d) => {
       const p = prefs[d.id];
       const pinned = p?.pinned ?? d.pinned;
       const archived = p?.archived ?? false;
       return { ...d, pinned, archived, status: archived ? "Archived" : d.status };
     });
-  }, [list.data, categories.data, members.data, locations, prefs]);
+  }, [list.data, categories.data, members.data, locations, prefs, language]);
 
   /** Pin / archive only — the rest of a dashboard is edited through the form. */
   const update = useCallback((id: string, patch: Partial<Pick<DashboardItem, "pinned" | "archived" | "status">>) => {

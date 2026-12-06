@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/shared/lib/toast";
 import { ArrowLeft, Cpu, Loader2, ScanBarcode } from "lucide-react";
@@ -13,7 +13,6 @@ import { useLanguage } from "@/features/track/i18n/LanguageContext";
 import { PRODUCT_KEY } from "@/features/track/lib/product";
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/track/components/ui/card";
 import { Button } from "@/features/track/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/track/components/ui/select";
 import { ImeiScanner } from "@/features/track/components/ImeiScanner";
 import { TRACKER_ICONS, type TrackerIconKey } from "@/features/track/lib/trackerIcons";
 import { DeviceCredentialsModal, type CreatedDevice } from "@/features/track/components/DeviceCredentialsModal";
@@ -51,9 +50,21 @@ const randomToken = (n = 20) =>
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 62)],
   ).join("");
 
+/* A field label, with a red asterisk when the field must be filled. */
+function FieldLabel({ children, required, id, htmlFor }: { children: ReactNode; required?: boolean; id?: string; htmlFor?: string }) {
+  const { t } = useLanguage();
+  return (
+    <label id={id} htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium">
+      {children}
+      {required && <span className="ms-0.5 text-destructive" aria-label={t("required")}>*</span>}
+    </label>
+  );
+}
+
 function Field({
-  label, hint, value, onChange, placeholder, onScan, scanLabel, inputMode, mono = true, dir = "ltr",
+  label, hint, value, onChange, placeholder, onScan, scanLabel, inputMode, mono = true, dir = "ltr", required,
 }: {
+  required?: boolean;
   label: string;
   hint?: string;
   value: string;
@@ -68,7 +79,7 @@ function Field({
 }) {
   return (
     <div className="min-w-0">
-      <label className="mb-1.5 block text-sm font-medium">{label}</label>
+      <FieldLabel required={required}>{label}</FieldLabel>
       <div className="flex gap-2">
         <input
           value={value}
@@ -78,7 +89,8 @@ function Field({
           dir={dir}
           className={cn(
             "h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-3.5 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary",
-            mono ? "font-mono text-xs" : "text-sm",
+            // The placeholder is prose, so it keeps the page font even in a monospaced field.
+            mono ? "font-mono text-xs placeholder:font-sans placeholder:text-sm" : "text-sm",
           )}
         />
         {onScan && (
@@ -98,6 +110,9 @@ export default function DeviceForm() {
   const workspaceId = useActiveWorkspaceId();
 
   const [name, setName] = useState("");
+  /* MQTT: the tracker signs in with credentials made here. GT06: it speaks its
+     own protocol to the Paapeli tracker gateway, which knows it by its IMEI. */
+  const [connection, setConnection] = useState<"mqtt" | "gt06">("mqtt");
   const [imei, setImei] = useState("");
   const [description, setDescription] = useState("");
   const [icon, setIcon] = useState<TrackerIconKey | null>(null);
@@ -120,16 +135,21 @@ export default function DeviceForm() {
     [catalogTypes],
   );
 
-  /* Empty until the catalog resolves — the first type is selected then. */
-  const [deviceType, setDeviceType] = useState("");
-  useEffect(() => {
-    if (!deviceType && deviceTypeOptions.length) setDeviceType(deviceTypeOptions[0].deviceType);
-  }, [deviceTypeOptions, deviceType]);
+  /* The connection decides the device type: the catalog's MQTT tracker for
+     MQTT, its GT06 tracker for GT06. Not a free choice, so a GT06 tracker can
+     never be filed as some other type. The catalog's own key is used when it
+     has one; the known key otherwise. */
+  const deviceType = useMemo(() => {
+    const match = deviceTypeOptions.find((dt) =>
+      connection === "mqtt" ? /mqtt/i.test(dt.deviceType) : /gt06/i.test(dt.deviceType));
+    return match?.deviceType ?? (connection === "mqtt" ? "mqtt-tracker" : "gt06");
+  }, [deviceTypeOptions, connection]);
 
   const resetForm = () => {
     setCreated(null);
     setName("");
     setImei("");
+    setConnection("mqtt");
     setDescription("");
     setIcon(null);
     setClientId(randomToken());
@@ -140,7 +160,7 @@ export default function DeviceForm() {
   const handleCreate = async () => {
     if (busy) return;
     if (!name.trim()) return void toast.error(t("deviceNameRequired"));
-    if (!IMEI_PATTERN.test(imei)) return void toast.error(t("imeiInvalid"));
+    if (connection === "gt06" ? !IMEI_PATTERN.test(imei) : imei !== "" && !IMEI_PATTERN.test(imei)) return void toast.error(t("imeiInvalid"));
     if (!icon) return void toast.error(t("iconRequired"));
     if (!workspaceId) return void toast.error(t("noWorkspaceSelected"));
 
@@ -161,7 +181,7 @@ export default function DeviceForm() {
         // The API has no icon field; the label carries it (see lib/trackerIcons).
         label: icon,
         // The backend doesn't accept imei yet; sent now so it lands once it does.
-        imei,
+        ...(imei ? { imei } : {}),
         type: deviceType || FALLBACK_DEVICE_TYPE,
         // Optional; left out when empty rather than sent as "".
         ...(description.trim() ? { description: description.trim() } : {}),
@@ -171,7 +191,7 @@ export default function DeviceForm() {
       });
 
       // Snapshot what was sent: the password can't be read back later.
-      setCreated({ id: device.id, name: device.name, imei, clientId, username, password });
+      setCreated({ id: device.id, name: device.name, imei, clientId, username, password, connection });
     } catch (error) {
       toast.error(apiErrorMessage(error, t("failedToAddDevice")));
     } finally {
@@ -195,25 +215,40 @@ export default function DeviceForm() {
         <CardHeader><CardTitle>{t("info")}</CardTitle></CardHeader>
         <CardContent className="space-y-4 pt-0">
           <div className="min-w-0">
-            <label className="mb-1.5 block text-sm font-medium">{t("deviceType")}</label>
-            <Select value={deviceType} onValueChange={setDeviceType} disabled={!deviceTypeOptions.length}>
-              <SelectTrigger className="h-11 rounded-xl">
-                <SelectValue placeholder={deviceTypesLoading ? t("loading") : t("noDeviceTypes")} />
-              </SelectTrigger>
-              <SelectContent>
-                {deviceTypeOptions.map((dt) => (
-                  <SelectItem key={dt.deviceType} value={dt.deviceType}>
-                    <div className="flex items-center gap-2"><Cpu className="size-4" /> {dt.label || dt.deviceType}</div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {!deviceTypesLoading && !deviceTypeOptions.length && (
-              <p className="mt-1.5 text-xs text-muted-foreground">{t("noDeviceTypesHint")}</p>
-            )}
+            <FieldLabel id="tracker-connection-label" required>{t("connectionType")}</FieldLabel>
+            <div role="radiogroup" aria-labelledby="tracker-connection-label" className="grid grid-cols-2 gap-2">
+              {(["mqtt", "gt06"] as const).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  role="radio"
+                  aria-checked={connection === kind}
+                  onClick={() => setConnection(kind)}
+                  className={cn(
+                    "rounded-xl border px-3 py-2.5 text-start transition-colors",
+                    connection === kind ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted",
+                  )}
+                >
+                  <span className={cn("block text-sm font-medium", connection === kind ? "text-primary" : "text-foreground")}>
+                    {t(kind === "mqtt" ? "connectionMqtt" : "connectionGt06")}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {t(kind === "mqtt" ? "connectionMqttHint" : "connectionGt06Hint")}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
           <div className="min-w-0">
-            <label id="tracker-icon-label" className="mb-1.5 block text-sm font-medium">{t("trackerIcon")}</label>
+            <FieldLabel>{t("deviceType")}</FieldLabel>
+            <div className="flex h-11 items-center gap-2 rounded-xl border border-border bg-muted px-3.5 text-sm text-foreground">
+              <Cpu className="size-4 shrink-0 text-muted-foreground" />
+              {t(connection === "mqtt" ? "deviceTypeMqtt" : "deviceTypeGt06")}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t("deviceTypeHint")}</p>
+          </div>
+          <div className="min-w-0">
+            <FieldLabel id="tracker-icon-label" required>{t("trackerIcon")}</FieldLabel>
             <div role="radiogroup" aria-labelledby="tracker-icon-label" className="grid grid-cols-5 gap-2">
               {TRACKER_ICONS.map(({ key, labelKey, Icon }) => {
                 const active = icon === key;
@@ -245,10 +280,12 @@ export default function DeviceForm() {
             placeholder={t("deviceNamePlaceholder")}
             mono={false}
             dir="auto"
+            required
           />
           <Field
-            label={t("imei")}
-            hint={t("imeiHint")}
+            required={connection === "gt06"}
+            label={connection === "gt06" ? t("imei") : `${t("imei")} (${t("optional")})`}
+            hint={t(connection === "gt06" ? "imeiHint" : "imeiHintOptional")}
             value={imei}
             onChange={(v) => setImei(v.replace(/\D/g, "").slice(0, 15))}
             placeholder="861971080061526"
@@ -257,9 +294,7 @@ export default function DeviceForm() {
             scanLabel={t("scanImei")}
           />
           <div className="min-w-0">
-            <label htmlFor="tracker-description" className="mb-1.5 block text-sm font-medium">
-              {t("description")}
-            </label>
+            <FieldLabel htmlFor="tracker-description">{t("description")}</FieldLabel>
             <textarea
               id="tracker-description"
               value={description}
@@ -275,7 +310,7 @@ export default function DeviceForm() {
       </Card>
 
       <div className="flex gap-2">
-        <Button onClick={handleCreate} disabled={busy || deviceTypesLoading || !icon || !name.trim() || !IMEI_PATTERN.test(imei)} className={cn(busy && "opacity-70")}>
+        <Button onClick={handleCreate} disabled={busy || deviceTypesLoading || !icon || !name.trim() || (connection === "gt06" ? !IMEI_PATTERN.test(imei) : imei !== "" && !IMEI_PATTERN.test(imei))} className={cn(busy && "opacity-70")}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : null}
           {busy ? t("creating") : t("create")}
         </Button>

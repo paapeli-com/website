@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { toast } from "@/shared/lib/toast";
 import {
   ArrowUpDown,
   Check,
@@ -55,7 +54,7 @@ const selectCls =
 
 export function DevicesToolbar(props: Props) {
   const { t } = useLanguage();
-  const [menu, setMenu] = useState<null | "filters" | "sort" | "actions">(null);
+  const [menu, setMenu] = useState<null | "filters" | "sort">(null);
   const filtersActive = props.fStatus !== "all" || props.fType !== "all";
 
   const SORTS: { key: SortKey; labelKey: TranslationKey }[] = [
@@ -174,27 +173,6 @@ export function DevicesToolbar(props: Props) {
                 </button>
               );
             })}
-          </div>
-        )}
-      </div>
-
-      {/* Actions */}
-      <div className="relative" onMouseLeave={close}>
-        <button onClick={() => setMenu(menu === "actions" ? null : "actions")} className={triggerCls(menu === "actions")}>
-          {t("actions")}
-          <ChevronDown className={cn("size-4 transition-transform", menu === "actions" && "rotate-180")} />
-        </button>
-        {menu === "actions" && (
-          <div className="absolute z-50 mt-1 w-44 rounded-xl border border-border bg-popover py-1 shadow-lg ltr:right-0 rtl:left-0">
-            {["Export CSV", "Bulk edit", "Delete"].map((a) => (
-              <button
-                key={a}
-                onClick={() => { close(); toast(a, { description: t("comingSoon") }); }}
-                className="flex w-full items-center px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted"
-              >
-                {a}
-              </button>
-            ))}
           </div>
         )}
       </div>

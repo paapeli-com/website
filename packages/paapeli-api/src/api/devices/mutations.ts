@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
+    BulkImportDeviceRow,
     CreateDeviceRequest,
     deviceService,
     EditDeviceRequest,
@@ -17,6 +18,19 @@ export function useEditDeviceMutation() {
             deviceService.editDevice(workspaceId, productKey, req),
         onSuccess: (_data, { workspaceId, productKey, id }) => {
             queryClient.invalidateQueries({ queryKey: ['device', workspaceId, productKey, id] });
+        },
+    });
+}
+
+export function useBulkCreateDevicesMutation() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: ["bulkCreateDevices"],
+        mutationFn: ({ workspaceId, productKey, devices }: { workspaceId: string; productKey: string; devices: BulkImportDeviceRow[] }) =>
+            deviceService.bulkCreateDevices(workspaceId, productKey, devices),
+        onSuccess: (_data, { workspaceId, productKey }) => {
+            queryClient.invalidateQueries({ queryKey: ["tenantDevices", workspaceId, productKey] });
+            queryClient.invalidateQueries({ queryKey: ["assetDevices", workspaceId, productKey] });
         },
     });
 }

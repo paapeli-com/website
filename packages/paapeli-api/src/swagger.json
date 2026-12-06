@@ -8643,6 +8643,89 @@
         }
       }
     },
+    "/api/v1/aiot/devices/{workspaceId}/{productKey}/bulk": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Create devices in bulk",
+        "description": "Creates up to 200 devices in one request, each with an ACCESS_TOKEN\ncredential generated for it. The tokens are returned in this\nresponse only, and are not shown again: store them.\n\nLimits: at most 200 rows per request, and one bulk import per\nworkspace product every 15 minutes (429 BULK_IMPORT_TOO_SOON with\nretryAfterSeconds and a Retry-After header otherwise). Every row is\nvalidated like a single create (device type from the catalog, an\nactive asset of this workspace product, a unique name). A failing\nrow does not stop the others; each row reports CREATED or FAILED.\n",
+        "operationId": "bulkCreateDevices",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "description": "Paapeli workspace ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "productKey",
+            "in": "path",
+            "description": "Product key enabled in the workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceBulkImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Every row attempted; see results",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceBulkImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No rows, more than 200 rows, or an invalid row",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceBulkImportResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ADMINISTER access required",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceBulkImportResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A bulk import of this product started less than 15 minutes ago",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceBulkImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/aiot/dashboards/{workspaceId}/{productKey}": {
       "get": {
         "tags": [
@@ -16797,19 +16880,23 @@
           "float": {
             "type": "boolean"
           },
-          "integralNumber": {
+          "double": {
             "type": "boolean"
           },
-          "floatingPointNumber": {
+          "bigDecimal": {
             "type": "boolean"
           },
-          "valueNode": {
+          "bigInteger": {
             "type": "boolean"
           },
-          "container": {
+          "textual": {
+            "type": "boolean",
+            "deprecated": true
+          },
+          "boolean": {
             "type": "boolean"
           },
-          "missingNode": {
+          "binary": {
             "type": "boolean"
           },
           "pojo": {
@@ -16819,6 +16906,9 @@
             "type": "boolean"
           },
           "int": {
+            "type": "boolean"
+          },
+          "long": {
             "type": "boolean"
           },
           "nodeType": {
@@ -16838,26 +16928,19 @@
           "string": {
             "type": "boolean"
           },
-          "long": {
+          "missingNode": {
             "type": "boolean"
           },
-          "double": {
+          "valueNode": {
             "type": "boolean"
           },
-          "bigDecimal": {
+          "container": {
             "type": "boolean"
           },
-          "bigInteger": {
+          "integralNumber": {
             "type": "boolean"
           },
-          "textual": {
-            "type": "boolean",
-            "deprecated": true
-          },
-          "boolean": {
-            "type": "boolean"
-          },
-          "binary": {
+          "floatingPointNumber": {
             "type": "boolean"
           },
           "number": {
@@ -17514,6 +17597,17 @@
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          },
+          "tags": {
+            "type": "array",
+            "description": "Up to 20 tags of at most 40 characters each. Trimmed and de-duplicated. On an update, null keeps the current tags.",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 0
+            },
+            "maxItems": 20,
+            "minItems": 0
           }
         },
         "required": [
@@ -17579,6 +17673,25 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "origin": {
+            "type": "string",
+            "description": "USER: made by a person. AUTO: the Devices overview Paapeli builds by itself; it stays AUTO after a person edits it, and is not counted as a dashboard they built.",
+            "enum": [
+              "USER",
+              "AUTO"
+            ]
+          },
+          "autoUpdating": {
+            "type": "boolean",
+            "description": "AUTO only: whether new devices are still added to it. False once a person edits it."
+          },
+          "tags": {
+            "type": "array",
+            "description": "The dashboard's tags, in the order they were saved.",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -20314,7 +20427,8 @@
               "ALARM_RAISED",
               "OTA_DEPLOYMENT_COMPLETED",
               "OTA_DEPLOYMENT_FAILED",
-              "SMS_DAILY_LIMIT_REACHED"
+              "SMS_DAILY_LIMIT_REACHED",
+              "DEVICE_FIRST_DATA"
             ]
           },
           "title": {
@@ -20491,6 +20605,123 @@
           }
         }
       },
+      "DeviceBulkImportRequest": {
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "description": "The devices to create, at most 200 per import",
+            "items": {
+              "$ref": "#/components/schemas/DeviceBulkImportRow"
+            },
+            "maxItems": 200,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "devices"
+        ]
+      },
+      "DeviceBulkImportRow": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique device name",
+            "example": "boiler-temp-01",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "type": {
+            "type": "string",
+            "description": "Device-type key from the product device-type catalog",
+            "example": "temperature_sensor",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "label": {
+            "type": "string",
+            "description": "Optional display label",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "assetId": {
+            "type": "string",
+            "description": "Paapeli workspace-product asset ID the device is placed in",
+            "maxLength": 36,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "assetId",
+          "name",
+          "type"
+        ]
+      },
+      "DeviceBulkImportResponse": {
+        "type": "object",
+        "properties": {
+          "importId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requested": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "results": {
+            "type": "array",
+            "description": "One entry per row, in the order sent. accessToken is returned only here, once; store it, it is not shown again.",
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            }
+          }
+        }
+      },
+      "Row": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1-based position of the row in the request"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "FAILED"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessToken": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
       "CreateDashboardRequest": {
         "type": "object",
         "properties": {
@@ -20531,6 +20762,17 @@
           },
           "definition": {
             "$ref": "#/components/schemas/JsonNode"
+          },
+          "tags": {
+            "type": "array",
+            "description": "Up to 20 tags of at most 40 characters each. Trimmed and de-duplicated. On an update, null keeps the current tags.",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 0
+            },
+            "maxItems": 20,
+            "minItems": 0
           }
         },
         "required": [

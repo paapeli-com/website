@@ -12,7 +12,9 @@ export type NotificationType =
     | 'OTA_DEPLOYMENT_COMPLETED'
     | 'OTA_DEPLOYMENT_FAILED'
     /** The workspace sent its alarm texts for the day; detail is the limit. Owners and admins, once a day. */
-    | 'SMS_DAILY_LIMIT_REACHED';
+    | 'SMS_DAILY_LIMIT_REACHED'
+    /** A new device's first data arrived and its charts are on the Devices overview; title is the device, detail the dashboard's ID. */
+    | 'DEVICE_FIRST_DATA';
 
 /** Something the signed-in user should know about, in one workspace product. */
 export interface NotificationResponse {

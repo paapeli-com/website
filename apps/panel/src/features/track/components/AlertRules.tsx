@@ -83,8 +83,10 @@ const topLevel = (r: AlarmRuleItem) => {
 const inputClass =
   "h-11 w-full min-w-0 rounded-xl border border-border bg-card px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary";
 
+const RULE_GRID = "lg:grid-cols-[2fr_1.2fr_1.6fr_0.8fr_0.8fr_auto]";
+
 export function AlertRules() {
-  const { t } = useLanguage();
+  const { t, label } = useLanguage();
   const workspaceId = useActiveWorkspaceId();
   const { trackers } = useTrackers();
   const trackerName = (id: string) => trackers.find((d) => d.id === id)?.name ?? t("unknownDevice");
@@ -130,47 +132,60 @@ export function AlertRules() {
         </Button>
       </div>
 
-      <div className="flex flex-col gap-2">
+      {/* A table, laid out like the Trackers list: a header row on wide
+          screens, each row stacking into a card on narrow ones. */}
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className={cn(RULE_GRID, "hidden border-b border-border px-5 py-3 text-xs font-medium text-muted-foreground lg:grid")}>
+          <span>{t("ruleName")}</span>
+          <span>{t("ruleDevice")}</span>
+          <span>{t("conditionColumn")}</span>
+          <span>{t("severity")}</span>
+          <span>{t("status")}</span>
+          <span className="w-8" />
+        </div>
         {loading &&
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-[74px] animate-pulse rounded-2xl border border-border bg-muted/40" />
+            <div key={i} className="m-3 h-10 animate-pulse rounded-xl bg-muted/60" />
           ))}
-        {!loading && rules.length === 0 && <NoData size="lg" className="rounded-2xl border border-border bg-card" />}
+        {!loading && rules.length === 0 && <NoData size="lg" />}
         {!loading &&
           rules.map((r) => {
             const top = topLevel(r);
             const sev = SEVERITIES.find((s) => s.value === top?.severity);
             const TriggerIcon = top?.rule.triggerType === "DURATION" ? Clock : Zap;
             return (
-              <div key={r.id} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
-                <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", sev?.tone ?? "bg-muted text-muted-foreground")}>
-                  <TriggerIcon className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p dir="auto" className="truncate text-sm font-semibold">{r.name}</p>
-                  <p dir="auto" className="truncate text-xs text-muted-foreground">{trackerName(r.deviceId)}</p>
-                  {top?.rule.triggerExpression && (
-                    <p dir="ltr" className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
-                      {top.rule.triggerExpression.replace(/^return\s*/, "")}
-                      {top.rule.triggerType === "DURATION" && top.rule.value ? ` · ${top.rule.value} ${t("minutes")}` : ""}
-                    </p>
-                  )}
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {sev && (
-                      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", sev.tone)}>{t(sev.label)}</span>
+              <div
+                key={r.id}
+                className={cn(RULE_GRID, "flex flex-col gap-2 border-b border-border p-4 last:border-0 lg:grid lg:items-center lg:gap-4 lg:px-5")}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", sev?.tone ?? "bg-muted text-muted-foreground")}>
+                    <TriggerIcon className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p dir="auto" className="truncate text-sm font-semibold">{label(r.name)}</p>
+                    {r.provisioningState === "FAILED" && r.lastError && (
+                      <p className="truncate text-xs text-destructive">{r.lastError}</p>
                     )}
-                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", STATE_TONE[r.provisioningState])}>
-                      {t(STATE_LABEL[r.provisioningState])}
-                    </span>
                   </div>
-                  {r.provisioningState === "FAILED" && r.lastError && (
-                    <p className="mt-1 text-xs text-destructive">{r.lastError}</p>
-                  )}
                 </div>
+                <span dir="auto" className="truncate text-sm text-muted-foreground">{trackerName(r.deviceId)}</span>
+                <span dir="ltr" className="truncate text-start font-mono text-xs text-muted-foreground">
+                  {top?.rule.triggerExpression?.replace(/^return\s*/, "") ?? ""}
+                  {top?.rule.triggerType === "DURATION" && top.rule.value ? ` · ${top.rule.value} ${t("minutes")}` : ""}
+                </span>
+                <span>
+                  {sev && <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", sev.tone)}>{t(sev.label)}</span>}
+                </span>
+                <span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STATE_TONE[r.provisioningState])}>
+                    {t(STATE_LABEL[r.provisioningState])}
+                  </span>
+                </span>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                  className="h-8 w-8 self-end p-0 text-muted-foreground hover:text-destructive lg:self-auto"
                   disabled={r.provisioningState === "DELETING"}
                   onClick={() => setConfirm(r)}
                   aria-label={t("deleteRule")}
@@ -186,7 +201,7 @@ export function AlertRules() {
 
       <Modal open={!!confirm} onClose={() => setConfirm(null)} title={t("deleteRule")}>
         <p className="text-sm text-muted-foreground">
-          {t("deleteRuleConfirm")} <span dir="auto" className="font-medium text-foreground">{confirm?.name}</span>
+          {t("deleteRuleConfirm")} <span dir="auto" className="font-medium text-foreground">{confirm ? label(confirm.name) : ""}</span>
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setConfirm(null)}>{t("cancel")}</Button>
@@ -278,13 +293,15 @@ function RuleForm({ open, onClose }: { open: boolean; onClose: () => void }) {
       ) : (
         <div className="flex flex-col gap-4">
           <div>
-            <label htmlFor="rule-name" className="mb-1.5 block text-sm font-medium">{t("ruleName")}</label>
+            <label htmlFor="rule-name" className="mb-1.5 block text-sm font-medium">
+              {t("ruleName")}<span className="ms-0.5 text-destructive" aria-label={t("required")}>*</span>
+            </label>
             <input id="rule-name" dir="auto" value={name} maxLength={255} onChange={(e) => setName(e.target.value)}
               placeholder={t("ruleNamePlaceholder")} className={inputClass} />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium">{t("ruleDevice")}</label>
+            <label className="mb-1.5 block text-sm font-medium">{t("ruleDevice")}<span className="ms-0.5 text-destructive" aria-label={t("required")}>*</span></label>
             <Select value={deviceId} onValueChange={setDeviceId}>
               <SelectTrigger className="h-11 rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -294,7 +311,7 @@ function RuleForm({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium">{t("ruleCondition")}</label>
+            <label className="mb-1.5 block text-sm font-medium">{t("ruleCondition")}<span className="ms-0.5 text-destructive" aria-label={t("required")}>*</span></label>
             <div dir="ltr" className="grid grid-cols-[1fr_auto_1fr] gap-2">
               {/* The readings this tracker has actually sent. Until it has sent
                   any (or while they load) the common ones are offered. */}
@@ -313,13 +330,14 @@ function RuleForm({ open, onClose }: { open: boolean; onClose: () => void }) {
                 </SelectContent>
               </Select>
               <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)}
-                aria-label={t("ruleValue")} placeholder={t("ruleValue")} className={cn(inputClass, "font-mono text-xs")} />
+                aria-label={t("ruleValue")} placeholder={t("ruleValue")}
+                className={cn(inputClass, "font-mono text-xs placeholder:font-sans placeholder:text-sm")} />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium">{t("severity")}</label>
+              <label className="mb-1.5 block text-sm font-medium">{t("severity")}<span className="ms-0.5 text-destructive" aria-label={t("required")}>*</span></label>
               <Select value={severity} onValueChange={setSeverity}>
                 <SelectTrigger className="h-11 rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -328,7 +346,7 @@ function RuleForm({ open, onClose }: { open: boolean; onClose: () => void }) {
               </Select>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium">{t("ruleTrigger")}</label>
+              <label className="mb-1.5 block text-sm font-medium">{t("ruleTrigger")}<span className="ms-0.5 text-destructive" aria-label={t("required")}>*</span></label>
               <div className="flex gap-2">
                 <Select value={durationOn ? "duration" : "now"} onValueChange={(v) => setDurationOn(v === "duration")}>
                   <SelectTrigger className="h-11 rounded-xl"><SelectValue /></SelectTrigger>

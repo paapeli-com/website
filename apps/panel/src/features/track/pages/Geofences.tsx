@@ -1,9 +1,12 @@
-import { useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "@/shared/lib/toast";
 import { Circle, Hexagon, Loader2, Pencil, Plus, Radar, RectangleHorizontal, Trash2, Undo2 } from "lucide-react";
 import {
   useDeleteDeviceZoneMutation,
+  useGetWorkspaceAlarmRulesQuery,
   useSaveDeviceZoneMutation,
+  type AlarmRuleItem,
+  type AlarmRuleProvisioningState,
   type Zone,
   type ZoneType,
 } from "@paapeli/api";
@@ -37,9 +40,11 @@ import { cn } from "@/shared/lib/utils";
 import { PageBreadcrumb } from "@/shell/PageBreadcrumb";
 
 /* Safe Zones, backed by the device zone API: each zone-capable tracker has at
- * most one zone — a circle, rectangle or polygon — drawn by clicking the map.
- * The mock page this replaces listed free-standing zones shared by several
- * devices; the API has no such thing, so zones are listed per tracker. */
+ * most one zone (a circle, rectangle or polygon) drawn by clicking the map.
+ *
+ * Trackers are listed in a table beside the map: each row shows the tracker's
+ * zone and the state of the alert that comes with it. Clicking a row opens its
+ * zone, or the editor, right under that row. */
 
 const SHAPES: { type: ZoneType; key: TranslationKey; Icon: typeof Circle }[] = [
   { type: "CIRCLE", key: "zoneCircle", Icon: Circle },
@@ -53,6 +58,29 @@ const HINTS: Record<ZoneType, TranslationKey> = {
   POLYGON: "drawHintPolygon",
 };
 
+/* The alert rule the gateway makes for a saved zone (ZoneAlarmRule). */
+const ZONE_RULE_NAME = "Left safe zone";
+
+const RULE_STATE_LABEL: Record<AlarmRuleProvisioningState, TranslationKey> = {
+  PROVISIONING: "ruleStateProvisioning",
+  ACTIVE: "ruleStateActive",
+  FAILED: "ruleStateFailed",
+  DELETING: "ruleStateDeleting",
+};
+
+const RULE_STATE_TONE: Record<AlarmRuleProvisioningState, string> = {
+  PROVISIONING: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
+  ACTIVE: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  FAILED: "bg-destructive/10 text-destructive",
+  DELETING: "bg-muted text-muted-foreground",
+};
+
+const ZONE_GRID = "grid grid-cols-[1.5fr_1fr_auto] items-center gap-3";
+
+/* After a save or delete the gateway sets the alert up in the background, so
+   the rules are polled for a while to show it arriving. */
+const WATCH_MS = 60_000;
+
 export default function Geofences() {
   const { t, num } = useLanguage();
   const workspaceId = useActiveWorkspaceId();
@@ -62,6 +90,23 @@ export default function Geofences() {
   const { fixes } = useTrackerPositions(workspaceId, deviceIds);
   const saveZone = useSaveDeviceZoneMutation();
   const deleteZone = useDeleteDeviceZoneMutation();
+
+  const [watching, setWatching] = useState(false);
+  useEffect(() => {
+    if (!watching) return;
+    const timer = setTimeout(() => setWatching(false), WATCH_MS);
+    return () => clearTimeout(timer);
+  }, [watching]);
+  const rulesQuery = useGetWorkspaceAlarmRulesQuery(workspaceId ?? "", PRODUCT_KEY, 1, 100, {
+    refetchInterval: watching ? 4000 : false,
+  });
+  const zoneRules = useMemo(() => {
+    const byDevice = new Map<string, AlarmRuleItem>();
+    for (const r of rulesQuery.data?.data ?? []) {
+      if (r.name === ZONE_RULE_NAME && r.provisioningState !== "DELETING") byDevice.set(r.deviceId, r);
+    }
+    return byDevice;
+  }, [rulesQuery.data]);
 
   const pageLoad = usePageLoad({ loading: load.loading || noWorkspace, failed: load.failed, onRetry: refetch });
 
@@ -88,6 +133,21 @@ export default function Geofences() {
     : s.status === "unsupported" ? t("zonesUnsupported")
     : t("zoneLoadFailed");
 
+  /* The alert column: only a tracker with a zone has one. */
+  const alertBadge = (deviceId: string, s?: TrackerZoneState) => {
+    if (s?.status !== "zone" || rulesQuery.isLoading) return null;
+    const rule = zoneRules.get(deviceId);
+    return rule ? (
+      <span className={cn("whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", RULE_STATE_TONE[rule.provisioningState])}>
+        {t(RULE_STATE_LABEL[rule.provisioningState])}
+      </span>
+    ) : (
+      <span className="whitespace-nowrap rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+        {t("zoneAlertNone")}
+      </span>
+    );
+  };
+
   const mapZones = useMemo<MapZone[]>(
     () => trackers.flatMap((d) => {
       const s = zoneStates.get(d.id);
@@ -98,7 +158,7 @@ export default function Geofences() {
   const mapDevices = useMemo(
     () => trackers.flatMap((d) => {
       const f = fixes.get(d.id);
-      // The label carries the tracker's icon — see lib/trackerIcons.
+      // The label carries the tracker's icon (see lib/trackerIcons).
       return f ? [{ id: d.id, lat: f.lat, lng: f.lng, icon: trackerIconOf(d.label)?.key }] : [];
     }),
     [trackers, fixes],
@@ -119,14 +179,15 @@ export default function Geofences() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, !!selectedZone]);
 
+  // A second click on the open row closes it.
   const select = (id: string) => {
     if (editing) return;
-    setSelectedId(id);
+    setSelectedId((current) => (current === id ? undefined : id));
   };
 
   /* A new circle or rectangle starts already placed on the tracker's last
      position, if it has one, so often it only needs adjusting. A polygon
-     starts empty — its points are the whole shape. */
+     starts empty: its points are the whole shape. */
   const freshDraft = (type: ZoneType): ZoneDraft => {
     const fresh = emptyDraft(type);
     const fix = selectedId ? fixes.get(selectedId) : undefined;
@@ -137,7 +198,7 @@ export default function Geofences() {
     setDraft(selectedZone && !type ? draftFromZone(selectedZone) : freshDraft(type ?? "CIRCLE"));
   };
 
-  // Points don't carry over between shapes — switching starts the shape over.
+  // Points don't carry over between shapes: switching starts the shape over.
   const changeShape = (type: ZoneType) => {
     if (draft?.type !== type) setDraft(freshDraft(type));
   };
@@ -158,6 +219,8 @@ export default function Geofences() {
       await saveZone.mutateAsync({ workspaceId, productKey: PRODUCT_KEY, deviceId: selectedId, zone });
       toast.success(t("zoneSaved"));
       setDraft(null);
+      setWatching(true);
+      void rulesQuery.refetch();
     } catch (error) {
       toast.error(apiErrorMessage(error, t("zoneSaveFailed")));
     }
@@ -169,6 +232,8 @@ export default function Geofences() {
       await deleteZone.mutateAsync({ workspaceId, productKey: PRODUCT_KEY, deviceId: selectedId });
       toast.success(t("zoneDeleted"));
       setConfirmDelete(false);
+      setWatching(true);
+      void rulesQuery.refetch();
     } catch (error) {
       toast.error(apiErrorMessage(error, t("zoneDeleteFailed")));
     }
@@ -179,6 +244,88 @@ export default function Geofences() {
 
   const pointCount = draft ? shapePoints(draft).length : 0;
   const complete = draft ? !!zoneFromDraft(draft) : false;
+
+  /* What opens under the selected row: its zone's actions, or the editor. */
+  const details = selected && (
+    <div className="border-b border-border bg-primary/5 px-4 py-3">
+      {editing ? (
+        <div className="space-y-3">
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+            {SHAPES.map(({ type, key, Icon }) => (
+              <button
+                key={type}
+                onClick={() => changeShape(type)}
+                className={cn(
+                  "flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
+                  draft!.type === type ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="size-3.5 shrink-0" />
+                <span className="truncate">{t(key)}</span>
+              </button>
+            ))}
+          </div>
+
+          {draft!.type === "CIRCLE" && (
+            <label className="block">
+              <span className="mb-1.5 flex items-center justify-between text-xs font-medium">
+                {t("radius")}
+                <span className="text-muted-foreground">{num(draft!.radiusMeters)} m</span>
+              </span>
+              <input
+                type="number"
+                min={1}
+                step={10}
+                dir="ltr"
+                value={draft!.radiusMeters}
+                onChange={(e) => {
+                  const r = Math.max(0, Math.round(Number(e.target.value) || 0));
+                  setDraft((d) => (d?.type === "CIRCLE" ? { ...d, radiusMeters: r } : d));
+                }}
+                className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+              />
+            </label>
+          )}
+
+          {draft!.type === "POLYGON" && (
+            <p className="text-xs text-muted-foreground">
+              {num(pointCount)} {t("points")}
+              {pointCount < 3 && ` · ${t("polygonMinPoints")}`}
+            </p>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" className="min-w-0 flex-1" onClick={handleSave} disabled={!complete || saveZone.isPending}>
+              {saveZone.isPending && <Loader2 className="size-4 animate-spin" />}
+              {t("save")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={undoPoint} disabled={pointCount === 0} aria-label={t("undoPoint")}>
+              <Undo2 className="size-4" />
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setDraft(null)}>{t("cancel")}</Button>
+          </div>
+        </div>
+      ) : selectedState?.status === "zone" ? (
+        <div className="flex gap-2">
+          <Button size="sm" className="min-w-0 flex-1" onClick={() => startEditing()}>
+            <Pencil className="size-4" />
+            {t("editZone")}
+          </Button>
+          <Button size="sm" variant="outline" className="text-destructive" onClick={() => setConfirmDelete(true)}>
+            <Trash2 className="size-4" />
+            {t("deleteZone")}
+          </Button>
+        </div>
+      ) : selectedState?.status === "none" ? (
+        <Button size="sm" className="w-full" onClick={() => startEditing("CIRCLE")}>
+          <Plus className="size-4" />
+          {t("addZone")}
+        </Button>
+      ) : (
+        <p className="text-xs text-muted-foreground">{stateLabel(selectedState)}</p>
+      )}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-6xl p-4 lg:p-6">
@@ -194,7 +341,7 @@ export default function Geofences() {
             zones={mapZones}
             devices={mapDevices}
             selectedId={selectedId}
-            onSelect={select}
+            onSelect={(id) => { if (!editing) setSelectedId(id); }}
             draft={draft}
             drawing={editing}
             onMapClick={(lat, lng, view) => setDraft((d) => (d ? addPoint(d, toCoordinate(lat, lng), view) : d))}
@@ -212,127 +359,50 @@ export default function Geofences() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          {/* Selected tracker — its zone, or the editor */}
-          {selected && (
-            <div className="rounded-2xl border border-primary/40 bg-card p-4">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Radar className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p dir="auto" className="truncate text-sm font-semibold">{selected.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{stateLabel(selectedState)}</p>
-                </div>
-              </div>
-
-              {editing ? (
-                <div className="mt-4 space-y-3">
-                  <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
-                    {SHAPES.map(({ type, key, Icon }) => (
-                      <button
-                        key={type}
-                        onClick={() => changeShape(type)}
-                        className={cn(
-                          "flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
-                          draft!.type === type ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        <Icon className="size-3.5 shrink-0" />
-                        <span className="truncate">{t(key)}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {draft!.type === "CIRCLE" && (
-                    <label className="block">
-                      <span className="mb-1.5 flex items-center justify-between text-xs font-medium">
-                        {t("radius")}
-                        <span className="text-muted-foreground">{num(draft!.radiusMeters)} m</span>
-                      </span>
-                      <input
-                        type="number"
-                        min={1}
-                        step={10}
-                        dir="ltr"
-                        value={draft!.radiusMeters}
-                        onChange={(e) => {
-                          const r = Math.max(0, Math.round(Number(e.target.value) || 0));
-                          setDraft((d) => (d?.type === "CIRCLE" ? { ...d, radiusMeters: r } : d));
-                        }}
-                        className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-                      />
-                    </label>
-                  )}
-
-                  {draft!.type === "POLYGON" && (
-                    <p className="text-xs text-muted-foreground">
-                      {num(pointCount)} {t("points")}
-                      {pointCount < 3 && ` · ${t("polygonMinPoints")}`}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-2">
-                    <Button size="sm" className="min-w-0 flex-1" onClick={handleSave} disabled={!complete || saveZone.isPending}>
-                      {saveZone.isPending && <Loader2 className="size-4 animate-spin" />}
-                      {t("save")}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={undoPoint} disabled={pointCount === 0} aria-label={t("undoPoint")}>
-                      <Undo2 className="size-4" />
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => setDraft(null)}>{t("cancel")}</Button>
-                  </div>
-                </div>
-              ) : selectedState?.status === "zone" ? (
-                <div className="mt-4 flex gap-2">
-                  <Button size="sm" className="min-w-0 flex-1" onClick={() => startEditing()}>
-                    <Pencil className="size-4" />
-                    {t("editZone")}
-                  </Button>
-                  <Button size="sm" variant="outline" className="text-destructive" onClick={() => setConfirmDelete(true)}>
-                    <Trash2 className="size-4" />
-                    {t("deleteZone")}
-                  </Button>
-                </div>
-              ) : selectedState?.status === "none" ? (
-                <Button size="sm" className="mt-4 w-full" onClick={() => startEditing("CIRCLE")}>
-                  <Plus className="size-4" />
-                  {t("addZone")}
-                </Button>
-              ) : null}
-            </div>
-          )}
-
           {!selected && trackers.length > 0 && (
-            <p className="rounded-2xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-              {t("selectTrackerForZone")}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("selectTrackerForZone")}</p>
           )}
 
-          {/* Every tracker and its zone */}
-          <div className="rounded-2xl border border-border bg-card p-2">
+          {/* Every tracker, its zone and the zone's alert */}
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className={cn(ZONE_GRID, "border-b border-border px-4 py-3 text-xs font-medium text-muted-foreground")}>
+              <span>{t("ruleDevice")}</span>
+              <span>{t("zoneColumn")}</span>
+              <span>{t("alertColumn")}</span>
+            </div>
             {trackers.length === 0 && <NoData size="sm" />}
             {trackers.map((d) => {
               const s = zoneStates.get(d.id);
+              const open = d.id === selectedId;
               return (
-                <button
-                  key={d.id}
-                  onClick={() => select(d.id)}
-                  disabled={editing && d.id !== selectedId}
-                  className={cn(
-                    "mb-1 flex w-full items-center gap-3 rounded-xl p-2.5 text-start transition-colors last:mb-0 disabled:opacity-50",
-                    d.id === selectedId ? "bg-primary/10" : "hover:bg-muted",
-                  )}
-                >
-                  <TrackerAvatar label={d.label} size={36} className="rounded-lg" />
-                  <div className="min-w-0 flex-1">
-                    <p dir="auto" className="truncate text-sm font-medium">{d.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{stateLabel(s)}</p>
-                  </div>
-                  {s?.status === "zone" && <Radar className="size-4 shrink-0 text-primary" />}
-                </button>
+                <Fragment key={d.id}>
+                  <button
+                    onClick={() => select(d.id)}
+                    disabled={editing && !open}
+                    aria-expanded={open}
+                    className={cn(
+                      ZONE_GRID,
+                      "w-full border-b border-border px-4 py-2.5 text-start transition-colors last:border-0 disabled:opacity-50",
+                      open ? "bg-primary/10" : "hover:bg-muted",
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <TrackerAvatar label={d.label} size={32} className="rounded-lg" />
+                      <span dir="auto" className="truncate text-sm font-medium">{d.name}</span>
+                    </span>
+                    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                      {s?.status === "zone" && <Radar className="size-3.5 shrink-0 text-primary" />}
+                      <span className="truncate">{stateLabel(s)}</span>
+                    </span>
+                    <span>{alertBadge(d.id, s)}</span>
+                  </button>
+                  {open && details}
+                </Fragment>
               );
             })}
           </div>
+
+          {mapZones.length > 0 && <p className="text-xs text-muted-foreground">{t("zoneAlertHint")}</p>}
         </div>
       </div>
 

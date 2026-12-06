@@ -10,9 +10,9 @@ const p = (path: string) => `${base}${path}`;
    the feature renders page content only. */
 const items = [
   { title: "Live Map", icon: MapPin, path: p("/") },
-  { title: "Devices", icon: Smartphone, path: p("/devices") },
-  { title: "Geofences", icon: Radar, path: p("/geofences") },
-  { title: "Playback", icon: History, path: p("/playback") },
+  { title: "Trackers", icon: Smartphone, path: p("/devices") },
+  { title: "Safe Zones", icon: Radar, path: p("/geofences") },
+  { title: "Route Playback", icon: History, path: p("/playback") },
   { title: "Alerts", icon: Bell, path: p("/alerts") },
 ];
 

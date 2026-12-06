@@ -9,9 +9,9 @@ import { useLanguage } from "@/features/factory/contexts/LanguageContext";
 
 const hasPersian = (v: string) => /[\u0600-\u06FF]/.test(v);
 
-/* The asset tree root is deliberately absent: it keeps its English name in
-   every language (see nodeDisplayName in lib/locationLabels). */
+/* The asset tree root is said in the reader's language, as in lib/locationLabels. */
 const SEGMENT_KEY: Record<string, string> = {
+  "main directory": "rootLocationName",
   qazvin: "locQazvin",
   tehran: "locTehran",
   "factory a": "locFactoryA",

@@ -1,3 +1,6 @@
+import { useListDashboardsQuery } from "@paapeli/api";
+import { AccessMessage } from "@/shared/components/AccessMessage";
+import { isAutoDashboard, showsDevice, VIEW_ON_DASHBOARD } from "@/features/factory/lib/autoDashboard";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/features/factory/contexts/LanguageContext";
@@ -311,10 +314,12 @@ const DeviceDetails = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [firmwareOpen, setFirmwareOpen] = useState(false);
-  const [moveOpen, setMoveOpen] = useState(false);
   const [rawOpen, setRawOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [restartOpen, setRestartOpen] = useState(false);
+  // The Devices overview, when it has charts for this device.
+  const { data: dashboardPage } = useListDashboardsQuery(workspaceId ?? "", currentProductKey(), 1, 100);
+  const overview = (dashboardPage?.data ?? []).find((d) => isAutoDashboard(d) && !!device && showsDevice(d, device.id));
   /* Restarting is the device type's own command (restart, reboot or reset in
      its catalog); a type without one has nothing to restart with. */
   const { data: commandCatalog } = useGetProductDeviceCommandsQuery(currentProductKey(), device?.type ?? "", !!device?.type);
@@ -333,12 +338,14 @@ const DeviceDetails = () => {
     }
     return (
       <>
-        <div className="flex flex-col items-center justify-center py-24 gap-4">
-          <p className="text-muted-foreground">{t("deviceNotFound")}</p>
-          <Button onClick={() => navigate(lp("/devices"))}>
-            <ArrowLeft className="h-4 w-4 me-2 rtl:rotate-180" /> {t("backToDevices")}
-          </Button>
-        </div>
+        <AccessMessage
+          kind={fetchStatus === 403 ? "forbidden" : "missing"}
+          action={
+            <Button onClick={() => navigate(lp("/devices"))}>
+              <ArrowLeft className="h-4 w-4 me-2 rtl:rotate-180" /> {t("backToDevices")}
+            </Button>
+          }
+        />
       </>
     );
   }
@@ -437,6 +444,11 @@ const DeviceDetails = () => {
               <Button onClick={() => setCommandOpen(true)}>
                 <Play className="h-4 w-4 me-2" /> {t("sendCommand")}
               </Button>
+              {overview && (
+                <Button variant="outline" onClick={() => navigate(lp(`/dashboard/${overview.id}`))}>
+                  <LayoutGrid className="h-4 w-4 me-2" /> {VIEW_ON_DASHBOARD[language === "fa" || language === "ar" ? language : "en"]}
+                </Button>
+              )}
               <Button variant="outline" onClick={() => setEditOpen(true)}>
                 <Edit className="h-4 w-4 me-2" /> {t("edit")}
               </Button>
@@ -450,7 +462,7 @@ const DeviceDetails = () => {
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline"><ChevronDown className="h-4 w-4 me-1" /> {t("more")} <MoreHorizontal className="h-4 w-4 ms-2" /></Button>
+                  <Button variant="outline"><ChevronDown className="h-4 w-4 me-1" /> {t("more")}</Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
@@ -467,10 +479,9 @@ const DeviceDetails = () => {
 
 
         {/* Stat strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <StatCard icon={Wifi} label={t("status")} value={statusLabel} tone={status === "online" ? "emerald" : "rose"} />
           <StatCard icon={Clock} label={t("lastUpdate")} value={formatRelativeTime(lastUpdate, t, formatNumber)} tone="blue" />
-          <StatCard icon={Network} label={t("gateway")} value={device.gateway || t("noData")} tone="violet" />
           <StatCard
             icon={Bell}
             label={t("activeAlarms")}
@@ -512,7 +523,6 @@ const DeviceDetails = () => {
                   <InfoRow label={t("deviceId")} value={device.deviceId} />
                   <InfoRow label={t("type")} value={profileLabelT(profile, t)} />
                   <InfoRow label={t("protocol")} value={device.protocol} />
-                  <InfoRow label={t("gateway")} value={device.gateway || "—"} />
                   <InfoRow label={t("location")} value={<LocationCell path={device.location} />} />
                   <InfoRow label={t("created")} value={formatDate(device.createdAt, language)} />
                   {/* Through InfoRow like every other row, rather than a
@@ -729,11 +739,6 @@ const DeviceDetails = () => {
                   </div>
                 } />
                 <InfoRow label={t("location")} value={<LocationCell path={device.location} />} />
-                <InfoRow label={t("gateway")} value={device.gateway || t("noData")} />
-                <div className="flex gap-2 pt-2">
-                  {/* No endpoint moves a device between locations yet. */}
-                  <Button variant="outline" size="sm" disabled><MapPin className="h-4 w-4 me-2" /> {t("moveLocation")}</Button>
-                </div>
               </CardContent>
             </Card>
 
@@ -772,7 +777,6 @@ const DeviceDetails = () => {
         <EditDeviceDialog open={editOpen} onOpenChange={setEditOpen} device={device} />
         <SendCommandDialog open={commandOpen} onOpenChange={setCommandOpen} device={device} />
         <FirmwareDialog open={firmwareOpen} onOpenChange={setFirmwareOpen} />
-        <MoveLocationDialog open={moveOpen} onOpenChange={setMoveOpen} device={device} />
         <RawDataDialog open={rawOpen} onOpenChange={setRawOpen} channels={channels} seed={seed} />
         <AlertDialog open={restartOpen} onOpenChange={setRestartOpen}>
           <AlertDialogContent>
@@ -2321,44 +2325,6 @@ const FirmwareDialog = ({ open, onOpenChange }: any) => {
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
           <Button onClick={start} disabled={progress !== null && progress < 100}>Start Update</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const MoveLocationDialog = ({ open, onOpenChange, device }: any) => {
-  const { t } = useLanguage();
-  const [loc, setLoc] = useState(device.location || "");
-  const { toast } = useToast();
-  const presets = getLocationOptions().map((l) => l.path);
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Move Location</DialogTitle>
-          <DialogDescription>Choose a new location path.</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <Label>Location Path</Label>
-          <Input value={loc} onChange={e => setLoc(e.target.value)} />
-          <div className="flex flex-wrap gap-2">
-            {presets.map(p => (
-              <Button key={p} variant="outline" size="sm" onClick={() => setLoc(p)} className="text-xs">{p}</Button>
-            ))}
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          {/* A device's location is its assetId, and no endpoint reassigns one
-              after creation — PUT /devices carries name/label/description only.
-              Until one exists this cannot be saved, so it says so. */}
-          <Button
-            onClick={() => {
-              toast({ title: t("comingSoon") || "Coming soon" });
-              onOpenChange(false);
-            }}
-          >Move</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -153,6 +153,15 @@ export interface DashboardResponse {
     definition: DashboardDefinition;
     createdAt: string;
     updatedAt: string;
+    /**
+     * USER: made by a person. AUTO: the "Devices overview" Paapeli builds from
+     * each new device's first data. It stays AUTO after a person edits it.
+     */
+    origin?: 'USER' | 'AUTO';
+    /** AUTO only: whether new devices are still added. False once a person edits it. */
+    autoUpdating?: boolean;
+    /** Up to 20 tags, each at most 40 characters. */
+    tags?: string[];
 }
 
 export interface CreateDashboardRequest {
@@ -164,6 +173,8 @@ export interface CreateDashboardRequest {
     visibility: DashboardVisibility;
     definitionSchemaVersion?: number;
     definition: DashboardDefinition;
+    /** Trimmed and de-duplicated by the gateway. Left out on an update, the current tags are kept. */
+    tags?: string[] | null;
 }
 
 export interface UpdateDashboardRequest extends CreateDashboardRequest {

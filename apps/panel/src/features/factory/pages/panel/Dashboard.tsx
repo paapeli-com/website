@@ -66,8 +66,11 @@ import { useDashboards, useViewMode, dashboardDescription, DashboardItem } from 
 import { apiErrorMessage } from "@/shared/lib/apiError";
 import { toast } from "@/shared/lib/toast";
 import { localizedPath } from "@/features/factory/lib/localizedPath";
+import { AUTO_BADGE, NEW_BADGE } from "@/features/factory/lib/autoDashboard";
 
 type Lang = "en" | "ar" | "fa";
+
+const YOU: Record<Lang, string> = { en: "You", ar: "أنت", fa: "شما" };
 
 const DICT: Record<string, Record<Lang, string>> = {
   dashboards: { en: "Dashboards", ar: "لوحات التحكم", fa: "داشبوردها" },
@@ -159,6 +162,13 @@ const DICT: Record<string, Record<Lang, string>> = {
   catSafety: { en: "Safety", ar: "السلامة", fa: "ایمنی" },
   catMaintenance: { en: "Maintenance", ar: "الصيانة", fa: "نگهداری" },
   catExecutive: { en: "Executive", ar: "تنفيذي", fa: "مدیریتی" },
+};
+
+/* The dashboards tutorial on docs.paapeli.com, in the language of the panel. */
+const DOCS_URL: Record<string, string> = {
+  en: "https://docs.paapeli.com/docs/Tutorials/dashboards",
+  fa: "https://docs.paapeli.com/fa/docs/Tutorials/dashboards",
+  ar: "https://docs.paapeli.com/ar/docs/Tutorials/dashboards",
 };
 
 const categoryColor = (cat?: string) => {
@@ -287,17 +297,24 @@ const DashboardCard = ({ d, compact, selected, onToggleSelect, onOpen, onAction,
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 min-w-0">
             <h3 className="font-semibold text-sm text-foreground truncate">{d.name}</h3>
+            {d.auto && <Badge variant="secondary" className="shrink-0 border-0 bg-primary/10 font-normal text-primary">{AUTO_BADGE[lang]}</Badge>}
+            {d.isNew && <Badge className="shrink-0 border-0 bg-emerald-500/15 font-normal text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300">{NEW_BADGE[lang]}</Badge>}
             {d.pinned && <Star className="h-3.5 w-3.5 text-primary fill-primary shrink-0" />}
           </div>
           {describe(d) && <p className={`text-xs text-muted-foreground mt-0.5 ${compact ? "line-clamp-1" : "line-clamp-2"}`}>{describe(d)}</p>}
         </div>
         <RowActions d={d} onAction={onAction} lang={lang} />
       </div>
-      {(d.category || d.builtIn) && (
+      {(d.category || d.builtIn || d.tags.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {d.category && (
             <Badge variant="secondary" className={`${categoryColor(d.category)} border-0 font-normal`}>{categoryLabel(d.category, lang)}</Badge>
           )}
+          {/* A few tags; the rest are counted, so a card never grows tall. */}
+          {d.tags.slice(0, 3).map((tag) => (
+            <Badge key={tag} variant="outline" dir="auto" className="font-normal text-muted-foreground">#{tag}</Badge>
+          ))}
+          {d.tags.length > 3 && <Badge variant="outline" className="font-normal text-muted-foreground">+{d.tags.length - 3}</Badge>}
           {d.builtIn && (
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 font-normal">
               {lang === "fa" ? "داشبورد داخلی" : lang === "ar" ? "لوحة مدمجة" : "Built-in"}
@@ -308,7 +325,7 @@ const DashboardCard = ({ d, compact, selected, onToggleSelect, onOpen, onAction,
       <div className="mt-2 space-y-1 text-xs text-muted-foreground">
         {d.location && <div className="flex items-center gap-1.5 truncate"><MapPin className="h-3 w-3 shrink-0" />{d.location}</div>}
         <div className="flex items-center gap-1.5"><Clock className="h-3 w-3 shrink-0" />{DICT.updated[lang]} {timeAgo(d.updatedAt)}</div>
-        <div className="flex items-center gap-1.5 truncate"><User className="h-3 w-3 shrink-0" />{d.owner}</div>
+        <div className="flex items-center gap-1.5 truncate"><User className="h-3 w-3 shrink-0" />{d.mine ? YOU[lang] : d.owner}</div>
       </div>
     </div>
   </Card>
@@ -337,14 +354,15 @@ const Dashboard = () => {
     let list = items;
     if (filter === "archived") list = list.filter((d) => d.archived);
     else list = list.filter((d) => !d.archived);
-    if (filter === "mine") list = list.filter((d) => d.owner === "You");
+    if (filter === "mine") list = list.filter((d) => d.mine);
     if (filter === "shared") list = list.filter((d) => d.access === "workspace");
     if (search) {
       const s = search.toLowerCase();
       list = list.filter((d) =>
         d.name.toLowerCase().includes(s) ||
         dashboardDescription(d, lang).toLowerCase().includes(s) ||
-        d.category?.toLowerCase().includes(s)
+        d.category?.toLowerCase().includes(s) ||
+        d.tags.some((tag) => tag.toLowerCase().includes(s))
       );
     }
     if (sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
@@ -446,21 +464,10 @@ const Dashboard = () => {
             <h1 className="text-xl font-bold text-foreground">{tt("dashboards")}</h1>
             <p className="text-sm text-muted-foreground mt-1">{tt("pageDesc")}</p>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-                <Plus className="h-4 w-4" />{tt("createDashboard")}<ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => navigate(lp("/dashboard/new"))}>
-                <Plus className="h-4 w-4 mr-2" />{tt("newDashboard")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate(lp("/dashboard/templates"))}>
-                <Copy className="h-4 w-4 mr-2" />{tt("createFromTemplate")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* One way to create a dashboard, so the button goes straight to it. */}
+          <Button onClick={() => navigate(lp("/dashboard/new"))} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+            <Plus className="h-4 w-4" />{tt("createDashboard")}
+          </Button>
         </div>
 
         <Card className="p-8 min-h-[520px] flex flex-col items-center justify-center text-center py-16">
@@ -484,9 +491,6 @@ const Dashboard = () => {
             <Button onClick={() => navigate(lp("/dashboard/new"))} size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
               <Plus className="h-5 w-5" />{tt("createFirst")}
             </Button>
-            <Button variant="outline" size="lg" onClick={() => navigate(lp("/dashboard/templates"))}>
-              {tt("loadFromTemplate")}
-            </Button>
             {items.some((d) => d.archived) && (
               <Button variant="ghost" size="lg" onClick={() => setFilter("archived")} className="gap-2">
                 <Archive className="h-5 w-5" />
@@ -494,9 +498,14 @@ const Dashboard = () => {
               </Button>
             )}
           </div>
-          <button className="mt-4 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
+          <a
+            href={DOCS_URL[lang] ?? DOCS_URL.en}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+          >
             {tt("learnMore")} <HelpCircle className="h-4 w-4" />
-          </button>
+          </a>
         </Card>
       </div>
     );
@@ -516,21 +525,10 @@ const Dashboard = () => {
           </div>
           <p className="text-sm text-muted-foreground mt-1">{tt("pageDesc")}</p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-              <Plus className="h-4 w-4" />{tt("createDashboard")}<ChevronDown className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => navigate(lp("/dashboard/new"))}>
-              <Plus className="h-4 w-4 mr-2" />{tt("newDashboard")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate(lp("/dashboard/templates"))}>
-              <Copy className="h-4 w-4 mr-2" />{tt("createFromTemplate")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* One way to create a dashboard, so the button goes straight to it. */}
+        <Button onClick={() => navigate(lp("/dashboard/new"))} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+          <Plus className="h-4 w-4" />{tt("createDashboard")}
+        </Button>
       </div>
 
       {/* Toolbar */}
@@ -732,6 +730,8 @@ const Dashboard = () => {
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-medium text-foreground truncate">{d.name}</span>
+                                {d.auto && <Badge variant="secondary" className="shrink-0 border-0 bg-primary/10 font-normal text-primary">{AUTO_BADGE[lang]}</Badge>}
+            {d.isNew && <Badge className="shrink-0 border-0 bg-emerald-500/15 font-normal text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300">{NEW_BADGE[lang]}</Badge>}
                                 {d.pinned && <Star className="h-3.5 w-3.5 text-primary fill-primary" />}
                               </div>
                               {dashboardDescription(d, lang) && <p className="text-xs text-muted-foreground truncate max-w-[280px]">{dashboardDescription(d, lang)}</p>}
@@ -744,8 +744,8 @@ const Dashboard = () => {
                         <td className="px-4 py-3"><LocationCell path={d.location} /></td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <div className="h-6 w-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-semibold">{d.owner.charAt(0)}</div>
-                            <span className="text-foreground">{d.owner}</span>
+                            <div className="h-6 w-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-semibold">{(d.mine ? YOU[lang] : d.owner).charAt(0)}</div>
+                            <span className="text-foreground">{d.mine ? YOU[lang] : d.owner}</span>
                           </div>
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">{timeAgo(d.updatedAt)}</td>

@@ -1,4 +1,5 @@
 import { csvCell } from "@/shared/lib/csv";
+import { useListWorkspaceMembersQuery } from "@paapeli/api";
 import { alarmRuleName } from "@/features/factory/i18n/solutionText";
 import { useEffect, useMemo, useState } from "react";
 import { formatDateTime } from "@/shared/lib/formatDate";
@@ -100,19 +101,30 @@ const toStatus = (raw: string): AlertStatus => {
   return state === "cleared" ? "resolved" : state;
 };
 
-const formatElapsed = (ms: number) => {
+/* "53 days 2 hours" in the reader's own words and digits. */
+const ELAPSED_UNITS: Record<string, [string, string, string]> = {
+  en: ["d", "h", "m"],
+  fa: [" روز", " ساعت", " دقیقه"],
+  ar: [" يوم", " ساعة", " دقيقة"],
+};
+const formatElapsed = (ms: number, language = "en") => {
   const totalMin = Math.max(0, Math.floor(ms / 60_000));
   const d = Math.floor(totalMin / 1440);
   const h = Math.floor((totalMin % 1440) / 60);
   const m = totalMin % 60;
-  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+  const [du, hu, mu] = ELAPSED_UNITS[language] ?? ELAPSED_UNITS.en;
+  const n = (v: number) => v.toLocaleString(language === "fa" ? "fa-IR" : language === "ar" ? "ar-EG" : "en-US");
+  return d ? `${n(d)}${du} ${n(h)}${hu}` : h ? `${n(h)}${hu} ${n(m)}${mu}` : `${n(m)}${mu}`;
 };
+
+/** How far back the time filter reaches, in milliseconds. */
+const PERIODS: Record<string, number> = { "24h": 86_400_000, "7d": 7 * 86_400_000, "30d": 30 * 86_400_000 };
 
 /* Each alarm carries its own device and asset. `locationPath` is the asset's
    full breadcrumb from the asset tree, when it has loaded; otherwise the bare
    asset name stands in. A cleared alarm lasted until its clear; one cleared
    without a recorded time has no duration. */
-const toAlert = (a: WorkspaceAlarmItem, locationPath: string | undefined): Alert => {
+const toAlert = (a: WorkspaceAlarmItem, locationPath: string | undefined, language: string): Alert => {
   const status = toStatus(a.status);
   const created = new Date(a.createdAt).getTime();
   const cleared = a.clearedAt ? new Date(a.clearedAt).getTime() : null;
@@ -130,8 +142,8 @@ const toAlert = (a: WorkspaceAlarmItem, locationPath: string | undefined): Alert
     triggerCondition: "",
     startTime: new Date(created).toISOString(),
     duration: status !== "resolved"
-      ? formatElapsed(Date.now() - created)
-      : cleared !== null ? formatElapsed(cleared - created) : "",
+      ? formatElapsed(Date.now() - created, language)
+      : cleared !== null ? formatElapsed(cleared - created, language) : "",
     acknowledgedAt: a.acknowledgedAt ?? undefined,
     resolvedAt: a.clearedAt ?? undefined,
     notes: [],
@@ -218,7 +230,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
   }, [alarmsQuery.isError]);
   const alerts: Alert[] = useMemo(() => {
     const pathById = new Map(assetLocations.map((o) => [o.id, o.path]));
-    return (alarmsQuery.data ?? []).map((a) => toAlert(a, a.assetId ? pathById.get(a.assetId) : undefined));
+    return (alarmsQuery.data ?? []).map((a) => toAlert(a, a.assetId ? pathById.get(a.assetId) : undefined, language));
   }, [alarmsQuery.data, assetLocations]);
 
   const alarmActions = useAlarmActions(workspaceId, currentProductKey());
@@ -246,6 +258,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
   const [device, setDevice] = useState("all");
   const [assignee, setAssignee] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [period, setPeriod] = useState("all");
   const [timeRange, setTimeRange] = useState("24h");
   const [listView, setListView] = useState<"table" | "grid" | "compact" | "board">("table");
   const [sortKey, setSortKey] = useState<string>("severity");
@@ -283,7 +296,16 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
 
   const locations = useMemo(() => Array.from(new Set(alerts.map(a => a.locationId).filter(Boolean))), [alerts]);
   const devices = useMemo(() => Array.from(new Set(alerts.map(a => a.deviceId))), [alerts]);
-  const assignees = useMemo(() => Array.from(new Set(alerts.map(a => a.assignedTo).filter(Boolean))) as string[], [alerts]);
+  /* Every active member, so the filter can be set before anyone is assigned,
+     and anyone named on an alarm who has since left. */
+  const { data: memberPage } = useListWorkspaceMembersQuery(workspaceId ?? "", "", 1, 100);
+  const assignees = useMemo(() => {
+    const names = (memberPage?.data ?? [])
+      .filter((m) => m.status === "ACTIVE")
+      .map((m) => m.displayName || m.email || "")
+      .filter(Boolean);
+    return Array.from(new Set([...names, ...(alerts.map(a => a.assignedTo).filter(Boolean) as string[])]));
+  }, [memberPage, alerts]);
 
   const filtered = useMemo(() => {
     const sevRank: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
@@ -308,7 +330,8 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
       if (severity !== "all" && a.severity !== severity) return false;
       if (location !== "all" && a.locationId !== location) return false;
       if (device !== "all" && a.deviceId !== device) return false;
-      if (assignee !== "all" && a.assignedTo !== assignee) return false;
+      if (assignee === "none" ? !!a.assignedTo : assignee !== "all" && a.assignedTo !== assignee) return false;
+      if (period !== "all" && Date.now() - new Date(a.startTime).getTime() > PERIODS[period]) return false;
       if (statusFilter !== "all" && a.status !== statusFilter) return false;
       return true;
     }).sort((a, b) => {
@@ -332,7 +355,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
         default: return (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0);
       }
     });
-  }, [alerts, activeKpi, statusChip, search, severity, location, device, assignee, statusFilter, sortKey, sortDir, language]);
+  }, [alerts, activeKpi, statusChip, search, severity, location, device, assignee, statusFilter, period, sortKey, sortDir, language]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -375,7 +398,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
 
   const clearFilters = () => {
     setActiveKpi("active"); setStatusChip("all"); setSearch("");
-    setSeverity("all"); setLocation("all"); setDevice("all"); setAssignee("all"); setStatusFilter("all");
+    setSeverity("all"); setLocation("all"); setDevice("all"); setAssignee("all"); setStatusFilter("all"); setPeriod("all");
   };
 
   const kpis = [
@@ -440,6 +463,16 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
       {(() => {
         const filterFields: FilterField[] = [
           {
+            key: "period", label: tt("alertPeriod"), value: period,
+            onChange: (v) => { setPeriod(v); setPage(1); },
+            options: [
+              { value: "all", label: tt("all") },
+              { value: "24h", label: tt("periodLastDay") },
+              { value: "7d", label: tt("periodLastWeek") },
+              { value: "30d", label: tt("periodLastMonth") },
+            ],
+          },
+          {
             key: "severity", label: tt("alertSeverity"), value: severity,
             onChange: (v) => { setSeverity(v); setPage(1); },
             options: [
@@ -463,6 +496,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
             onChange: (v) => { setAssignee(v); setPage(1); },
             options: [
               { value: "all", label: tt("all") },
+              { value: "none", label: tt("alertUnassigned") },
               ...assignees.map(a => ({ value: a, label: a })),
             ],
           },
@@ -482,7 +516,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
           { key: "newest", label: tt("sortNewest") },
           { key: "oldest", label: tt("sortOldest") },
         ];
-        const activeFilterCount = [severity, location, assignee, statusFilter].filter(v => v !== "all").length;
+        const activeFilterCount = [severity, location, assignee, statusFilter, period].filter(v => v !== "all").length;
         const handleExport = () => {
           const header = ["id", "ruleName", "severity", "status", "deviceName", "locationName", "assignedTo"];
           const csv = [header.join(","), ...filtered.map(a => header.map(h => csvCell((a as any)[h])).join(","))].join("\n");
@@ -504,7 +538,7 @@ export const AlertList = ({ ruleCount = null, onViewRules }: AlertListProps = {}
             view={{ value: listView, onChange: setListView, available: ["table"] }}
             onRefresh={handleRefresh}
             isRefreshing={isRefreshing}
-            filter={{ fields: filterFields, activeCount: activeFilterCount, onClear: () => { setSeverity("all"); setLocation("all"); setAssignee("all"); setStatusFilter("all"); setPage(1); } }}
+            filter={{ fields: filterFields, activeCount: activeFilterCount, onClear: () => { setSeverity("all"); setLocation("all"); setAssignee("all"); setStatusFilter("all"); setPeriod("all"); setPage(1); } }}
             sort={{ options: sortOptions, value: sortKey, onChange: setSortKey }}
             actions={actionItems}
             selectionCount={selectedAlerts.length}
