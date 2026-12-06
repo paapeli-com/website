@@ -9,8 +9,8 @@ export function AccessMessage({ kind, action }: { kind: "forbidden" | "missing";
   const Icon = kind === "forbidden" ? Lock : SearchX;
   return (
     <div data-uniform-type className="flex flex-col items-center justify-center gap-3 px-4 py-20 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="size-5" />
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Icon className="h-5 w-5" />
       </span>
       <p className="text-sm font-semibold text-foreground">
         {accessText(kind === "forbidden" ? "forbiddenTitle" : "missingTitle")}
