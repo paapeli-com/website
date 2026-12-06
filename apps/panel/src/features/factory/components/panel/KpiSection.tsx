@@ -10,12 +10,13 @@ interface KpiSectionProps {
   children: ReactNode;
   /** Optional label for the toggle tooltip */
   label?: string;
+  toggleLabels?: { show: string; hide: string };
   className?: string;
 }
 
 const PREFIX = "paapeli.kpi.visible.";
 
-export const KpiSection = ({ storageKey, children, label = "KPI cards", className }: KpiSectionProps) => {
+export const KpiSection = ({ storageKey, children, label = "KPI cards", toggleLabels, className }: KpiSectionProps) => {
   const key = PREFIX + storageKey;
   const [visible, setVisible] = useState<boolean>(true);
 
@@ -36,6 +37,7 @@ export const KpiSection = ({ storageKey, children, label = "KPI cards", classNam
     });
   };
 
+  const toggleLabel = visible ? toggleLabels?.hide ?? `Hide ${label}` : toggleLabels?.show ?? `Show ${label}`;
   const ToggleBtn = (
     <TooltipProvider delayDuration={150}>
       <Tooltip>
@@ -46,14 +48,14 @@ export const KpiSection = ({ storageKey, children, label = "KPI cards", classNam
             size="sm"
             onClick={toggle}
             className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1 bg-background/80 backdrop-blur-sm shadow-sm"
-            aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+            aria-label={toggleLabel}
             aria-expanded={visible}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
             {visible ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">{visible ? `Hide ${label}` : `Show ${label}`}</TooltipContent>
+        <TooltipContent side="bottom">{toggleLabel}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

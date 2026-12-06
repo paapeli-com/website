@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { KpiSection } from "@/features/factory/components/panel/KpiSection";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentUserId } from "@paapeli/brand/session";
 import { readWalletHistory, type TransactionStatus, type WalletTransaction } from "@paapeli/api/workspaces";
@@ -10,10 +12,10 @@ import { formatDateTime } from "@/shared/lib/formatDate";
 import { formatWalletBalance } from "@/shared/lib/billingCurrency";
 import { apiProblem } from "@/shared/lib/apiError";
 import { useWorkspaceSelection } from "../contexts/WorkspaceContext";
-import { Button, Card, Input, PageHeader, Stat } from "../ui";
+import { Button, Card, compactTableHeader, Input, PageHeader, Stat } from "../ui";
 
-const statuses = { pending: "Payment pending", credited: "Wallet credited", failed: "Payment failed" } satisfies Record<TransactionStatus, string>;
-const columns = ["Date & time", "Amount", "Status", "Balance after", "Performed by", "Actions"];
+const statuses = { pending: "Payment Pending", credited: "Wallet Credited", failed: "Payment Failed" } satisfies Record<TransactionStatus, string>;
+const columns = ["Date & Time", "Amount", "Status", "Balance After", "Performed By", "Actions"];
 const linkStyle = "text-sm font-semibold text-primary hover:underline";
 
 export function TransactionHistory({ workspaceId, recent = false }: { workspaceId: string; recent?: boolean }) {
@@ -41,8 +43,8 @@ export function TransactionHistory({ workspaceId, recent = false }: { workspaceI
     money(row.balanceAfterRials), row.displayName || row.callerId || "—",
   ];
   const detailCells = (row: WalletTransaction): [string, string][] => [
-    ["Transaction ID", row.id], ["Tracking code", row.trackingCode ?? "—"], ["Role", row.role ? t(row.role) : "—"],
-    ["Type", t("Wallet top-up")], ["Description", t("Add credit")], ["Payment gateway", t("Iran Kish (PSP)")],
+    ["Transaction ID", row.id], ["Tracking Code", row.trackingCode ?? "—"], ["Role", row.role ? t(row.role) : "—"],
+    ["Type", t("Wallet Top-Up")], ["Description", t("Add Credit")], ["Payment Gateway", t("Iran Kish (PSP)")],
   ];
   async function exportHistory() {
     if (activeExport.current) return;
@@ -63,27 +65,37 @@ export function TransactionHistory({ workspaceId, recent = false }: { workspaceI
     }
   }
   const data = history.isError ? undefined : history.data;
+  const activeFilters = Number(Boolean(search)) + Number(Boolean(status));
+  function changeSort(value: string) {
+    setSort(value);
+    setPage(0);
+  }
   const selectStyle = "rounded-lg border border-border bg-card px-3 py-2 text-sm";
   return <>
-    {!recent && data && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Stat label={t("Available balance")} value={money(data.balanceRials)} />
-      <Stat label={t("Total top-ups")} value={money(data.totalTopUpRials)} />
-      <Stat label={t("Total deductions")} value={money(data.totalDeductionRials)} />
-      <Stat label={t("Transaction count")} value={localizeDigits(lang, data.count)} />
-    </div>}
+    {!recent && data && <KpiSection storageKey="cloud.transactions" toggleLabels={{ show: t("Show KPI Cards"), hide: t("Hide KPI Cards") }}>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label={t("Available Balance")} value={data.balanceRials == null ? t("Balance Unavailable") : money(data.balanceRials)} />
+        <Stat label={t("Total Top-Ups")} value={money(data.totalTopUpRials)} />
+        <Stat label={t("Total Deductions")} value={money(data.totalDeductionRials)} />
+        <Stat label={t("Transaction Count")} value={localizeDigits(lang, data.count)} />
+      </div>
+    </KpiSection>}
     <Card className="min-w-0 space-y-4">
       {recent ? <div className="flex items-center justify-between gap-2">
-        <h2 className="font-bold">{t("Recent transactions")}</h2>
-        <Link className={linkStyle} to="/CloudManagement/transactions">{t("View all")}</Link>
+        <h2 className="text-base font-semibold text-foreground">{t("Recent Transactions")}</h2>
+        <Link className={linkStyle} to="/CloudManagement/transactions">{t("View All")}</Link>
       </div> : <div className="flex flex-wrap items-center gap-2">
-        <Input aria-label={t("Search transactions")} placeholder={t("Search transactions")} className="max-w-sm" maxLength={128}
+        <Input aria-label={t("Search Transactions")} placeholder={t("Search Transactions")} className="max-w-sm" maxLength={128}
           value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} />
         <select className={selectStyle} aria-label={t("Status")} value={status} onChange={e => { setStatus(e.target.value); setPage(0); }}>
-          <option value="">{t("All statuses")}</option>
+          <option value="">{t("All Statuses")}</option>
           {Object.entries(statuses).map(([key,label]) => <option key={key} value={key}>{t(label)}</option>)}
         </select>
-        <select className={selectStyle} aria-label={t("Sort")} value={sort} onChange={e => { setSort(e.target.value); setPage(0); }}>
-          <option value="newest">{t("Newest first")}</option><option value="oldest">{t("Oldest first")}</option>
+        {activeFilters > 0 && <Button variant="ghost" onClick={() => { setSearch(""); setStatus(""); setPage(0); }}>
+          {t("Clear Filters")} ({localizeDigits(lang, activeFilters)})
+        </Button>}
+        <select className={selectStyle} aria-label={t("Sort")} value={sort} onChange={e => changeSort(e.target.value)}>
+          <option value="newest">{t("Newest First")}</option><option value="oldest">{t("Oldest First")}</option>
         </select>
         <Button variant="ghost" disabled={history.isFetching} onClick={() => void history.refetch()}>{t("Refresh")}</Button>
         <Button variant="ghost" disabled={!data?.matched || exporting} onClick={exportHistory}>{t("Export CSV")}</Button>
@@ -92,18 +104,26 @@ export function TransactionHistory({ workspaceId, recent = false }: { workspaceI
       {history.isError ? <div role="status" className="space-y-2">
         <p>{t(apiProblem(history.error).status === 403 ? "You do not have billing access in this workspace." : "Transaction history unavailable")}</p>
         <Button variant="ghost" onClick={() => void history.refetch()}>{t("Retry")}</Button>
-      </div> : !data ? <p role="status">{t("Checking billing access…")}</p> :
-        !data.items.length ? <div className="space-y-2 py-6 text-center">
-          <p>{t(data.count ? "No matching transactions" : "No transactions yet")}</p>
-          {!data.count && <Link className={linkStyle} to="/CloudManagement/wallet#add-credit">{t("Add credit")}</Link>}
-        </div> : <div className="overflow-x-auto"><table className="w-full text-start text-sm">
-          <thead><tr>{columns.map(label => <th key={label} scope="col" className="whitespace-nowrap p-2 text-start">{t(label)}</th>)}</tr></thead>
-          <tbody>{data.items.map(row => <Fragment key={row.id}>
-            <tr className="border-t">{mainCells(row).map((value, i) => <td key={columns[i]} className="p-2"><bdi>{value}</bdi></td>)}
-              <td className="p-2"><button className={linkStyle} aria-expanded={expanded === row.id}
+      </div> :
+        <div className="overflow-x-auto rounded-xl border border-border"><table className="w-full text-start text-sm">
+          <thead className="bg-muted/40"><tr>{columns.map((label, index) => {
+            const sortable = !recent && index === 0;
+            return <th key={label} scope="col" className={compactTableHeader}
+              aria-sort={sortable ? (sort === "newest" ? "descending" : "ascending") : undefined}>
+              {sortable ? <button type="button" className="inline-flex h-9 items-center gap-1" onClick={() => changeSort(sort === "newest" ? "oldest" : "newest")}>
+                {t(label)} {sort === "newest" ? <ChevronDown aria-hidden className="size-4" /> : <ChevronUp aria-hidden className="size-4" />}
+              </button> : t(label)}
+            </th>;
+          })}</tr></thead>
+          <tbody>{!data ? <tr><td colSpan={columns.length} className="p-3"><p role="status">{t("Checking billing access…")}</p></td></tr>
+          : !data.items.length ? <tr><td colSpan={columns.length} className="px-3 py-6">
+            <p className="text-center">{t(data.count ? "No matching transactions" : "No transactions yet")}</p>
+          </td></tr> : data.items.map(row => <Fragment key={row.id}>
+            <tr className="border-t">{mainCells(row).map((value, i) => <td key={columns[i]} className="whitespace-nowrap p-3"><bdi>{value}</bdi></td>)}
+              <td className="p-3"><button className={linkStyle} aria-expanded={expanded === row.id}
                 onClick={() => setExpanded(expanded === row.id ? null : row.id)}>{t("View")}</button></td></tr>
             {expanded === row.id && <tr><td colSpan={columns.length} className="bg-muted p-3"><dl className="grid gap-3 sm:grid-cols-3">
-              {detailCells(row).map(([label,value]) => <div key={label}><dt className="text-muted-foreground">{t(label)}</dt><dd className="break-all"><bdi>{value}</bdi></dd></div>)}
+              {detailCells(row).map(([label,value]) => <div key={label}><dt className="text-xs text-muted-foreground">{t(label)}</dt><dd className="break-all"><bdi>{value}</bdi></dd></div>)}
             </dl></td></tr>}
           </Fragment>)}</tbody>
         </table></div>}
@@ -120,7 +140,7 @@ export default function Transactions() {
   const t = useShellT();
   const workspace = useWorkspaceSelection();
   return <div data-uniform-type className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
-    <PageHeader title={t("Transactions")} description={workspace.selected?.workspaceName} />
+    <PageHeader compact title={t("Transactions")} description={workspace.selected?.workspaceName} />
     {workspace.isError ? <Card><p>{t("Workspaces are unavailable.")}</p><Button onClick={workspace.retryWorkspaces}>{t("Retry")}</Button></Card>
       : workspace.selectedId ? <TransactionHistory key={workspace.selectedId} workspaceId={workspace.selectedId} />
       : <Card>{t(workspace.isLoading ? "Checking billing access…" : "Select a workspace to view billing.")}</Card>}

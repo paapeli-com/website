@@ -206,17 +206,19 @@ export function useComingSoon() {
   return (title: string) => toast.info(t(title), { description: t("Coming soon.") });
 }
 
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+export function PageHeader({ title, description, actions, compact }: { title: string; description?: string; actions?: ReactNode; compact?: boolean }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+        <h1 className={cn("font-bold text-foreground", compact ? "text-xl" : "text-2xl")}>{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
+
+export const compactTableHeader = "h-10 whitespace-nowrap border-b border-border px-3 text-start text-xs font-medium text-muted-foreground";
 
 /** Card-wrapped data table, optionally with a header row (title + actions). */
 export function Table({
@@ -225,11 +227,13 @@ export function Table({
   head,
   className,
   empty,
+  compact,
 }: {
   columns: ReactNode[];
   rows: ReactNode[][];
   head?: ReactNode;
   className?: string;
+  compact?: boolean;
   /** What an empty table says; a plain "Nothing here yet." without it. */
   empty?: { title?: ReactNode; description?: ReactNode; icon?: LucideIcon; action?: ReactNode };
 }) {
@@ -241,7 +245,7 @@ export function Table({
           <thead>
             <tr className="bg-muted/40">
               {columns.map((c, i) => (
-                <th key={i} className="whitespace-nowrap border-b border-border px-4 py-2.5 text-start text-xs font-semibold text-muted-foreground">
+                <th key={i} scope="col" className={compact ? compactTableHeader : "whitespace-nowrap border-b border-border px-4 py-2.5 text-start text-xs font-semibold text-muted-foreground"}>
                   {c}
                 </th>
               ))}
@@ -260,7 +264,7 @@ export function Table({
                   {row.map((cell, ci) => (
                     <td
                       key={ci}
-                      className={cn("whitespace-nowrap px-4 py-3 text-[13.5px] text-muted-foreground", ci === 0 && "font-medium text-foreground")}
+                      className={cn("whitespace-nowrap text-muted-foreground", compact ? "p-3 text-sm" : "px-4 py-3 text-[13.5px]", ci === 0 && "font-medium text-foreground")}
                     >
                       {cell}
                     </td>

@@ -53,15 +53,14 @@ export const MAPIR_API_KEY = import.meta.env.PAAPELI_MAPIR_API_KEY?.trim() || ""
    that forgets the flag hides the unreleased products instead of shipping
    them. */
 const stage = import.meta.env.PAAPELI_STAGE?.trim().toLowerCase();
-export const STAGING_WALLET_PREVIEW = import.meta.env.PROD && stage === "staging"
+export const IS_STAGING = stage ? stage === "staging" : import.meta.env.DEV;
+export const STAGING_WALLET_PREVIEW = IS_STAGING && !DEV_WALLET_CHECKOUT
   && configured === "https://api.paapeli.me";
 const productionWalletCheckout = import.meta.env.PROD && stage === "production"
   && configured === "https://api.paapeli.com";
 export const LIVE_WALLET_CHECKOUT = productionWalletCheckout;
 export const WALLET_CHECKOUT = STAGING_WALLET_PREVIEW || DEV_WALLET_CHECKOUT || LIVE_WALLET_CHECKOUT;
 export const WALLET_PROVIDER_LABEL = DEV_WALLET_CHECKOUT ? "Iran Kish (test provider)" : "Iran Kish (PSP)";
-
-export const IS_STAGING = stage ? stage === "staging" : import.meta.env.DEV;
 
 /* Products that are built but not launched: AI Inference and AI Agent Maker
    today. Staging opens them; production lists them as "Coming soon" with no

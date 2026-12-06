@@ -52,24 +52,24 @@ export default function Wallet() {
     <Card className="flex flex-col gap-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold">{t("Available balance")}</h2>
+          <h2 className="text-sm font-semibold text-foreground">{t("Available Balance")}</h2>
           <p className="mt-2 text-xl font-semibold">{account.data?.balanceRials != null
             ? <bdi>{formatWalletBalance(account.data.balanceRials, language)}</bdi>
-            : t("Balance unavailable")}</p>
+            : t("Balance Unavailable")}</p>
         </div>
         <span className="rounded-xl bg-primary/10 p-3 text-primary"><Coins aria-hidden="true" /></span>
       </div>
       <dl className="divide-y divide-border rounded-xl border border-border px-3 text-sm">
         <div className="flex items-baseline justify-between gap-3 py-3">
-          <dt>{t("Workspace")}</dt>
+          <dt className="text-xs text-muted-foreground">{t("Workspace")}</dt>
           <dd className="min-w-0 break-words text-end font-semibold"><bdi>{selected.workspaceName}</bdi></dd>
         </div>
         <div className="flex justify-between gap-3 py-3">
-          <dt>{t("Billing currency")}</dt>
+          <dt className="text-xs text-muted-foreground">{t("Billing Currency")}</dt>
           <dd className="font-semibold">{currencyName("TOMAN", language)}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-3 py-3">
-          <dt>{t("Currency change")}</dt>
+          <dt className="text-xs text-muted-foreground">{t("Currency Change")}</dt>
           <dd className="text-end">{t("Currency changes are unavailable.")}</dd>
         </div>
       </dl>
@@ -78,7 +78,7 @@ export default function Wallet() {
   const history = canRead && selected && <TransactionHistory key={selected.workspaceId} recent workspaceId={selected.workspaceId} />;
   return (
     <div data-uniform-type className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
-      <PageHeader title={t("Wallet")} description={t("Manage your workspace balance and add credit.")} />
+      <PageHeader compact title={t("Wallet")} description={t("Manage your workspace balance and add credit.")} />
       {message || !selected ? (
         <Card className="flex flex-col items-start gap-3">
           <p role="status" className="text-sm text-muted-foreground">{message && t(message)}</p>
@@ -91,8 +91,7 @@ export default function Wallet() {
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             {balance}
             <Card className="flex flex-col items-start gap-3">
-              <h2 id="add-credit" ref={creditHeading} tabIndex={-1} className="scroll-mt-20 text-base font-bold">{t("Add credit")}</h2>
-              <p className="text-sm text-muted-foreground">{t("Workspace")}: <bdi className="font-semibold text-foreground">{selected.workspaceName}</bdi></p>
+              <h2 id="add-credit" ref={creditHeading} tabIndex={-1} className="scroll-mt-20 text-base font-semibold text-foreground">{t("Add Credit")}</h2>
               <p className="flex w-full items-center gap-2 rounded-lg bg-muted px-3 py-3 text-sm">
                 <Info aria-hidden="true" className="size-4 shrink-0" />
                 {t("Wallet top-ups are not available yet.")}
