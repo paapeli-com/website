@@ -129,26 +129,36 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
         <h2 className="font-bold">{t("Payment details")}</h2>
         <Breakdown amounts={review} />{workspaceLabel}
       </Card> : balance}
-      <Card className="flex flex-col gap-3">
-        <h2 id="add-credit" ref={heading} tabIndex={-1} className="font-bold">{t(review ? "Payment gateway" : "Add credit")}</h2>
-        {!review && workspaceLabel}
-        {options.isError ? <><p role="status">{t(message(options.error))}</p><Button variant="ghost" onClick={() => options.refetch()}>{t("Retry")}</Button></> :
-          !options.data ? <p role="status">{t("Checking billing access…")}</p> : <>
-            {!review && <>
-              <label className="text-sm font-semibold" htmlFor="credit-toman">{t("Credit amount (Toman)")}</label>
-              <Input id="credit-toman" inputMode="numeric" value={input} disabled={busy || !!attempt} onChange={e => setInput(e.target.value
-                .replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776)).replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)))} />
-              <div className="flex flex-wrap gap-2">{options.data.presetsToman.map(n =>
-                <Button key={n} variant="ghost" disabled={busy || !!attempt} onClick={() => setInput(String(n))}>{money(n)}</Button>)}</div>
-              <p className="text-xs text-muted-foreground">{money(options.data.minimumCreditToman)} – {money(options.data.maximumCreditToman)}</p>
+      <div className="flex min-w-0 flex-col gap-4">
+        {review && <Card className="space-y-3">
+          <label htmlFor="discount-code" className="block font-bold">{t("Discount code")}</label>
+          <div className="flex items-center gap-2">
+            <Input id="discount-code" autoComplete="off" dir="auto" placeholder={t("Enter discount code")} />
+            <Button type="button" disabled>{t("Apply")}</Button>
+          </div>
+        </Card>}
+        <Card className="flex flex-col gap-3">
+          <h2 id="add-credit" ref={heading} tabIndex={-1} className="font-bold">{t(review ? "Payment gateway" : "Add credit")}</h2>
+          {!review && workspaceLabel}
+          {options.isError ? <><p role="status">{t(message(options.error))}</p><Button variant="ghost" onClick={() => options.refetch()}>{t("Retry")}</Button></> :
+            !options.data ? <p role="status">{t("Checking billing access…")}</p> : <>
+              {!review && <>
+                <label className="text-sm font-semibold" htmlFor="credit-toman">{t("Credit amount (Toman)")}</label>
+                <Input id="credit-toman" inputMode="numeric" aria-describedby="credit-limits" value={input} disabled={busy || !!attempt} onChange={e => setInput(e.target.value
+                  .replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776)).replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)))} />
+                <div className="flex flex-wrap gap-2">{options.data.presetsToman.map(n =>
+                  <Button key={n} variant="ghost" aria-pressed={credit === n} className="aria-pressed:border-primary" disabled={busy || !!attempt} onClick={() => setInput(String(n))}>{money(n)}</Button>)}</div>
+                <p id="credit-limits" className="text-xs text-muted-foreground"><bdi>{money(options.data.minimumCreditToman)}</bdi> – <bdi>{money(options.data.maximumCreditToman)}</bdi></p>
+              </>}
+              <label className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3 text-sm font-semibold">
+                <input type="radio" checked readOnly className="accent-primary" />
+                <CreditCard aria-hidden="true" />{t(review ? WALLET_PROVIDER_LABEL : "Direct payment")}
+              </label>
+              {!review && <Button disabled={!valid || busy} onClick={proceed}>{t("Continue to payment")}</Button>}
             </>}
-            <div className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3 text-sm font-semibold">
-              <CreditCard aria-hidden="true" />{t(review ? WALLET_PROVIDER_LABEL : "Direct payment")}
-            </div>
-            {!review && <Button disabled={!valid || busy} onClick={proceed}>{t("Continue to payment")}</Button>}
-          </>}
-        {error && <p role="alert" className="text-sm">{t(error)}</p>}
-      </Card>
+          {error && <p role="alert" className="text-sm">{t(error)}</p>}
+        </Card>
+      </div>
     </div>
     {review ? <Card className="flex justify-between gap-2">
       <Button variant="ghost" disabled={busy} onClick={() => { setReview(null); setError(""); }}>{t("Back")}</Button>

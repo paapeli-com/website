@@ -64,8 +64,12 @@ export default function Wallet() {
           <dd className="min-w-0 break-words text-end font-semibold"><bdi>{selected.workspaceName}</bdi></dd>
         </div>
         <div className="flex justify-between gap-3 py-3">
-          <dt>{t("Wallet currency")}</dt>
+          <dt>{t("Billing currency")}</dt>
           <dd className="font-semibold">{currencyName("TOMAN", language)}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 py-3">
+          <dt>{t("Currency change")}</dt>
+          <dd className="text-end">{t("Currency changes are unavailable.")}</dd>
         </div>
       </dl>
     </Card>
