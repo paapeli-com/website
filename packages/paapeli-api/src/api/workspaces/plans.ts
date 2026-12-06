@@ -1,5 +1,5 @@
-import { apiClient } from '../napiHttpHandler.js';
-import type { TopUpAmounts } from './topUps.js';
+import { apiClient } from '../napiHttpHandler';
+import type { TopUpAmounts } from './topUps';
 
 /* Buying a product plan from the workspace's wallet. The contract is written
    down in packages/paapeli-api/docs/plan-purchase.md. All amounts are in Rials. */

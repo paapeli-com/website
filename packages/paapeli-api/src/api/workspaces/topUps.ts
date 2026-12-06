@@ -1,4 +1,4 @@
-import { apiClient } from '../napiHttpHandler.js';
+import { apiClient } from '../napiHttpHandler';
 
 export interface TopUpAmounts {
     creditRials: number;
