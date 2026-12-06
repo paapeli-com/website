@@ -6,7 +6,7 @@ import { topUps, type TopUpAmounts, type UserWorkspace } from "@paapeli/api/work
 import { getCurrentUserId } from "@paapeli/brand/session";
 import { localizeDigits, useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useShellT } from "@/shared/i18n/shell";
-import { LIVE_WALLET_CHECKOUT, WALLET_PROVIDER_LABEL } from "@/shared/config";
+import { LIVE_WALLET_CHECKOUT, STAGING_WALLET_PREVIEW, WALLET_PROVIDER_LABEL } from "@/shared/config";
 import { apiProblem } from "@/shared/lib/apiError";
 import { currencyName } from "@/shared/lib/billingCurrency";
 import { useWorkspaceSelection } from "../contexts/WorkspaceContext";
@@ -47,7 +47,7 @@ function readAttempt(storage: string): Attempt | null {
 export function WalletCheckout({ workspace, balance, history }: { workspace: UserWorkspace; balance: ReactNode; history: ReactNode }) {
   const { workspaceId: id, workspaceName: name } = workspace;
   const storage = `wallet.top-up.v1:${getCurrentUserId()}:${id}`;
-  const [attempt, setAttempt] = useState(() => readAttempt(storage));
+  const [attempt, setAttempt] = useState(() => STAGING_WALLET_PREVIEW ? null : readAttempt(storage));
   const [input, setInput] = useState(attempt ? String(attempt.credit) : "");
   const [review, setReview] = useState<TopUpAmounts | null>(null);
   const [error, setError] = useState("");
@@ -69,10 +69,11 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
   }, [location.key, location.hash]);
 
   const credit = Number(input);
+  const paymentPaused = STAGING_WALLET_PREVIEW || options.data?.paymentEnabled === false;
   const valid = options.data && /^\d+$/.test(input) && Number.isSafeInteger(credit)
     && credit >= options.data.minimumCreditToman && credit <= options.data.maximumCreditToman;
   async function proceed() {
-    if (locked.current || !valid) return;
+    if (locked.current || !valid || (review && paymentPaused)) return;
     locked.current = true;
     setBusy(true);
     setError("");
@@ -151,7 +152,10 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
     </div>
     {review ? <Card className="flex justify-between gap-2">
       <Button variant="ghost" disabled={busy} onClick={() => { setReview(null); setError(""); }}>{t("Back")}</Button>
-      <Button disabled={busy || !valid || options.isError} onClick={proceed}>{t("Pay")} {money(review.payableRials / 10)}</Button>
+      <div className="flex items-center gap-2">
+        {paymentPaused && <span className="text-sm text-muted-foreground">{t("Coming soon.")}</span>}
+        <Button disabled={paymentPaused || busy || !valid || options.isError} onClick={proceed}>{t("Pay")} {money(review.payableRials / 10)}</Button>
+      </div>
     </Card> : history}
   </>;
 }

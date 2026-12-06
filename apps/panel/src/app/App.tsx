@@ -7,6 +7,7 @@ import { getToken } from "@paapeli/brand/session";
 import { solutionPath, productKeyFor } from "@paapeli/brand/config";
 import { BrandProvider } from "@/shell/BrandProvider";
 import { Layout } from "@/shell/Layout";
+import { WorkspaceProvider } from "@/features/cloud-management/contexts/WorkspaceContext";
 import { RequireAuth } from "@/shell/RequireAuth";
 import { OPEN_CLOUD_SERVER, PAAPELI_API_BASE_URL, SHOW_IAAS, SHOW_UNRELEASED_PRODUCTS } from "@/shared/config";
 import { isRTLLanguage, useAppLanguage } from "@/shared/i18n/appLanguage";
@@ -63,7 +64,7 @@ export default function App() {
               path="/"
               element={
                 <RequireAuth>
-                  <Layout />
+                  <WorkspaceProvider><Layout /></WorkspaceProvider>
                 </RequireAuth>
               }
             >

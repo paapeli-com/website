@@ -53,13 +53,13 @@ export const MAPIR_API_KEY = import.meta.env.PAAPELI_MAPIR_API_KEY?.trim() || ""
    that forgets the flag hides the unreleased products instead of shipping
    them. */
 const stage = import.meta.env.PAAPELI_STAGE?.trim().toLowerCase();
-const stagingWalletCheckout = import.meta.env.PROD && import.meta.env.PAAPELI_STAGE === "staging"
-  && import.meta.env.PAAPELI_STAGING_WALLET === "true" && import.meta.env.PAAPELI_API_BASE_URL === "https://api.paapeli.me";
+export const STAGING_WALLET_PREVIEW = import.meta.env.PROD && stage === "staging"
+  && configured === "https://api.paapeli.me";
 const productionWalletCheckout = import.meta.env.PROD && stage === "production"
   && configured === "https://api.paapeli.com";
-export const LIVE_WALLET_CHECKOUT = stagingWalletCheckout || productionWalletCheckout;
-export const WALLET_CHECKOUT = DEV_WALLET_CHECKOUT || LIVE_WALLET_CHECKOUT;
-export const WALLET_PROVIDER_LABEL = LIVE_WALLET_CHECKOUT ? "Iran Kish (PSP)" : "Iran Kish (test provider)";
+export const LIVE_WALLET_CHECKOUT = productionWalletCheckout;
+export const WALLET_CHECKOUT = STAGING_WALLET_PREVIEW || DEV_WALLET_CHECKOUT || LIVE_WALLET_CHECKOUT;
+export const WALLET_PROVIDER_LABEL = DEV_WALLET_CHECKOUT ? "Iran Kish (test provider)" : "Iran Kish (PSP)";
 
 export const IS_STAGING = stage ? stage === "staging" : import.meta.env.DEV;
 

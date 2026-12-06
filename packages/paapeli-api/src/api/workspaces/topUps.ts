@@ -7,6 +7,7 @@ export interface TopUpAmounts {
 }
 
 interface CreditOptions {
+    paymentEnabled?: boolean;
     minimumCreditToman: number;
     maximumCreditToman: number;
     presetsToman: number[];

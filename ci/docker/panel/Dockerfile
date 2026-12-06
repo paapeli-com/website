@@ -29,8 +29,6 @@ ENV PAAPELI_MAPIR_API_KEY=$PAAPELI_MAPIR_API_KEY
 # also the default, so a build that forgets the arg cannot leak them.
 ARG PAAPELI_STAGE=production
 ENV PAAPELI_STAGE=$PAAPELI_STAGE
-ARG PAAPELI_STAGING_WALLET=false
-ENV PAAPELI_STAGING_WALLET=$PAAPELI_STAGING_WALLET
 # ONE Vite build. This used to be five independent builds whose outputs were
 # stitched together at runtime via Module Federation; features are now
 # build-time lazy chunks of this single build (see apps/panel/vite.config.ts).

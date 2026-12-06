@@ -3,25 +3,13 @@ import { Link } from "react-router-dom";
 import { toast } from "@/shared/lib/toast";
 import { ArrowLeftRight, CreditCard, FileText, Gauge, Gift, Plus, Settings } from "lucide-react";
 import { useDisplayName } from "@/shared/hooks/useDisplayName";
-import { localizeDigits, useAppLanguage } from "@/shared/i18n/appLanguage";
+import { useAppLanguage } from "@/shared/i18n/appLanguage";
+import { useBillingAccountQuery } from "@paapeli/api";
+import { useWorkspaceSelection } from "@/features/cloud-management/contexts/WorkspaceContext";
 import { useShellT } from "@/shared/i18n/shell";
 import { cn } from "@/shared/lib/utils";
 import { menuRowBase, menuRowIdle } from "@/shell/menuRow";
-import { useBillingCurrency } from "@/shared/lib/billingCurrency";
-
-/* No billing integration yet.
-
-   The header used to show a fixed "2,999,185 IRR" with "about 11 days of
-   usage" — a specific enough figure to be read as this workspace's real
-   credit, in the header of every page. Both are null until the balance is
-   fetched; set WALLET_BALANCE from the API and the formatting below applies
-   to it unchanged.
-
-   The currency beside it was a fixed "IRR". It comes from the account now,
-   like every other amount in the panel, so the header cannot disagree with
-   the billing page. */
-const WALLET_BALANCE: string | null = null;
-const USAGE_ESTIMATE: string | null = null;
+import { formatWalletBalance } from "@/shared/lib/billingCurrency";
 
 const MENU_ITEMS = [
   { title: "Redeem gift or credit code", icon: Gift },
@@ -35,8 +23,10 @@ export function WalletMenu() {
   const displayName = useDisplayName();
   const language = useAppLanguage();
   const t = useShellT();
-  const { name: currency } = useBillingCurrency();
-  const balance = WALLET_BALANCE === null ? null : localizeDigits(language, WALLET_BALANCE);
+  const { selectedId } = useWorkspaceSelection();
+  const account = useBillingAccountQuery(selectedId ?? "");
+  const balance = !account.isError && account.data?.balanceRials != null
+    ? formatWalletBalance(account.data.balanceRials, language) : null;
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,10 +53,7 @@ export function WalletMenu() {
         {balance === null ? (
           <span className="sr-only">{t("Workspace balance")}</span>
         ) : (
-          <>
-            <span className="text-base font-bold text-foreground">{balance}</span>
-            <span className="text-muted-foreground">{currency}</span>
-          </>
+          <bdi className="text-base font-bold text-foreground">{balance}</bdi>
         )}
       </button>
 
@@ -77,16 +64,11 @@ export function WalletMenu() {
             {balance === null ? (
               <span className="text-lg font-semibold text-muted-foreground">—</span>
             ) : (
-              <>
-                <span className="text-3xl font-bold text-foreground">{balance}</span>
-                <span className="text-sm text-muted-foreground">{currency}</span>
-              </>
+              <bdi className="text-3xl font-bold text-foreground">{balance}</bdi>
             )}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {[displayName, USAGE_ESTIMATE && t(USAGE_ESTIMATE)]
-              .filter(Boolean)
-              .join(" · ")}
+            {displayName}
           </p>
 
           <Link

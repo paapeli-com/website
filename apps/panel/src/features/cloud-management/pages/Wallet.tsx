@@ -87,7 +87,7 @@ export default function Wallet() {
           {retry && <Button onClick={retry}>{t("Retry")}</Button>}
         </Card>
       ) : WALLET_CHECKOUT ? (
-        <WalletCheckout key={selected.workspaceId} workspace={selected} balance={balance} history={history} />
+        <WalletCheckout key={`${selected.workspaceId}:${location.key}`} workspace={selected} balance={balance} history={history} />
       ) : (
         <>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

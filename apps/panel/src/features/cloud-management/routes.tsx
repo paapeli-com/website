@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useCreateProductMutation } from "@paapeli/api";
-import { WorkspaceProvider } from "./contexts/WorkspaceContext";
 import Overview from "./pages/Overview";
 import Workspaces from "./pages/Workspaces";
 import Subscriptions from "./pages/Subscriptions";
@@ -54,7 +53,6 @@ export default function CloudManagementRoutes() {
   // }, []); // eslint-disable-line
 
   return (
-    <WorkspaceProvider>
       <Routes>
         {/* Route path PATTERNS in a descendant <Routes> resolve relative to
             the "/CloudManagement/*" mount automatically — but <Navigate to>
@@ -84,6 +82,5 @@ export default function CloudManagementRoutes() {
         <Route path="/organisation" element={<Navigate to="../members" replace />} />
         <Route path="*" element={<Navigate to="overview" replace />} />
       </Routes>
-    </WorkspaceProvider>
   );
 }
