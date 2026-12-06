@@ -6,6 +6,7 @@ import Workspaces from "./pages/Workspaces";
 import Subscriptions from "./pages/Subscriptions";
 import Billing from "./pages/Billing";
 import Wallet from "./pages/Wallet";
+import Transactions from "./pages/Transactions";
 import { WalletPaymentStatus } from "./pages/WalletCheckout";
 import { WALLET_CHECKOUT } from "@/shared/config";
 import InvoiceDetail from "./pages/InvoiceDetail";
@@ -68,6 +69,7 @@ export default function CloudManagementRoutes() {
         <Route path="/checkout" element={<PlanCheckout />} />
         <Route path="/orders/:workspaceId/:orderId" element={<PlanOrderStatus />} />
         <Route path="/wallet" element={<Wallet />} />
+        <Route path="/transactions" element={<Transactions />} />
         {WALLET_CHECKOUT && <Route path="/wallet/:workspaceId/payments/:paymentId" element={<WalletPaymentStatus />} />}
         <Route path="/billing" element={<Billing />} />
         <Route path="/billing/:invoiceId" element={<InvoiceDetail />} />

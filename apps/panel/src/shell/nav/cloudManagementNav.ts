@@ -27,7 +27,7 @@ const items: NavItem[] = [
     children: [
       { title: "Wallet", icon: Coins, path: p("/wallet") },
       { title: "Billing & Invoices", icon: FileText, path: p("/billing") },
-      { title: "Transactions", icon: ArrowLeftRight, comingSoon: true },
+      { title: "Transactions", icon: ArrowLeftRight, path: p("/transactions") },
     ],
   },
   { title: "Usage & Quotas", icon: Gauge, path: p("/usage") },

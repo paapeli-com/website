@@ -83,7 +83,11 @@ export function WalletMenu() {
           <div className="my-4 -mx-5 border-t border-border" />
 
           <div className="space-y-1">
-            {MENU_ITEMS.map((item) => (
+            {MENU_ITEMS.map((item) => item.title === "Transactions" ? (
+              <Link key={item.title} to="/CloudManagement/transactions" className={cn(menuRowBase, menuRowIdle)} onClick={() => setOpen(false)}>
+                <item.icon className="size-5 text-muted-foreground" />{t(item.title)}
+              </Link>
+            ) : (
               <button
                 key={item.title}
                 onClick={() => handlePick(item.title)}

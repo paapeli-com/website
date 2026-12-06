@@ -61,6 +61,7 @@ export default function Billing() {
         description={t("Invoices, credit notes and the billing profile.")}
         actions={
           <>
+            <Button variant="ghost" onClick={() => navigate("/CloudManagement/transactions")}>{t("Transactions")}</Button>
             <Button variant="ghost" onClick={() => soon("Export CSV")}>{t("Export CSV")}</Button>
             <Button onClick={() => soon("Pay open balance")}>{t("Pay open balance")}</Button>
           </>

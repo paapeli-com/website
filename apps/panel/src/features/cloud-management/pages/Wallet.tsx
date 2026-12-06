@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { Coins, Info, Receipt } from "lucide-react";
+import { Coins, Info } from "lucide-react";
 import { useBillingAccountQuery } from "@paapeli/api";
 import { useWorkspaceSelection } from "../contexts/WorkspaceContext";
-import { Button, Card, PageHeader, Table } from "../ui";
+import { Button, Card, PageHeader } from "../ui";
+import { TransactionHistory } from "./Transactions";
 import { useShellT } from "@/shared/i18n/shell";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { apiProblem } from "@/shared/lib/apiError";
@@ -74,14 +75,7 @@ export default function Wallet() {
       </dl>
     </Card>
   ) : null;
-  const history = canRead && (
-    <Table
-      columns={["Date & time", "Type", "Description", "Amount", "Balance"].map(label => t(label))}
-      head={<h2 className="text-sm font-bold">{t("Recent transactions")}</h2>}
-      rows={[]}
-      empty={{ icon: Receipt, title: t("Transaction history unavailable") }}
-    />
-  );
+  const history = canRead && selected && <TransactionHistory key={selected.workspaceId} recent workspaceId={selected.workspaceId} />;
   return (
     <div data-uniform-type className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
       <PageHeader title={t("Wallet")} description={t("Manage your workspace balance and add credit.")} />
