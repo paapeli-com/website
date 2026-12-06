@@ -1,4 +1,5 @@
 import { useListDashboardsQuery } from "@paapeli/api";
+import { AccessMessage } from "@/shared/components/AccessMessage";
 import { isAutoDashboard, showsDevice, VIEW_ON_DASHBOARD } from "@/features/factory/lib/autoDashboard";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -337,12 +338,14 @@ const DeviceDetails = () => {
     }
     return (
       <>
-        <div className="flex flex-col items-center justify-center py-24 gap-4">
-          <p className="text-muted-foreground">{t("deviceNotFound")}</p>
-          <Button onClick={() => navigate(lp("/devices"))}>
-            <ArrowLeft className="h-4 w-4 me-2 rtl:rotate-180" /> {t("backToDevices")}
-          </Button>
-        </div>
+        <AccessMessage
+          kind={fetchStatus === 403 ? "forbidden" : "missing"}
+          action={
+            <Button onClick={() => navigate(lp("/devices"))}>
+              <ArrowLeft className="h-4 w-4 me-2 rtl:rotate-180" /> {t("backToDevices")}
+            </Button>
+          }
+        />
       </>
     );
   }

@@ -61,6 +61,7 @@ export function useTracker(deviceId: string | undefined) {
     load: queryLoad(deviceQuery),
     /** The id matches no device in this workspace — a stale or mistyped link. */
     notFound: (deviceQuery.error as { response?: { status?: number } } | null)?.response?.status === 404,
+    forbidden: (deviceQuery.error as { response?: { status?: number } } | null)?.response?.status === 403,
     refetchDevice: deviceQuery.refetch,
     telemetry: telemetryQuery.data,
     telemetryLoading: telemetryQuery.isLoading,

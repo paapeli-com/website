@@ -11,6 +11,8 @@
  * Callers used to drop all of it and show a fixed string like "Failed to
  * create asset", which told the user nothing they could act on.
  */
+import { accessText } from "./accessText";
+
 interface ProblemDetail {
   detail?: unknown;
   message?: unknown;
@@ -58,6 +60,9 @@ export const isMissing = (error: unknown): boolean => {
 };
 
 export function apiErrorMessage(error: unknown, fallback: string): string {
+  /* A refusal reads the same everywhere, in the page's language: the
+     server's own 403 text is English and names an internal permission. */
+  if ((error as { response?: { status?: number } })?.response?.status === 403) return accessText("forbidden");
   const data = (error as { response?: { data?: ProblemDetail } })?.response?.data;
   const said = data && (asText(data.detail) ?? asText(data.message) ?? asText(data.title));
   if (said) return said;

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { AccessMessage } from "@/shared/components/AccessMessage";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Send } from "lucide-react";
 import { useLanguage } from "@/features/track/i18n/LanguageContext";
@@ -56,7 +57,7 @@ export default function DeviceDetail() {
 
   const pageLoad = usePageLoad({
     loading: tracker.load.loading || !workspaceId,
-    failed: tracker.load.failed && !tracker.notFound,
+    failed: tracker.load.failed && !tracker.notFound && !tracker.forbidden,
     onRetry: tracker.refetchDevice,
   });
 
@@ -66,11 +67,13 @@ export default function DeviceDetail() {
   const speed = latestSpeed(telemetry);
   const lastReport = rows[0]?.ts;
 
-  if (tracker.notFound) {
+  if (tracker.notFound || tracker.forbidden) {
     return (
       <div className="mx-auto max-w-5xl p-4 lg:p-6">
         <div className="mb-5"><BackButton /></div>
-        <NoData size="lg" className="rounded-2xl border border-border bg-card" />
+        <div className="rounded-2xl border border-border bg-card">
+          <AccessMessage kind={tracker.forbidden ? "forbidden" : "missing"} />
+        </div>
       </div>
     );
   }
