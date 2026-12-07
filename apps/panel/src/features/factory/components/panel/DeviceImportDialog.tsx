@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Download, FileUp, KeyRound, Loader2, XCircle } from "lucide-react";
+import { AlertTriangle, BookOpen, CheckCircle2, Clock, Download, FileUp, KeyRound, Loader2, XCircle } from "lucide-react";
 import {
   BULK_IMPORT_MAX_ROWS,
   BULK_IMPORT_WINDOW_MINUTES,
@@ -39,10 +39,33 @@ const T = {
     fa: "چند دستگاه را با یک فایل CSV بسازید. هر دستگاه توکن دسترسی خودش را می‌گیرد.",
     ar: "أنشئ عدة أجهزة من ملف CSV واحد. يحصل كل جهاز على رمز وصول خاص به.",
   },
-  rules: {
-    en: `One device per row, at most ${BULK_IMPORT_MAX_ROWS} rows. Columns: name, type, location, label, description. Only name and type are required. One import every ${BULK_IMPORT_WINDOW_MINUTES} minutes.`,
-    fa: `هر سطر یک دستگاه، حداکثر ${BULK_IMPORT_MAX_ROWS} سطر. ستون‌ها: name، type، location، label، description. فقط name و type الزامی‌اند. هر ${BULK_IMPORT_WINDOW_MINUTES} دقیقه یک بار.`,
-    ar: `جهاز واحد في كل سطر، ${BULK_IMPORT_MAX_ROWS} سطرًا على الأكثر. الأعمدة: name وtype وlocation وlabel وdescription. الاسم والنوع فقط إلزاميان. استيراد واحد كل ${BULK_IMPORT_WINDOW_MINUTES} دقيقة.`,
+  step1: { en: "1. Get the template", fa: "۱. دریافت فایل نمونه", ar: "١. تنزيل القالب" },
+  step1Text: {
+    en: "Download the sample file and open it in Excel or any spreadsheet. Write one device in each row, then save it as CSV (UTF-8).",
+    fa: "فایل نمونه را دریافت کنید و در Excel یا هر برنامهٔ صفحه‌گسترده باز کنید. در هر سطر یک دستگاه بنویسید و فایل را با قالب CSV (UTF-8) ذخیره کنید.",
+    ar: "نزّل الملف النموذجي وافتحه في Excel أو أي برنامج جداول. اكتب جهازاً واحداً في كل سطر، ثم احفظه بصيغة CSV (UTF-8).",
+  },
+  step2: { en: "2. Upload and check", fa: "۲. بارگذاری و بررسی", ar: "٢. الرفع والتحقق" },
+  step2Text: {
+    en: `Choose your file. The panel checks every row before anything is created. Up to ${BULK_IMPORT_MAX_ROWS} devices and 1 MB per file.`,
+    fa: `فایل خود را انتخاب کنید. پنل پیش از ساخت هر دستگاه، همهٔ سطرها را بررسی می‌کند. حداکثر ${BULK_IMPORT_MAX_ROWS} دستگاه و ۱ مگابایت در هر فایل.`,
+    ar: `اختر ملفك. تتحقق اللوحة من كل سطر قبل إنشاء أي جهاز. حتى ${BULK_IMPORT_MAX_ROWS} جهاز و1 ميغابايت لكل ملف.`,
+  },
+  step3: { en: "3. Create and download the tokens", fa: "۳. ساخت و دریافت توکن‌ها", ar: "٣. الإنشاء وتنزيل الرموز" },
+  step3Text: {
+    en: "Each device that is created gets its own access token. You download them all in one CSV file, which is offered only once.",
+    fa: "هر دستگاهی که ساخته شود توکن دسترسی خودش را می‌گیرد. همهٔ توکن‌ها را در یک فایل CSV دریافت می‌کنید که فقط یک بار ارائه می‌شود.",
+    ar: "يحصل كل جهاز يُنشأ على رمز وصول خاص به. تنزّل الرموز كلها في ملف CSV واحد يُعرض مرة واحدة فقط.",
+  },
+  limit: {
+    en: `One import every ${BULK_IMPORT_WINDOW_MINUTES} minutes for this product in this workspace. The time counts from the start of the previous import, whoever made it.`,
+    fa: `برای این محصول در این فضای کاری، هر ${BULK_IMPORT_WINDOW_MINUTES} دقیقه فقط یک بار می‌توان فایل بارگذاری کرد. این زمان از شروع بارگذاری قبلی شمرده می‌شود، هر عضوی که آن را انجام داده باشد.`,
+    ar: `استيراد واحد كل ${BULK_IMPORT_WINDOW_MINUTES} دقيقة لهذا المنتج في مساحة العمل هذه. تُحسب المدة من بدء الاستيراد السابق، أياً كان من قام به.`,
+  },
+  guide: {
+    en: "Guide: columns, examples and the tokens file",
+    fa: "راهنما: ستون‌ها، نمونه و فایل توکن‌ها",
+    ar: "الدليل: الأعمدة والأمثلة وملف الرموز",
   },
   template: { en: "Download template", fa: "دریافت فایل نمونه", ar: "تنزيل القالب" },
   choose: { en: "Choose CSV file", fa: "انتخاب فایل CSV", ar: "اختيار ملف CSV" },
@@ -272,7 +295,11 @@ export function DeviceImportDialog({ open, onOpenChange }: { open: boolean; onOp
   };
 
   const downloadTemplate = () => {
-    const type = types[0]?.deviceType ?? "sensor";
+    /* A type the import can really create: the general type if the catalog
+       has one, never a virtual one (those are made by the gateway, not by
+       a token-holding device). */
+    const real = types.filter((dt) => !/^virtual/i.test(dt.deviceType));
+    const type = (real.find((dt) => /^(default|general)([ _-]?device)?$/i.test(dt.deviceType)) ?? real[0])?.deviceType ?? "default";
     downloadCsv("device-import-template", [...COLUMNS], [
       ["boiler-temp-01", type, ROOT_LOCATION_NAME, "Boiler temperature", "Optional description"],
       ["boiler-temp-02", type, "", "", ""],
@@ -284,25 +311,47 @@ export function DeviceImportDialog({ open, onOpenChange }: { open: boolean; onOp
 
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(true) : close())}>
-      <DialogContent data-uniform-type dir={isRTL ? "rtl" : "ltr"} className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent data-uniform-type dir={isRTL ? "rtl" : "ltr"} className="w-[min(56rem,calc(100vw-2rem))] max-w-none content-start min-h-[min(36rem,85vh)] max-h-[90vh] overflow-y-auto p-6">
         <DialogHeader>
           <DialogTitle className="text-base font-semibold">{tt("title")}</DialogTitle>
           <DialogDescription className="text-sm">{tt("desc")}</DialogDescription>
         </DialogHeader>
 
         {!result && (
-          <div className="space-y-3">
-            <p className="rounded-md bg-muted px-3 py-2 text-xs leading-5 text-muted-foreground">{tt("rules")}</p>
+          <div className="space-y-4">
             <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
               onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => fileRef.current?.click()} disabled={!ready || bulk.isPending}>
-                {ready ? <FileUp className="h-4 w-4 me-1.5" /> : <Loader2 className="h-4 w-4 me-1.5 animate-spin" />}
-                {checked ? tt("another") : tt("choose")}
-              </Button>
-              <Button size="sm" variant="outline" onClick={downloadTemplate} disabled={!ready}>
-                <Download className="h-4 w-4 me-1.5" />{tt("template")}
-              </Button>
+            <div className="grid gap-3 md:grid-cols-3">
+              <section className="flex flex-col gap-2 rounded-lg border border-border p-4">
+                <h3 className="text-sm font-semibold">{tt("step1")}</h3>
+                <p className="flex-1 text-xs leading-5 text-muted-foreground">{tt("step1Text")}</p>
+                <Button size="sm" variant="outline" className="w-fit" onClick={downloadTemplate} disabled={!ready}>
+                  <Download className="h-4 w-4 me-1.5" />{tt("template")}
+                </Button>
+              </section>
+              <section className="flex flex-col gap-2 rounded-lg border border-border p-4">
+                <h3 className="text-sm font-semibold">{tt("step2")}</h3>
+                <p className="flex-1 text-xs leading-5 text-muted-foreground">{tt("step2Text")}</p>
+                <Button size="sm" className="w-fit" onClick={() => fileRef.current?.click()} disabled={!ready || bulk.isPending}>
+                  {ready ? <FileUp className="h-4 w-4 me-1.5" /> : <Loader2 className="h-4 w-4 me-1.5 animate-spin" />}
+                  {checked ? tt("another") : tt("choose")}
+                </Button>
+              </section>
+              <section className="flex flex-col gap-2 rounded-lg border border-border p-4">
+                <h3 className="text-sm font-semibold">{tt("step3")}</h3>
+                <p className="flex-1 text-xs leading-5 text-muted-foreground">{tt("step3Text")}</p>
+              </section>
+            </div>
+            <div className="flex flex-wrap items-start justify-between gap-2 rounded-md bg-muted px-3 py-2 text-xs leading-5 text-muted-foreground">
+              <span className="flex items-start gap-1.5"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />{tt("limit")}</span>
+              <a
+                href={`https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/connect-first-device#bulk-import`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+              >
+                <BookOpen className="h-3.5 w-3.5" />{tt("guide")}
+              </a>
             </div>
             {!ready && <p className="text-xs text-muted-foreground">{tt("loadingCatalog")}</p>}
             {fileError && <p className="flex items-center gap-1.5 text-xs text-destructive"><AlertTriangle className="h-3.5 w-3.5 shrink-0" />{fileError}</p>}
