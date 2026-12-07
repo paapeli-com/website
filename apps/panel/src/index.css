@@ -315,6 +315,8 @@ html[lang="fa"] body {
 [data-uniform-type] .text-sm { font-size: 0.875rem !important; line-height: 1.25rem !important; }
 [data-uniform-type] .text-xs { font-size: 0.75rem !important; line-height: 1rem !important; }
 [data-uniform-type] .text-\[11px\] { font-size: 11px !important; line-height: 1.25 !important; }
+/* Dropdown and context menu rows: between text-xs and text-sm. */
+[data-uniform-type] .text-\[13px\] { font-size: 13px !important; line-height: 1.25rem !important; }
 /* Inputs are text-base below md and md:text-sm above it; the restated
    text-base would otherwise win at every width. */
 @media (min-width: 768px) {
