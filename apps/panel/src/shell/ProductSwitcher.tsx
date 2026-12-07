@@ -123,7 +123,13 @@ export function ProductSwitcher() {
   const activeSolutionName =
     activeProduct.solutions?.find((s) => s.id === activeSolution)?.name ?? activeProduct.name;
 
-  const triggerLabel = onHome ? t("Home") : onAiInference
+  /* Cloud Management belongs to the account, not to a product, so the
+     switcher names no product there; it only offers to open one. */
+  const onCloudManagement = path.startsWith("/cloudmanagement");
+
+  const triggerLabel = onHome ? t("Home") : onCloudManagement
+    ? t("Select product")
+    : onAiInference
       ? t("AI Inference (MaaS)")
       : onCloudServer
         ? t("Cloud Server")

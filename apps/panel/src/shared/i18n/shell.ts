@@ -636,6 +636,7 @@ const fa: Record<string, string> = {
 
   // Product switcher
   "Switch Product": "تغییر محصول",
+  "Select product": "انتخاب محصول",
   "Manage Products": "مدیریت محصولات",
   soon: "به‌زودی",
   Soon: "به‌زودی",
@@ -1525,6 +1526,7 @@ const ar: Record<string, string> = {
 
   // Product switcher
   "Switch Product": "تبديل المنتج",
+  "Select product": "اختر المنتج",
   "Manage Products": "إدارة المنتجات",
   soon: "قريباً",
   Soon: "قريباً",
