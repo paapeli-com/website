@@ -28,17 +28,9 @@ import { DEFAULT_LOCALE, LOCALES } from "@/lib/seo";
    now one.
 
    The five "hubs" were a second product lineup that the header never
-   offered. Each goes to the page that covers the same ground.
-
-   Smart Cities, Makers & Developers and INOTEX 2026 were removed
-   without a redirect and Search Console found them as 404s. Smart
-   Cities sits closest to Smart Buildings, the makers page to the
-   platform, and the event page has nothing left to point at but home. */
+   offered. Each goes to the page that covers the same ground. */
 const RETIRED: Record<string, string> = {
   "/ota": "/features/ota-updates",
-  "/smart-cities": "/smart-buildings",
-  "/makers-developers": "/aiot-platform",
-  "/inotex-2026": "/",
   "/operations-hub": "/aiot-platform",
   "/edge-hub": "/edge-computing",
   "/intelligence-hub": "/intelligence-insight",
