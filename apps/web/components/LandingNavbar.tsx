@@ -80,7 +80,6 @@ const MENUS: Record<string, MegaMenu> = {
         /* No page of its own yet: it goes to the contact form, and the ?from
            tag says which link asked. */
         { id: "whiteLabel", href: "/contact?from=white-label" },
-        { id: "github", href: "https://github.com/paapeli-com" },
       ],
     ],
   },
@@ -121,7 +120,6 @@ const MENU_COPY: Record<string, Record<string, { title: string; description: str
     developers: { title: "Developer APIs", description: "Build industrial applications and integrations on top of the Paapeli platform." },
     sdkApis: { title: "SDKs", description: "Access SDKs and integration tools for connecting devices, systems, and external services." },
     whiteLabel: { title: "White-Label Platform", description: "Launch your own branded industrial platform powered by Paapeli infrastructure." },
-    github: { title: "GitHub", description: "Explore open-source components, code examples, and developer resources." },
     aiReadiness: { title: "AI Readiness Assessment", description: "Measure how ready your organisation is to create real value with AI across seven dimensions, free, in about 10 minutes." },
     docs: { title: "Documentation", description: "Technical docs and implementation guides." },
     reports: { title: "Reports & Insights", description: "Industry reports and data-driven insights." },
@@ -143,7 +141,6 @@ const MENU_COPY: Record<string, Record<string, { title: string; description: str
     developers: { title: "API برای توسعه‌دهندگان", description: "ساخت اپلیکیشن‌ها و یکپارچه‌سازی‌های صنعتی روی پلتفرم پاپلی" },
     sdkApis: { title: "SDK ها", description: "دسترسی به SDKها و ابزارهای یکپارچه‌سازی برای اتصال دستگاه‌ها، سامانه‌ها و سرویس‌های بیرونی" },
     whiteLabel: { title: "پلتفرم وایت‌لیبل", description: "راه‌اندازی پلتفرم صنعتی با برند خودتان، بر بستر زیرساخت پاپلی" },
-    github: { title: "گیت‌هاب", description: "کاوش در کامپوننت‌های متن‌باز، نمونه‌کدها و منابع توسعه‌دهندگان" },
     aiReadiness: { title: "ارزیابی آمادگی هوش مصنوعی", description: "بسنجید سازمان شما تا چه اندازه برای خلق ارزش واقعی با هوش مصنوعی آماده است، در هفت بُعد، رایگان و حدود ۱۰ دقیقه" },
     docs: { title: "مستندات", description: "مستندات فنی و راهنمای پیاده‌سازی" },
     reports: { title: "گزارش‌ها و بینش‌ها", description: "گزارش‌های صنعتی و بینش‌های داده‌محور" },
@@ -165,7 +162,6 @@ const MENU_COPY: Record<string, Record<string, { title: string; description: str
     developers: { title: "واجهات API للمطورين", description: "بناء تطبيقات وتكاملات صناعية فوق منصة بابيلي" },
     sdkApis: { title: "حِزم SDK", description: "الوصول إلى حِزم SDK وأدوات التكامل لربط الأجهزة والأنظمة والخدمات الخارجية" },
     whiteLabel: { title: "منصة بعلامتك التجارية", description: "أطلق منصتك الصناعية بعلامتك التجارية اعتمادًا على بنية بابيلي" },
-    github: { title: "GitHub", description: "استكشف المكونات مفتوحة المصدر وأمثلة الشيفرة وموارد المطورين" },
     aiReadiness: { title: "تقييم الجاهزية للذكاء الاصطناعي", description: "قِس مدى جاهزية مؤسستك لخلق قيمة حقيقية بالذكاء الاصطناعي عبر سبعة أبعاد، مجانًا وفي نحو 10 دقائق" },
     docs: { title: "التوثيق", description: "وثائق تقنية وأدلة التنفيذ" },
     reports: { title: "التقارير والرؤى", description: "تقارير القطاع ورؤى قائمة على البيانات" },
@@ -229,7 +225,7 @@ function MegaMenuItem({ item }: { item: MenuItem }) {
   const { language } = useLanguage();
   const copy = (MENU_COPY[language] ?? MENU_COPY.en)[item.id];
   const newLabel = (NAV_COPY[language] ?? NAV_COPY.en).newBadge;
-  /* Docs, the API reference and GitHub live off-site, so they open beside
+  /* Docs and the API reference live off-site, so they open beside
      the marketing site instead of replacing it. */
   const external = item.href.startsWith("http");
   const href = menuItemHref(item, language);

@@ -9,7 +9,6 @@ import {
   Sprout, 
   Droplet,
   ArrowRight,
-  Github,
   Linkedin,
   Radio,
   Network,
@@ -312,9 +311,6 @@ const Index = () => {
               <div className="flex gap-4">
                 <a href="https://www.linkedin.com/company/paapeli/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
                   <Linkedin className="h-6 w-6" />
-                </a>
-                <a href="https://github.com/paapeli-com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
-                  <Github className="h-6 w-6" />
                 </a>
               </div>
             </div>

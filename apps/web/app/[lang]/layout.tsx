@@ -28,7 +28,7 @@ const ORGANIZATION_LD = {
   email: 'talk@paapeli.com',
   telephone: '+98-21-66551372',
   address: { '@type': 'PostalAddress', addressLocality: 'Tehran', addressCountry: 'IR' },
-  sameAs: ['https://www.linkedin.com/company/paapeli/', 'https://github.com/paapeli-com'],
+  sameAs: ['https://www.linkedin.com/company/paapeli/'],
 };
 
 /* ------------------------------------------------------------------ */

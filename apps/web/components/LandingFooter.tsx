@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Github, Linkedin } from "lucide-react";
+import { Linkedin } from "lucide-react";
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { BLOG_URL, localizeDocsUrl } from "@/lib/blog-link";
@@ -16,7 +16,7 @@ import { localePath } from "@/lib/seo";
 /* ------------------------------------------------------------------ */
 
 /* One href list per column, in the same order as the labels below.
-   Docs, the SDK reference, GitHub and the blog live off-site.
+   Docs, the SDK reference and the blog live off-site.
 
    This is the only place on the site that links every page from every
    page, so it doubles as the crawl path. Both navbars build their menus
@@ -51,7 +51,6 @@ const COLUMN_HREFS: string[][] = [
   [
     "https://docs.paapeli.com/",
     "https://docs.paapeli.com/docs/category/sdks-and-code-examples",
-    "https://github.com/paapeli-com",
     "/status",
   ],
   [BLOG_URL, "/AI-Readiness-Assessment", "/pricing", "/request-demo", "/contact", "/careers"],
@@ -71,7 +70,7 @@ const COPY: Record<string, Copy> = {
     columns: [
       { title: "Products", labels: ["AIoT Platform", "Edge Computing", "OTA", "DDoS Protection", "Intelligence Insight"] },
       { title: "Solutions", labels: ["Smart Manufacturing", "Smart Buildings", "Smart Agriculture", "Oil & Gas", "Energy Monitoring"] },
-      { title: "Developers", labels: ["Documentation", "SDKs", "GitHub", "Platform Status"] },
+      { title: "Developers", labels: ["Documentation", "SDKs", "Platform Status"] },
       { title: "Resources", labels: ["Blog", "AI Readiness Assessment", "Pricing", "Request a Demo", "Contact", "Careers"] },
     ],
   },
@@ -82,7 +81,7 @@ const COPY: Record<string, Copy> = {
     columns: [
       { title: "محصولات", labels: ["پلتفرم AIoT", "رایانش لبه", "به‌روزرسانی OTA", "حفاظت در برابر DDoS", "بینش هوشمند"] },
       { title: "راهکارها", labels: ["تولید هوشمند", "ساختمان‌های هوشمند", "کشاورزی هوشمند", "نفت و گاز", "پایش انرژی"] },
-      { title: "توسعه‌دهندگان", labels: ["مستندات", "SDK ها", "گیت‌هاب", "وضعیت پلتفرم"] },
+      { title: "توسعه‌دهندگان", labels: ["مستندات", "SDK ها", "وضعیت پلتفرم"] },
       { title: "منابع", labels: ["بلاگ", "ارزیابی آمادگی هوش مصنوعی", "تعرفه‌ها", "درخواست دمو", "تماس با ما", "فرصت‌های شغلی"] },
     ],
   },
@@ -93,13 +92,12 @@ const COPY: Record<string, Copy> = {
     columns: [
       { title: "المنتجات", labels: ["منصة AIoT", "الحوسبة الطرفية", "تحديثات OTA", "الحماية من DDoS", "رؤى ذكية"] },
       { title: "الحلول", labels: ["التصنيع الذكي", "المباني الذكية", "الزراعة الذكية", "النفط والغاز", "مراقبة الطاقة"] },
-      { title: "المطورون", labels: ["التوثيق", "حِزم SDK", "GitHub", "حالة المنصة"] },
+      { title: "المطورون", labels: ["التوثيق", "حِزم SDK", "حالة المنصة"] },
       { title: "المصادر", labels: ["المدونة", "تقييم الجاهزية للذكاء الاصطناعي", "الأسعار", "اطلب عرضاً توضيحياً", "اتصل بنا", "الوظائف"] },
     ],
   },
 };
 const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/paapeli-com", icon: Github },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/paapeli/", icon: Linkedin },
 ];
 
