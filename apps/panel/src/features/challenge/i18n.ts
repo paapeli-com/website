@@ -60,9 +60,6 @@ const fa: Record<string, string> = {
     "از اولین پیام تا داشبورد و هشدار، همه را در فضای کاری خودت ساختی.",
   "Device: {name}": "دستگاه: {name}",
   "View dashboard": "مشاهده داشبورد",
-  "Early access is for invited people only": "دسترسی زودهنگام فقط برای دعوت‌شده‌هاست",
-  "The challenge opens to everyone on 1 Dey. We'll email you when it does.":
-    "چالش از ۱ دی برای همه باز می‌شود. همان روز به ایمیلت خبر می‌دهیم.",
   "Report a problem": "گزارش مشکل",
   "Request a feature": "درخواست قابلیت",
   "Thanks, we've received it.": "ممنون، دریافت شد.",
@@ -71,7 +68,6 @@ const fa: Record<string, string> = {
   "Staging only: the campaign service isn't connected yet. Pick a state to preview.":
     "فقط روی استیج: سرویس کمپین هنوز وصل نیست. یک وضعیت را برای پیش‌نمایش انتخاب کن.",
   "Not started": "شروع نشده",
-  "Not invited": "دعوت‌نشده",
   "0 points": "۰ امتیاز",
   "30 points": "۳۰ امتیاز",
   "60 points": "۶۰ امتیاز",
@@ -103,6 +99,33 @@ const fa: Record<string, string> = {
   "{points} points with a real device": "{points} امتیاز با دستگاه واقعی",
   "{points} points with a virtual device": "{points} امتیاز با دستگاه مجازی",
 
+  // The week (5 to 11 Dey), the dashboard contest and the monthly AIoT code.
+  "from 26 Dec": "از ۵ دی",
+  "Saturday 26 December to Friday 1 January": "شنبه ۵ تا جمعه ۱۱ دی",
+  "Until Friday 1 January, 23:59": "تا جمعه ۱۱ دی، ساعت ۲۳:۵۹",
+  "Get ready": "آماده شو",
+  "Starts Saturday 26 December": "شروع از شنبه ۵ دی",
+  "By today's date": "بر اساس تاریخ امروز",
+  "Before 26 December": "پیش از ۵ دی",
+  "During the week": "در هفتهٔ چالش",
+  "After 1 January": "پس از ۱۱ دی",
+  "Saturday 26 December to Friday 1 January, 23:59 Tehran time": "شنبه ۵ تا جمعه ۱۱ دی، ساعت ۲۳:۵۹ به وقت تهران",
+  "Starts in {days} days. Points count from 26 December.": "{days} روز تا شروع. امتیازها از ۵ دی شمرده می‌شوند.",
+  "Under way. Points count until Friday 23:59.": "چالش در جریان است. امتیازها تا جمعه ساعت ۲۳:۵۹ شمرده می‌شوند.",
+  "The challenge ended on {date}. Your codes stay here.": "چالش در {date} به پایان رسید. کدهای شما همین‌جا می‌مانند.",
+  "The challenge has ended": "چالش به پایان رسید",
+  "This workspace did not take part. Thank you for your interest.": "این فضای کاری در چالش شرکت نکرد. از توجه شما سپاسگزاریم.",
+  "The challenge starts on Saturday 26 December. Get your device ready now, so you reach full points sooner during the week.": "چالش شنبه ۵ دی شروع می‌شود. از همین حالا دستگاه خود را آماده کنید تا در هفتهٔ چالش سریع‌تر به امتیاز کامل برسید.",
+  "The Start button opens on Saturday 26 December.": "دکمهٔ شروع از شنبه ۵ دی فعال می‌شود.",
+  "Reach 60 points and buy your monthly AIoT package at 80% off, once a month, up to three times in three months.": "با رسیدن به ۶۰ امتیاز، بستهٔ ماهانهٔ AIoT خود را با ۸۰٪ تخفیف بخرید؛ هر ماه یک بار و حداکثر سه بار در سه ماه.",
+  "Special prize": "جایزهٔ ویژه",
+  "The best-looking dashboard wins a 500 mg gold bar": "زیباترین داشبورد، یک میلی‌گلد ۵۰۰ میلی‌گرمی",
+  "From 60 points, send the share link of your dashboard by Friday 1 January, 23:59. The Paapeli team judges real data, usefulness, readability and looks. One winner.": "از ۶۰ امتیاز به بعد، لینک اشتراک داشبورد خود را تا جمعه ۱۱ دی ساعت ۲۳:۵۹ بفرستید. داوری با تیم پاپلی و بر پایهٔ داده‌های واقعی، کاربردی بودن، خوانایی و ظاهر است. یک برنده.",
+  "Send my dashboard": "ارسال داشبورد",
+  "Entries open on 26 December.": "ارسال از ۵ دی باز می‌شود.",
+  "Entries are closed.": "مهلت ارسال تمام شده است.",
+  "Reach 60 points to enter.": "برای شرکت به ۶۰ امتیاز برسید.",
+  "{left} of {max} monthly purchases left, one a month.": "{left} خرید از {max} خرید ماهانه باقی مانده، هر ماه یک بار.",
 };
 
 const ar: Record<string, string> = {
@@ -162,9 +185,6 @@ const ar: Record<string, string> = {
     "من أول رسالة إلى لوحة المعلومات والإنذار، بنيت كل شيء في مساحة عملك.",
   "Device: {name}": "الجهاز: {name}",
   "View dashboard": "عرض لوحة المعلومات",
-  "Early access is for invited people only": "الوصول المبكر للمدعوين فقط",
-  "The challenge opens to everyone on 1 Dey. We'll email you when it does.":
-    "يُفتح التحدي للجميع في ١ دي. سنراسلك عبر البريد حينها.",
   "Report a problem": "الإبلاغ عن مشكلة",
   "Request a feature": "طلب ميزة",
   "Thanks, we've received it.": "شكراً، تم الاستلام.",
@@ -173,7 +193,6 @@ const ar: Record<string, string> = {
   "Staging only: the campaign service isn't connected yet. Pick a state to preview.":
     "على بيئة الاختبار فقط: خدمة الحملة غير متصلة بعد. اختر حالة للمعاينة.",
   "Not started": "لم يبدأ",
-  "Not invited": "غير مدعو",
   "0 points": "٠ نقطة",
   "30 points": "٣٠ نقطة",
   "60 points": "٦٠ نقطة",
@@ -205,6 +224,33 @@ const ar: Record<string, string> = {
   "{points} points with a real device": "{points} نقطة بجهاز حقيقي",
   "{points} points with a virtual device": "{points} نقطة بجهاز افتراضي",
 
+  // The week (5 to 11 Dey), the dashboard contest and the monthly AIoT code.
+  "from 26 Dec": "من ٢٦ ديسمبر",
+  "Saturday 26 December to Friday 1 January": "من السبت ٢٦ ديسمبر إلى الجمعة ١ يناير",
+  "Until Friday 1 January, 23:59": "حتى الجمعة ١ يناير، الساعة ٢٣:٥٩",
+  "Get ready": "استعد",
+  "Starts Saturday 26 December": "يبدأ السبت ٢٦ ديسمبر",
+  "By today's date": "حسب تاريخ اليوم",
+  "Before 26 December": "قبل ٢٦ ديسمبر",
+  "During the week": "خلال أسبوع التحدي",
+  "After 1 January": "بعد ١ يناير",
+  "Saturday 26 December to Friday 1 January, 23:59 Tehran time": "من السبت ٢٦ ديسمبر إلى الجمعة ١ يناير، الساعة ٢٣:٥٩ بتوقيت طهران",
+  "Starts in {days} days. Points count from 26 December.": "يبدأ بعد {days} أيام. تُحتسب النقاط من ٢٦ ديسمبر.",
+  "Under way. Points count until Friday 23:59.": "التحدي جارٍ. تُحتسب النقاط حتى الجمعة الساعة ٢٣:٥٩.",
+  "The challenge ended on {date}. Your codes stay here.": "انتهى التحدي في {date}. تبقى رموزك هنا.",
+  "The challenge has ended": "انتهى التحدي",
+  "This workspace did not take part. Thank you for your interest.": "لم تشارك مساحة العمل هذه في التحدي. شكراً لاهتمامك.",
+  "The challenge starts on Saturday 26 December. Get your device ready now, so you reach full points sooner during the week.": "يبدأ التحدي يوم السبت ٢٦ ديسمبر. جهّز جهازك من الآن لتصل إلى النقاط الكاملة أسرع خلال الأسبوع.",
+  "The Start button opens on Saturday 26 December.": "يُفعَّل زر البدء يوم السبت ٢٦ ديسمبر.",
+  "Reach 60 points and buy your monthly AIoT package at 80% off, once a month, up to three times in three months.": "عند ٦٠ نقطة، اشترِ باقة AIoT الشهرية بخصم ٨٠٪، مرة كل شهر وحتى ثلاث مرات خلال ثلاثة أشهر.",
+  "Special prize": "جائزة خاصة",
+  "The best-looking dashboard wins a 500 mg gold bar": "أجمل لوحة معلومات تفوز بسبيكة ذهب ٥٠٠ ملغ",
+  "From 60 points, send the share link of your dashboard by Friday 1 January, 23:59. The Paapeli team judges real data, usefulness, readability and looks. One winner.": "من ٦٠ نقطة، أرسل رابط مشاركة لوحة معلوماتك حتى الجمعة ١ يناير الساعة ٢٣:٥٩. يحكّم فريق Paapeli على أساس واقعية البيانات وفائدتها ووضوحها ومظهرها. فائز واحد.",
+  "Send my dashboard": "أرسل لوحتي",
+  "Entries open on 26 December.": "يُفتح الإرسال في ٢٦ ديسمبر.",
+  "Entries are closed.": "انتهت مهلة الإرسال.",
+  "Reach 60 points to enter.": "اوصل إلى ٦٠ نقطة للمشاركة.",
+  "{left} of {max} monthly purchases left, one a month.": "تبقّى {left} من {max} عمليات شراء شهرية، مرة كل شهر.",
 };
 
 const dictionaries: Record<AppLanguage, Record<string, string>> = { en: {}, fa, ar };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, Cpu, Gift, LogIn, Radio, Send, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, Cpu, Gift, LogIn, Radio, Send, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
 import { CountUp } from "@/components/CountUp";
@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CHALLENGE_COPY, type ChallengeCopy } from "@/lib/aiot-challenge";
+import { challengePhase, PANEL_CHALLENGE_URL, useNow } from "@/lib/challenge-dates";
 import { submitForm } from "@/lib/submitForm";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +26,14 @@ import { cn } from "@/lib/utils";
 /* ticket for the 80% AIoT reward and a teal one for the 50% AI       */
 /* Inference reward. Copy lives in lib/aiot-challenge.ts.             */
 /*                                                                    */
-/* The request form goes to Web3Forms through the site's relay, like  */
-/* the contact form. It moves to the campaign service once that has   */
-/* its intake API.                                                    */
+/* The challenge runs 5 to 11 Dey 1405 (lib/challenge-dates.ts) and    */
+/* the page follows the date: before it, the form takes reminders and */
+/* the path buttons open the setup guide; during it, every button     */
+/* goes to the panel; after it, the page says it has ended.           */
+/*                                                                    */
+/* Both forms (reminder, dashboard contest entry) go to Web3Forms     */
+/* through the site's relay, like the contact form. They move to the  */
+/* campaign service once that has its intake API.                     */
 /* ------------------------------------------------------------------ */
 
 const ACCESS_KEY = "131ad66a-900d-4406-ae8b-9d13562a36cc";
@@ -43,22 +49,46 @@ export default function AiotChallengePage() {
   const copy = CHALLENGE_COPY[language] ?? CHALLENGE_COPY.en;
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
+  const now = useNow();
+  /* Until the browser has read the date, render the pre-launch page: it is
+     what the built HTML holds, so nothing jumps on a first visit before 5 Dey. */
+  const phase = now === null ? "before" : challengePhase(now);
+  const docs = language === "en" ? "https://docs.paapeli.com/docs" : `https://docs.paapeli.com/${language}/docs`;
+  const guide = {
+    real: `${docs}/Tutorials/connect-first-device`,
+    virtual: `${docs}/Tutorials/connect-first-device#virtual-device`,
+  };
+
   const [form, setForm] = useState({ name: "", email: "", device: "esp32", goal: "" });
+  const [entry, setEntry] = useState({ email: "", link: "" });
   const [sending, setSending] = useState(false);
   const [details, setDetails] = useState<RewardKey | null>(null);
   const [path, setPath] = useState<"real" | "virtual">("real");
 
-  /* Early access is by request, so "start" leads to the form, with the device
-     question already answered. Point it at the panel's challenge page once the
-     challenge is open to everyone. */
+  /* Before 5 Dey a path's button opens its setup guide, so the reader can
+     have a device sending before the week starts; during the week it opens
+     the panel; afterwards it goes to the closing note. */
   const start = (next: "real" | "virtual") => {
     setPath(next);
     setForm((f) => ({ ...f, device: next === "virtual" ? "no-board" : f.device === "no-board" ? "esp32" : f.device }));
-    scrollTo("early-access");
+    if (phase === "before") window.open(guide[next], "_blank", "noopener,noreferrer");
+    else if (phase === "live") window.location.href = PANEL_CHALLENGE_URL;
+    else scrollTo("remind");
+  };
+
+  const primary = () => (phase === "live" ? (window.location.href = PANEL_CHALLENGE_URL) : scrollTo("remind"));
+
+  const utm = () => {
+    // UTM tags tell which post or channel brought the reader.
+    const params = new URLSearchParams(window.location.search);
+    return ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
+      .map((k) => (params.get(k) ? `${k}=${params.get(k)}` : ""))
+      .filter(Boolean)
+      .join(", ");
   };
 
   /* The address takes the section's #id too, so it can be copied and shared:
-     /aiot-challenge#early-access opens straight on the request form. */
+     /aiot-challenge#contest opens straight on the dashboard contest. */
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     window.history.replaceState(null, "", `#${id}`);
@@ -71,23 +101,17 @@ export default function AiotChallengePage() {
       return;
     }
     setSending(true);
-    // UTM tags tell which post or channel brought the applicant.
-    const params = new URLSearchParams(window.location.search);
-    const utm = ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
-      .map((k) => (params.get(k) ? `${k}=${params.get(k)}` : ""))
-      .filter(Boolean)
-      .join(", ");
     const device = copy.form.deviceOptions.find((o) => o.value === form.device);
     const payload = {
       access_key: ACCESS_KEY,
       from_name: "Paapeli Website",
-      subject: "AIoT challenge: early access request",
+      subject: "AIoT challenge: start reminder",
       "Full Name": form.name.trim(),
       Email: form.email.trim(),
       Device: `${device?.label ?? form.device} (${form.device})`,
       Goal: form.goal.trim(),
       Language: language,
-      UTM: utm,
+      UTM: utm(),
       "Source Page": "aiot-challenge",
     };
     const sent = await submitForm(JSON.stringify(payload), {
@@ -101,6 +125,41 @@ export default function AiotChallengePage() {
     }
     toast.success(copy.form.success);
     setForm({ name: "", email: "", device: "esp32", goal: "" });
+  };
+
+  /* A contest entry: the account email and the dashboard's share link. The
+     team checks the 60 points and opens the link when judging. */
+  const onEnter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!EMAIL_RE.test(entry.email.trim())) {
+      toast.error(copy.form.invalidEmail);
+      return;
+    }
+    if (!/^https?:\/\/\S+$/i.test(entry.link.trim())) {
+      toast.error(copy.contest.invalidLink);
+      return;
+    }
+    setSending(true);
+    const sent = await submitForm(
+      JSON.stringify({
+        access_key: ACCESS_KEY,
+        from_name: "Paapeli Website",
+        subject: "AIoT challenge: dashboard contest entry",
+        Email: entry.email.trim(),
+        "Dashboard link": entry.link.trim(),
+        Language: language,
+        UTM: utm(),
+        "Source Page": "aiot-challenge#contest",
+      }),
+      { "Content-Type": "application/json", Accept: "application/json" },
+    );
+    setSending(false);
+    if (!sent) {
+      toast.error(copy.form.failure);
+      return;
+    }
+    toast.success(copy.contest.success);
+    setEntry({ email: "", link: "" });
   };
 
   return (
@@ -119,18 +178,22 @@ export default function AiotChallengePage() {
           {/* Not positioned: the scene draws its route against the whole section. */}
           <div className="container mx-auto grid items-center gap-12 px-4 py-14 md:py-20 xl:grid-cols-[0.85fr_1.15fr] xl:gap-16">
             <div className="max-w-2xl">
-              <span className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              <span className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-primary">
                 <Trophy className="h-4 w-4" />
                 {copy.hero.eyebrow}
               </span>
+              <p className="mb-5 flex items-center gap-2 text-sm font-medium text-white/85">
+                <CalendarDays className="h-4 w-4 text-primary" />
+                {copy.hero.dates}
+              </p>
               <h1 className="mb-5 text-4xl font-bold leading-tight md:text-5xl rtl:text-3xl rtl:leading-snug rtl:md:text-5xl rtl:md:leading-snug">
                 {copy.hero.title}
               </h1>
               <p className="mb-8 max-w-xl text-base text-white/75 md:text-lg">{copy.hero.description}</p>
 
               <div className="flex flex-col gap-3 sm:flex-row">
-                <Button size="lg" className="h-12 px-7 text-base font-semibold" onClick={() => scrollTo("early-access")}>
-                  {copy.hero.primary}
+                <Button size="lg" className="h-12 px-7 text-base font-semibold" onClick={primary} disabled={phase === "ended"}>
+                  {copy.hero.primary[phase]}
                   <Arrow className="h-5 w-5" />
                 </Button>
                 <Button
@@ -176,6 +239,48 @@ export default function AiotChallengePage() {
           </div>
         </section>
 
+        {/* ----------------------------- Contest ------------------------------ */}
+        <section id="contest" className={cn("scroll-mt-28 py-16 text-white md:py-20", NAVY)}>
+          <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-2">
+            <div>
+              <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#d4a64a]/60 bg-[#3a311c] px-3 py-1 text-sm font-semibold text-[#f2cf7a]">
+                <Trophy className="h-4 w-4" />
+                {copy.contest.eyebrow}
+              </span>
+              <h2 className="mb-4 text-3xl font-bold rtl:text-2xl md:text-4xl rtl:md:text-3xl">{copy.contest.heading}</h2>
+              <p className="max-w-lg text-white/75">{copy.contest.text}</p>
+              <ul className="mt-6 space-y-2">
+                {copy.contest.rules.map((rule) => (
+                  <li key={rule} className="flex items-start gap-2 text-sm text-white/90">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#f2cf7a]" />
+                    {rule}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {phase === "live" ? (
+              <form onSubmit={onEnter} className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+                <Field label={copy.contest.email} htmlFor="e-email">
+                  <Input id="e-email" type="email" required dir="ltr" value={entry.email} onChange={(e) => setEntry({ ...entry, email: e.target.value })} className="h-11 border-white/15 bg-white/5 text-white" />
+                </Field>
+                <Field label={copy.contest.link} htmlFor="e-link">
+                  <Input id="e-link" type="url" required dir="ltr" placeholder={copy.contest.linkPlaceholder} value={entry.link} onChange={(e) => setEntry({ ...entry, link: e.target.value })} className="h-11 border-white/15 bg-white/5 text-white placeholder:text-white/40" />
+                </Field>
+                <p className="text-xs text-white/60">{copy.contest.linkHint}</p>
+                <Button type="submit" size="lg" disabled={sending} className="h-12 w-full text-base font-semibold">
+                  <Send className="h-4 w-4" />
+                  {sending ? copy.form.sending : copy.contest.submit}
+                </Button>
+              </form>
+            ) : (
+              <div className="flex items-center rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-white/80">
+                <p>{phase === "before" ? copy.contest.opensOn : copy.contest.closed}</p>
+              </div>
+            )}
+          </div>
+        </section>
+
         {/* ------------------------------- Steps ------------------------------- */}
         <section id="steps" className="scroll-mt-28 bg-card py-16 md:py-20">
           <div className="container mx-auto px-4">
@@ -213,24 +318,35 @@ export default function AiotChallengePage() {
               {copy.paths.heading}
             </h2>
             <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2">
-              <PathCard icon={Cpu} {...copy.paths.real} start={copy.paths.start} selected={path === "real"} onSelect={() => setPath("real")} onStart={() => start("real")} />
-              <PathCard icon={Radio} {...copy.paths.virtual} start={copy.paths.start} selected={path === "virtual"} onSelect={() => setPath("virtual")} onStart={() => start("virtual")} />
+              <PathCard icon={Cpu} {...copy.paths.real} start={phase === "before" ? copy.paths.prepare : copy.paths.start} selected={path === "real"} onSelect={() => setPath("real")} onStart={() => start("real")} />
+              <PathCard icon={Radio} {...copy.paths.virtual} start={phase === "before" ? copy.paths.prepare : copy.paths.start} selected={path === "virtual"} onSelect={() => setPath("virtual")} onStart={() => start("virtual")} />
             </div>
           </div>
         </section>
 
         {/* -------------------------------- Form ------------------------------- */}
-        <section id="early-access" className={cn("scroll-mt-28 py-16 text-white md:py-20", NAVY)}>
+        <section id="remind" className={cn("scroll-mt-28 py-16 text-white md:py-20", NAVY)}>
           <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-2">
             <div>
-              <h2 className="mb-4 text-3xl font-bold rtl:text-2xl md:text-4xl rtl:md:text-3xl">{copy.form.heading}</h2>
-              <p className="max-w-lg text-white/75">{copy.form.description}</p>
+              <h2 className="mb-4 text-3xl font-bold rtl:text-2xl md:text-4xl rtl:md:text-3xl">
+                {phase === "before" ? copy.form.heading : copy.form[phase].heading}
+              </h2>
+              <p className="max-w-lg text-white/75">{phase === "before" ? copy.form.description : copy.form[phase].text}</p>
+              {phase === "live" && (
+                <Button asChild size="lg" className="mt-6 h-12 px-7 text-base font-semibold">
+                  <a href={PANEL_CHALLENGE_URL}>
+                    {copy.form.live.button}
+                    <Arrow className="h-5 w-5" />
+                  </a>
+                </Button>
+              )}
               <div className="mt-8 flex flex-col gap-3">
                 <RewardPill tone="orange" text={copy.hero.badge80} />
                 <RewardPill tone="teal" text={copy.hero.badge50} />
               </div>
             </div>
 
+            {phase === "before" && (
             <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
               <Field label={copy.form.name} htmlFor="c-name">
                 <Input id="c-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-11 border-white/15 bg-white/5 text-white" />
@@ -272,6 +388,7 @@ export default function AiotChallengePage() {
                 {sending ? copy.form.sending : copy.form.submit}
               </Button>
             </form>
+            )}
           </div>
         </section>
 
@@ -303,9 +420,10 @@ export default function AiotChallengePage() {
 
 const SECTIONS = [
   { id: "rewards", key: "rewards" },
+  { id: "contest", key: "contest" },
   { id: "steps", key: "steps" },
   { id: "paths", key: "paths" },
-  { id: "early-access", key: "form" },
+  { id: "remind", key: "form" },
   { id: "faq", key: "faq" },
 ] as const;
 

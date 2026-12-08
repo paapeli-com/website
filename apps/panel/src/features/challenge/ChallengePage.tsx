@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { FeedbackDialog, type FeedbackKind } from "@/shell/FeedbackDialog";
-import { BookOpen, CheckCircle2, ChevronDown, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
+import { BookOpen, CalendarDays, CheckCircle2, ChevronDown, Clock, Cpu, FlaskConical, Lock, MessageSquareWarning, Lightbulb, Radio, Sparkles, Trophy } from "lucide-react";
 import { useGetMyPhoneQuery } from "@paapeli/api";
 import { solutionPath } from "@paapeli/brand/config";
 import { toast } from "@/shared/lib/toast";
@@ -10,7 +10,19 @@ import { cn } from "@/shared/lib/utils";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { useChallengeT } from "./i18n";
 import { PointsBar, STEP_HINT, STEP_TITLE, useDigits } from "./components";
-import { MAX_POINTS, PREVIEWS, useChallenge, type Preview, type RewardView, type StepKey } from "./store";
+import {
+  CHALLENGE_END_AT,
+  CHALLENGE_START_AT,
+  MAX_POINTS,
+  PHASE_OVERRIDES,
+  PREVIEWS,
+  contestUrl,
+  useChallenge,
+  type PhaseOverride,
+  type Preview,
+  type RewardView,
+  type StepKey,
+} from "./store";
 
 /* Each step's help is the panel's own tutorial for that task on
    docs.paapeli.com, in the page's language, so it stays useful after the
@@ -25,9 +37,15 @@ const GUIDE: Record<StepKey, string> = {
 const guideUrl = (lang: string, step: StepKey) =>
   `https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/${GUIDE[step]}`;
 
+const PHASE_LABEL: Record<PhaseOverride, string> = {
+  auto: "By today's date",
+  before: "Before 26 December",
+  live: "During the week",
+  ended: "After 1 January",
+};
+
 const PREVIEW_LABEL: Record<Preview, string> = {
   not_started: "Not started",
-  not_invited: "Not invited",
   p0: "0 points",
   p30: "30 points",
   p60: "60 points",
@@ -38,7 +56,7 @@ const PREVIEW_LABEL: Record<Preview, string> = {
 /* /Home/challenge: the challenge for the active workspace. It sits under
    Home because it spans every AIoT product, so no product's sidebar holds it. */
 export default function ChallengePage() {
-  const { enabled, view, preview, setPreview, enroll, claim } = useChallenge();
+  const { enabled, view, preview, setPreview, phaseOverride, setPhaseOverride, enroll, claim } = useChallenge();
   const t = useChallengeT();
   const d = useDigits();
   const lang = useAppLanguage();
@@ -55,6 +73,9 @@ export default function ChallengePage() {
   // Account settings opens with the phone field lit, so it is plain where the number goes.
   const verifyPhone = () => navigate("/Home/account-settings?focus=phone&from=challenge");
   const addRealDevice = `${solutionPath("SmartFactory")}/devices/new`;
+  const daysToStart = Math.max(1, Math.ceil((CHALLENGE_START_AT - Date.now()) / 864e5));
+  const startGuide = (anchor: string) =>
+    `https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/connect-first-device${anchor}`;
 
   return (
     <div data-uniform-type className="mx-auto flex max-w-5xl flex-col gap-5 p-4 lg:p-6">
@@ -87,15 +108,33 @@ export default function ChallengePage() {
           </select>
           <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         </div>
+        <div className="relative">
+          <select
+            value={phaseOverride}
+            onChange={(e) => setPhaseOverride(e.target.value as PhaseOverride)}
+            className="h-8 min-w-[140px] appearance-none rounded-lg border border-border bg-card pe-8 ps-3 text-xs text-foreground outline-none focus:border-primary"
+          >
+            {PHASE_OVERRIDES.map((p) => (
+              <option key={p} value={p}>{t(PHASE_LABEL[p])}</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        </div>
       </div>
 
-      {!view.invited ? (
-        <section className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-10 text-center">
-          <Lock className="size-8 text-muted-foreground" />
-          <h2 className="text-lg font-bold">{t("Early access is for invited people only")}</h2>
-          <p className="text-sm text-muted-foreground">{t("The challenge opens to everyone on 1 Dey. We'll email you when it does.")}</p>
-        </section>
-      ) : (
+      {/* When it runs, in every state. */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <CalendarDays className="size-4 text-primary" />
+        <span className="font-semibold text-foreground">{t("Saturday 26 December to Friday 1 January, 23:59 Tehran time")}</span>
+        <span className="text-muted-foreground">
+          {view.phase === "before"
+            ? t("Starts in {days} days. Points count from 26 December.", { days: d(daysToStart) })
+            : view.phase === "live"
+              ? t("Under way. Points count until Friday 23:59.")
+              : t("The challenge ended on {date}. Your codes stay here.", { date: formatDate(CHALLENGE_END_AT - 60_000, lang) })}
+        </span>
+      </div>
+
         <>
           {complete ? (
             <section className="flex flex-col gap-2 rounded-2xl border-2 border-primary/40 bg-primary/5 p-6">
@@ -126,20 +165,47 @@ export default function ChallengePage() {
                 </div>
               )}
             </section>
+          ) : view.phase === "ended" ? (
+            <section className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-8 text-center">
+              <Lock className="size-7 text-muted-foreground" />
+              <h2 className="text-base font-bold">{t("The challenge has ended")}</h2>
+              <p className="text-sm text-muted-foreground">{t("This workspace did not take part. Thank you for your interest.")}</p>
+            </section>
           ) : (
             <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6">
-              <p className="text-sm text-muted-foreground">{t("Send your device's data, build a dashboard and complete the AIoT challenge step by step.")}</p>
+              <p className="text-sm text-muted-foreground">
+                {view.phase === "before"
+                  ? t("The challenge starts on Saturday 26 December. Get your device ready now, so you reach full points sooner during the week.")
+                  : t("Send your device's data, build a dashboard and complete the AIoT challenge step by step.")}
+              </p>
               <div className="grid gap-3 md:grid-cols-2">
-                <PathCard icon={Cpu} title={t("I have a real device")} text={t("Connect an ESP32 or any board over MQTT. Reaches 120 points.")} />
-                <PathCard icon={Radio} title={t("Start with a virtual device")} text={t("No board yet? The panel sends data for you. Up to 60 points.")} />
+                <PathCard
+                  icon={Cpu}
+                  title={t("I have a real device")}
+                  text={t("Connect an ESP32 or any board over MQTT. Reaches 120 points.")}
+                  guide={view.phase === "before" ? { href: startGuide("#create-the-device"), label: t("Guide") } : undefined}
+                />
+                <PathCard
+                  icon={Radio}
+                  title={t("Start with a virtual device")}
+                  text={t("No board yet? The panel sends data for you. Up to 60 points.")}
+                  guide={view.phase === "before" ? { href: startGuide("#virtual-device"), label: t("Guide") } : undefined}
+                />
               </div>
-              <button
-                type="button"
-                onClick={enroll}
-                className="mx-auto mt-3 h-11 w-full max-w-sm rounded-xl bg-primary px-8 text-base font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
-              >
-                {t("Start the challenge")}
-              </button>
+              {view.phase === "live" ? (
+                <button
+                  type="button"
+                  onClick={enroll}
+                  className="mx-auto mt-3 h-11 w-full max-w-sm rounded-xl bg-primary px-8 text-base font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                >
+                  {t("Start the challenge")}
+                </button>
+              ) : (
+                <p className="mx-auto mt-2 flex items-center gap-1.5 rounded-xl bg-muted px-4 py-2 text-sm text-muted-foreground">
+                  <Clock className="size-4" />
+                  {t("The Start button opens on Saturday 26 December.")}
+                </p>
+              )}
             </section>
           )}
 
@@ -148,7 +214,7 @@ export default function ChallengePage() {
               reward={r60}
               stage={t("{points}-point stage", { points: d(60) })}
               title={t("80% off AIoT packages for 3 months")}
-              text={t("Reach 60 points and buy any AIoT package at 80% off, for three months in a row.")}
+              text={t("Reach 60 points and buy your monthly AIoT package at 80% off, once a month, up to three times in three months.")}
               worth={t("Worth up to 11,952,000 Toman: three months of the Pro package.")}
               congrats={t("Congratulations! You have won 80% off AIoT packages for 3 months.")}
               enrolled={view.enrolled}
@@ -171,6 +237,35 @@ export default function ChallengePage() {
               onVerify={verifyPhone}
               date={(iso) => formatDate(iso, lang)}
             />
+          </section>
+
+          <section className="flex flex-wrap items-center gap-4 rounded-2xl border-2 border-amber-500/40 bg-amber-500/5 p-5">
+            <Trophy className="size-8 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="flex min-w-[240px] flex-1 flex-col gap-1">
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{t("Special prize")}</span>
+              <span className="text-base font-bold text-foreground">{t("The best-looking dashboard wins a 500 mg gold bar")}</span>
+              <span className="text-sm text-muted-foreground">
+                {t("From 60 points, send the share link of your dashboard by Friday 1 January, 23:59. The Paapeli team judges real data, usefulness, readability and looks. One winner.")}
+              </span>
+            </div>
+            {view.contestOpen ? (
+              <a
+                href={contestUrl(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-9 rounded-xl bg-amber-600 px-4 text-sm font-semibold leading-9 text-white hover:opacity-90"
+              >
+                {t("Send my dashboard")}
+              </a>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                {view.phase === "before"
+                  ? t("Entries open on 26 December.")
+                  : view.phase === "ended"
+                    ? t("Entries are closed.")
+                    : t("Reach 60 points to enter.")}
+              </span>
+            )}
           </section>
 
           {view.enrolled && (
@@ -250,18 +345,25 @@ export default function ChallengePage() {
           </footer>
           {feedback && <FeedbackDialog kind={feedback} onClose={() => setFeedback(null)} />}
         </>
-      )}
     </div>
   );
 }
 
-function PathCard({ icon: Icon, title, text }: { icon: typeof Cpu; title: string; text: string }) {
+function PathCard({
+  icon: Icon, title, text, guide,
+}: { icon: typeof Cpu; title: string; text: string; guide?: { href: string; label: string } }) {
   return (
     <div className="flex gap-3 rounded-xl border border-border p-4">
       <Icon className="size-5 shrink-0 text-primary" />
       <div className="flex flex-col gap-1">
         <span className="text-sm font-bold">{title}</span>
         <span className="text-xs text-muted-foreground">{text}</span>
+        {guide && (
+          <a href={guide.href} target="_blank" rel="noopener noreferrer" className="mt-1 flex w-fit items-center gap-1 text-xs font-medium text-primary hover:underline">
+            <BookOpen className="size-3.5" />
+            {guide.label}
+          </a>
+        )}
       </div>
     </div>
   );
@@ -355,6 +457,11 @@ function RewardCard({
           </div>
           {reward.expiresAt && (
             <span className="text-xs text-muted-foreground">{t("Valid until {date}", { date: date(reward.expiresAt) })}</span>
+          )}
+          {reward.maxUses !== null && reward.usesLeft !== null && (
+            <span className="text-xs text-muted-foreground">
+              {t("{left} of {max} monthly purchases left, one a month.", { left: d(reward.usesLeft), max: d(reward.maxUses) })}
+            </span>
           )}
           {action && (
             <button type="button" onClick={action.onClick} className={cn(btn, solid, "outline-none focus-visible:ring-2 focus-visible:ring-primary/50")}>

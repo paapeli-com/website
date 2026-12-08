@@ -6,9 +6,10 @@ import { useChallengeT } from "./i18n";
 import { CHALLENGE_PATH, MAX_POINTS, THRESHOLDS, useChallenge, useStripClosed, type StepKey } from "./store";
 
 /* The challenge's small pieces, shown outside its own page: a pill in the
-   header, a card on Home and a strip atop each AIoT product's overview. All
-   three render nothing unless a campaign is on and this workspace has
-   something to show. */
+   header, a card on Home and a strip atop each AIoT product's overview.
+   Before the week (5 to 11 Dey) they announce the start; during it they show
+   progress; after it they stay only for a workspace that took part, so its
+   codes are still one click away. */
 
 export const STEP_TITLE: Record<StepKey, string> = {
   first_telemetry: "First data",
@@ -66,7 +67,7 @@ export function ChallengeHeaderPill() {
   const { enabled, view } = useChallenge();
   const t = useChallengeT();
   const d = useDigits();
-  if (!enabled || !view.invited) return null;
+  if (!enabled || (view.phase === "ended" && !view.enrolled)) return null;
   return (
     <Link
       to={CHALLENGE_PATH}
@@ -75,6 +76,7 @@ export function ChallengeHeaderPill() {
     >
       {view.enrolled ? <Ring points={view.points} /> : <Trophy className="size-4" />}
       <span>{t("Challenge")}</span>
+      {view.phase === "before" && <span className="text-xs font-medium">{t("from 26 Dec")}</span>}
       {view.enrolled && (
         <span dir="ltr" className="tabular-nums">
           {d(view.points)}/{d(MAX_POINTS)}
@@ -89,7 +91,7 @@ export function ChallengeHomeCard() {
   const t = useChallengeT();
   const d = useDigits();
   const navigate = useNavigate();
-  if (!enabled || !view.invited) return null;
+  if (!enabled || (view.phase === "ended" && !view.enrolled)) return null;
   const [r60, r120] = view.rewards;
   return (
     <div className="flex flex-col gap-3 rounded-2xl border-2 border-primary/40 bg-card p-5 shadow-sm">
@@ -103,9 +105,14 @@ export function ChallengeHomeCard() {
           <p className="text-sm font-bold text-primary">{t("{points} of {max} points", { points: d(view.points), max: d(MAX_POINTS) })}</p>
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {t("Send your device's data, build a dashboard and complete the AIoT challenge step by step.")}
-        </p>
+        <>
+          <p className="text-sm text-muted-foreground">
+            {t("Send your device's data, build a dashboard and complete the AIoT challenge step by step.")}
+          </p>
+          <p className="text-xs font-semibold text-foreground">
+            {view.phase === "before" ? t("Saturday 26 December to Friday 1 January") : t("Until Friday 1 January, 23:59")}
+          </p>
+        </>
       )}
       <div className="grid grid-cols-2 gap-2">
         <RewardChip label={t("80% off AIoT packages for 3 months")} reached={r60.status !== "locked"} threshold={t("{points} points", { points: d(60) })} />
@@ -119,7 +126,7 @@ export function ChallengeHomeCard() {
         onClick={() => navigate(CHALLENGE_PATH)}
         className="h-9 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
       >
-        {view.enrolled ? t("Continue the challenge") : t("Start the challenge")}
+        {view.enrolled ? t("Continue the challenge") : view.phase === "before" ? t("Get ready") : t("Start the challenge")}
       </button>
     </div>
   );
@@ -145,7 +152,7 @@ export function ChallengeStrip() {
   const [closed, close] = useStripClosed();
   const t = useChallengeT();
   const d = useDigits();
-  if (!enabled || !view.invited || closed) return null;
+  if (!enabled || closed || (view.phase === "ended" && !view.enrolled)) return null;
   const r60 = view.rewards[0];
   const note =
     r60.status === "claimable" || r60.status === "issued"
@@ -169,11 +176,12 @@ export function ChallengeStrip() {
         </>
       ) : (
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+          {view.phase === "before" && `${t("Starts Saturday 26 December")} · `}
           {t("80% off AIoT packages for 3 months")} · {t("50% off AI Inference for 3 months")}
         </span>
       )}
       <Link to={CHALLENGE_PATH} className="rounded-xl bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-        {view.enrolled ? t("View") : t("Start the challenge")}
+        {view.enrolled ? t("View") : view.phase === "before" ? t("Get ready") : t("Start the challenge")}
       </Link>
       <button type="button" onClick={close} className="rounded-lg p-1 text-muted-foreground hover:bg-muted" aria-label={t("Close")}>
         <X className="size-4" />

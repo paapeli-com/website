@@ -8,11 +8,15 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { BRICS_2026_POST, blogPostHref } from "@/lib/blog-link";
 import { PANEL_URL } from "@/lib/panel";
 import { HOW_IT_WORKS_ID, glideToSection } from "@/lib/scroll-to-section";
+import { CHALLENGE_ANNOUNCE_AT, CHALLENGE_END_AT, useNow } from "@/lib/challenge-dates";
+import { localePath } from "@/lib/seo";
 
 /* ------------------------------------------------------------------ */
 /* Hero section: full-bleed network photo, centred copy on top. The    */
-/* announcement pill links to the BRICS 2026 gold medal blog post, and */
-/* "Learn More" glides down to the product video.                      */
+/* announcement pill links to the BRICS 2026 gold medal blog post;     */
+/* from 25 Azar 1405 until the AIoT challenge closes (11 Dey) it       */
+/* invites readers to the challenge instead. "Learn More" glides down  */
+/* to the product video.                                               */
 /* ------------------------------------------------------------------ */
 
 const COPY: Record<
@@ -20,6 +24,9 @@ const COPY: Record<
   {
     badge: string;
     announcement: string;
+    /** The pill while the AIoT challenge is announced or running. */
+    challengeBadge: string;
+    challengeAnnouncement: string;
     title: string;
     description: string;
     primary: string;
@@ -30,6 +37,8 @@ const COPY: Record<
   en: {
     badge: "BRICS 2026",
     announcement: "Paapeli wins gold in Artificial Intelligence",
+    challengeBadge: "AIoT challenge",
+    challengeAnnouncement: "Join the Paapeli challenge",
     title: "Build, Connect, and Manage IoT Infrastructure Intelligently",
     description:
       "Paapeli is an AI-powered IoT cloud (AIoT) for factories, farms, fleets and buildings. Connect your devices, turn their data into insight, and stay in control from anywhere.",
@@ -40,6 +49,8 @@ const COPY: Record<
   fa: {
     badge: "بریکس ۲۰۲۶",
     announcement: "پاپلی مدال طلای هوش مصنوعی را گرفت",
+    challengeBadge: "چالش AIoT",
+    challengeAnnouncement: "به چالش پاپلی بپیوندید",
     title: "ساخت، اتصال و مدیریت هوشمند زیرساخت‌های اینترنت اشیا",
     description:
       "از کارخانه و گلخانه تا ناوگان حمل‌ونقل و ساختمان، با پلتفرم ابری AIoT پاپلی دستگاه‌های خود را متصل کنید، داده‌ها را به بینش تبدیل کنید و همه‌چیز را با کمک هوش مصنوعی، یکپارچه پایش و کنترل کنید.",
@@ -50,6 +61,8 @@ const COPY: Record<
   ar: {
     badge: "بريكس 2026",
     announcement: "بابيلي تفوز بذهبية الذكاء الاصطناعي",
+    challengeBadge: "تحدي AIoT",
+    challengeAnnouncement: "انضم إلى تحدي بابيلي",
     title: "اربط كل جهاز، وحوّل كل بيانات إلى قرار",
     description:
       "من المصنع والبيت المحمي إلى أسطول النقل والمبنى، اربط أجهزتك بمنصة بابيلي السحابية AIoT، وحوّل البيانات إلى رؤى، وراقب كل شيء وتحكم فيه بمساعدة الذكاء الاصطناعي.",
@@ -66,6 +79,13 @@ export const HeroSection = () => {
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const pillRef = useRef<HTMLAnchorElement>(null);
   const [pillOffset, setPillOffset] = useState(0);
+  /* The pages are built ahead of time, so which pill to show is decided in
+     the browser; it stays hidden until then rather than swapping in view. */
+  const now = useNow();
+  const challenge = now !== null && now >= CHALLENGE_ANNOUNCE_AT && now < CHALLENGE_END_AT;
+  const pill = challenge
+    ? { badge: copy.challengeBadge, text: copy.challengeAnnouncement, href: localePath(language, "/aiot-challenge"), external: false }
+    : { badge: copy.badge, text: copy.announcement, href: blogPostHref(language, BRICS_2026_POST), external: true };
 
   const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
   useIsomorphicLayoutEffect(() => {
@@ -90,7 +110,7 @@ export const HeroSection = () => {
     /* the web font lands after first paint and changes the line breaks */
     document.fonts?.ready.then(measure).catch(() => {});
     return () => window.removeEventListener("resize", measure);
-  }, [isRTL, copy.title, copy.description]);
+  }, [isRTL, copy.title, copy.description, pill.text]);
 
   return (
     <section
@@ -132,16 +152,15 @@ export const HeroSection = () => {
           <a
             ref={pillRef}
             style={{ marginInlineStart: pillOffset }}
-            href={blogPostHref(language, BRICS_2026_POST)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pl-1 pr-2 backdrop-blur-sm transition-colors hover:bg-white/20 rtl:pl-2 rtl:pr-1"
+            href={pill.href}
+            {...(pill.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className={`flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pl-1 pr-2 backdrop-blur-sm transition-colors hover:bg-white/20 rtl:pl-2 rtl:pr-1 ${now === null ? "invisible" : ""}`}
           >
             <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
-              {copy.badge}
+              {pill.badge}
             </span>
             <span className="flex items-center gap-0.5 text-sm text-white/90">
-              {copy.announcement}
+              {pill.text}
               <ChevronRight className="size-4 shrink-0 rtl:rotate-180" />
             </span>
           </a>
