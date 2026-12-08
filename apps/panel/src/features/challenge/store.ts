@@ -12,10 +12,14 @@ import { IS_STAGING } from "@/shared/config";
    are the ones GET /api/campaigns/v1/workspaces/{ws}/campaigns answers with;
    swapping the mock for that query should leave the components unchanged.
 
-   Staging only. Production shows nothing until the service exists: a
-   campaign card with invented points would read as the user's real
-   progress, and a discount code nobody can redeem is worse than none. */
-export const CHALLENGE_ENABLED = IS_STAGING;
+   The challenge shows on production too, from before it opens: the
+   countdown, the dates, the rewards and the setup guides need no backend.
+   The sample progress and the preview switches are staging only
+   (CHALLENGE_MOCK): on production every workspace reads as not started
+   and nothing can be claimed until the campaign service answers, since
+   invented points would read as the user's real progress. */
+export const CHALLENGE_ENABLED = true;
+export const CHALLENGE_MOCK = IS_STAGING;
 
 export const CHALLENGE_KEY = "aiot-sensor-to-dashboard";
 
@@ -147,6 +151,9 @@ function read(ws: string): Saved {
   return saved;
 }
 
+/* Production until the campaign service answers: not started, today's phase. */
+const NOTHING_YET: Saved = { preview: "not_started", phase: "auto", claimed: {} };
+
 function write(ws: string, saved: Saved) {
   try {
     window.localStorage.setItem(storageKey(ws), JSON.stringify(saved));
@@ -236,7 +243,8 @@ function build(saved: Saved, ws: string, now: number): ChallengeView {
 
 export function useChallenge() {
   const ws = useActiveWorkspaceId() ?? "";
-  const saved = useSyncExternalStore(subscribe, () => read(ws));
+  const stored = useSyncExternalStore(subscribe, () => read(ws));
+  const saved: Saved = CHALLENGE_MOCK ? stored : NOTHING_YET;
   const view = build(saved, ws, Date.now());
   return {
     enabled: CHALLENGE_ENABLED && !!ws,
@@ -246,8 +254,10 @@ export function useChallenge() {
     view,
     setPreview: (preview: Preview) => write(ws, { ...saved, preview }),
     setPhaseOverride: (phase: PhaseOverride) => write(ws, { ...saved, phase }),
-    /* Starting counts only during the week. */
-    enroll: () => view.phase === "live" && write(ws, { ...saved, preview: "p0" }),
+    mock: CHALLENGE_MOCK,
+    /* Starting counts only during the week, and on production waits for
+       the campaign service. */
+    enroll: () => CHALLENGE_MOCK && view.phase === "live" && write(ws, { ...saved, preview: "p0" }),
     claim: (key: RewardKey) => write(ws, { ...saved, claimed: { ...saved.claimed, [key]: new Date().toISOString() } }),
   };
 }

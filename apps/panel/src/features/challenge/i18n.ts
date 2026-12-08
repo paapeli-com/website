@@ -126,6 +126,7 @@ const fa: Record<string, string> = {
   "Entries are closed.": "مهلت ارسال تمام شده است.",
   "Reach 60 points to enter.": "برای شرکت به ۶۰ امتیاز برسید.",
   "{left} of {max} monthly purchases left, one a month.": "{left} خرید از {max} خرید ماهانه باقی مانده، هر ماه یک بار.",
+  "The Start button opens here shortly.": "دکمهٔ شروع به‌زودی در همین صفحه فعال می‌شود.",
 };
 
 const ar: Record<string, string> = {
@@ -251,6 +252,7 @@ const ar: Record<string, string> = {
   "Entries are closed.": "انتهت مهلة الإرسال.",
   "Reach 60 points to enter.": "اوصل إلى ٦٠ نقطة للمشاركة.",
   "{left} of {max} monthly purchases left, one a month.": "تبقّى {left} من {max} عمليات شراء شهرية، مرة كل شهر.",
+  "The Start button opens here shortly.": "سيُفعَّل زر البدء في هذه الصفحة قريباً.",
 };
 
 const dictionaries: Record<AppLanguage, Record<string, string>> = { en: {}, fa, ar };

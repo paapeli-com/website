@@ -56,7 +56,7 @@ const PREVIEW_LABEL: Record<Preview, string> = {
 /* /Home/challenge: the challenge for the active workspace. It sits under
    Home because it spans every AIoT product, so no product's sidebar holds it. */
 export default function ChallengePage() {
-  const { enabled, view, preview, setPreview, phaseOverride, setPhaseOverride, enroll, claim } = useChallenge();
+  const { enabled, mock, view, preview, setPreview, phaseOverride, setPhaseOverride, enroll, claim } = useChallenge();
   const t = useChallengeT();
   const d = useDigits();
   const lang = useAppLanguage();
@@ -89,7 +89,8 @@ export default function ChallengePage() {
         </div>
       </header>
 
-      {/* Mock data: the campaign service is not connected. Staging only, like the page itself. */}
+      {/* Mock data: the campaign service is not connected. Staging only. */}
+      {mock && (
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
         <FlaskConical className="size-4" />
         <span className="font-semibold">{t("Preview data")}</span>
@@ -121,6 +122,7 @@ export default function ChallengePage() {
           <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         </div>
       </div>
+      )}
 
       {/* When it runs, in every state. */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
@@ -192,7 +194,7 @@ export default function ChallengePage() {
                   guide={view.phase === "before" ? { href: startGuide("#virtual-device"), label: t("Guide") } : undefined}
                 />
               </div>
-              {view.phase === "live" ? (
+              {view.phase === "live" && mock ? (
                 <button
                   type="button"
                   onClick={enroll}
@@ -203,7 +205,7 @@ export default function ChallengePage() {
               ) : (
                 <p className="mx-auto mt-2 flex items-center gap-1.5 rounded-xl bg-muted px-4 py-2 text-sm text-muted-foreground">
                   <Clock className="size-4" />
-                  {t("The Start button opens on Saturday 26 December.")}
+                  {view.phase === "live" ? t("The Start button opens here shortly.") : t("The Start button opens on Saturday 26 December.")}
                 </p>
               )}
             </section>

@@ -7,7 +7,7 @@ import { PANEL_URL } from "@/lib/panel";
 /* ------------------------------------------------------------------ */
 /* When the AIoT challenge runs. Tehran time is UTC+3:30 all year.     */
 /*                                                                    */
-/*   25 Azar 1405 (16 Dec 2026)  the home page hero announces it       */
+/*   now                         the home page hero announces it       */
 /*   5 Dey 1405, Saturday        the challenge opens, points count     */
 /*   11 Dey 1405, Friday 23:59   the challenge closes                  */
 /*                                                                    */
@@ -15,7 +15,6 @@ import { PANEL_URL } from "@/lib/panel";
 /* no early access.                                                   */
 /* ------------------------------------------------------------------ */
 
-export const CHALLENGE_ANNOUNCE_AT = Date.parse("2026-12-15T20:30:00Z"); // 25 Azar 00:00 Tehran
 export const CHALLENGE_START_AT = Date.parse("2026-12-25T20:30:00Z"); // 5 Dey 00:00 Tehran
 export const CHALLENGE_END_AT = Date.parse("2027-01-01T20:30:00Z"); // 12 Dey 00:00 Tehran, so 11 Dey 23:59 is the last minute
 

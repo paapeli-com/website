@@ -49,3 +49,4 @@ export const blogPostHref = (language: string, slug: string) =>
 
 /** The BRICS 2026 gold medal in AI post, linked from the landing hero and featured in its blog strip. */
 export const BRICS_2026_POST = "paapeli-brics-2026-gold-medal-ai";
+export const AIOT_CHALLENGE_POST = "paapeli-aiot-challenge-sensor-to-dashboard";

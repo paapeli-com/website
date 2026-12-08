@@ -8,15 +8,15 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { BRICS_2026_POST, blogPostHref } from "@/lib/blog-link";
 import { PANEL_URL } from "@/lib/panel";
 import { HOW_IT_WORKS_ID, glideToSection } from "@/lib/scroll-to-section";
-import { CHALLENGE_ANNOUNCE_AT, CHALLENGE_END_AT, useNow } from "@/lib/challenge-dates";
+import { CHALLENGE_END_AT, useNow } from "@/lib/challenge-dates";
 import { localePath } from "@/lib/seo";
 
 /* ------------------------------------------------------------------ */
 /* Hero section: full-bleed network photo, centred copy on top. The    */
 /* announcement pill links to the BRICS 2026 gold medal blog post;     */
-/* from 25 Azar 1405 until the AIoT challenge closes (11 Dey) it       */
-/* invites readers to the challenge instead. "Learn More" glides down  */
-/* to the product video.                                               */
+/* until the AIoT challenge closes (11 Dey 1405) it invites readers   */
+/* to the challenge's landing instead. "Learn More" glides down to the */
+/* product video.                                                      */
 /* ------------------------------------------------------------------ */
 
 const COPY: Record<
@@ -79,10 +79,11 @@ export const HeroSection = () => {
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const pillRef = useRef<HTMLAnchorElement>(null);
   const [pillOffset, setPillOffset] = useState(0);
-  /* The pages are built ahead of time, so which pill to show is decided in
-     the browser; it stays hidden until then rather than swapping in view. */
+  /* The pages are built ahead of time, so the built HTML carries the
+     challenge pill and the browser swaps in the medal only once the
+     challenge has closed. */
   const now = useNow();
-  const challenge = now !== null && now >= CHALLENGE_ANNOUNCE_AT && now < CHALLENGE_END_AT;
+  const challenge = now === null || now < CHALLENGE_END_AT;
   const pill = challenge
     ? { badge: copy.challengeBadge, text: copy.challengeAnnouncement, href: localePath(language, "/aiot-challenge"), external: false }
     : { badge: copy.badge, text: copy.announcement, href: blogPostHref(language, BRICS_2026_POST), external: true };
@@ -154,7 +155,7 @@ export const HeroSection = () => {
             style={{ marginInlineStart: pillOffset }}
             href={pill.href}
             {...(pill.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className={`flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pl-1 pr-2 backdrop-blur-sm transition-colors hover:bg-white/20 rtl:pl-2 rtl:pr-1 ${now === null ? "invisible" : ""}`}
+            className={`flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pl-1 pr-2 backdrop-blur-sm transition-colors hover:bg-white/20 rtl:pl-2 rtl:pr-1`}
           >
             <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
               {pill.badge}

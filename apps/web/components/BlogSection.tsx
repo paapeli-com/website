@@ -4,12 +4,12 @@ import Image, { type StaticImageData } from "next/image";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 
 import { useLanguage } from "@/contexts/LanguageContext";
-import { BRICS_2026_POST, blogHref, blogPostHref } from "@/lib/blog-link";
+import { AIOT_CHALLENGE_POST, BRICS_2026_POST, blogHref, blogPostHref } from "@/lib/blog-link";
 import blogAuthorEric from "@/src/assets/blog-author-eric.jpg";
 import blogBricsGold from "@/src/assets/blog-brics-2026-gold.jpg";
 import blogColdChain from "@/src/assets/blog-smart-cold-chain.jpg";
 import blogAgentic from "@/src/assets/blog-agentic-industrial-iot.jpg";
-import blogInotex from "@/src/assets/blog-inotex-2026.jpg";
+import blogChallenge from "@/src/assets/aiot-challenge-board.jpg";
 
 /* ------------------------------------------------------------------ */
 /* Blog section.                                                       */
@@ -29,15 +29,15 @@ import blogInotex from "@/src/assets/blog-inotex-2026.jpg";
 /* Every post here carries its own cover image, copied from the post.  */
 /* ------------------------------------------------------------------ */
 
-const FEATURED_SLUG = BRICS_2026_POST;
-const FEATURED_IMAGE = blogBricsGold;
+const FEATURED_SLUG = AIOT_CHALLENGE_POST;
+const FEATURED_IMAGE = blogChallenge;
 
 const ARTICLE_SLUGS = [
+  BRICS_2026_POST,
   "smart-cold-chain-food-waste-branches",
   "from-dashboards-to-decisions-agentic-ai-industrial-iot",
-  "paapeli-at-inotex-2026",
 ];
-const ARTICLE_IMAGES = [blogColdChain, blogAgentic, blogInotex];
+const ARTICLE_IMAGES = [blogBricsGold, blogColdChain, blogAgentic];
 
 /* Every post on the blog is by the same author, in every language. */
 const AUTHOR = { name: "Eric Shams", avatar: blogAuthorEric };
@@ -62,15 +62,15 @@ const COPY: Record<string, Copy> = {
     subheading: "Learn how to turn data into operational value, from the factory and the farm to the fleet.",
     viewMore: "Read Blog",
     readMore: "Read more",
-    date: "November 18, 2026",
+    date: "December 8, 2026",
     featured: {
-      title: "Paapeli Wins Gold in Artificial Intelligence at the 2026 Belt & Road and BRICS Technology Innovation Competition",
-      description: "Paapeli secured first place in the Artificial Intelligence category at the international competition in Russia, earning the only gold medal awarded to an Iranian entry across the event's four technology tracks.",
+      title: "The Paapeli AIoT Challenge: From Sensor to Dashboard in One Week",
+      description: "From 26 December to 1 January, connect a device, build a dashboard and an alarm, and earn 80% off AIoT packages, half-price AI Inference for three months, and a chance at a 500 mg gold bar.",
     },
     articles: [
+      { title: "Paapeli Wins Gold in Artificial Intelligence at the 2026 Belt & Road and BRICS Technology Innovation Competition", description: "Paapeli secured first place in the Artificial Intelligence category at the international competition in Russia, earning the only gold medal awarded to an Iranian entry across the event's four technology tracks." },
       { title: "How Can a Smart Cold Chain Reduce Food Waste Across Restaurant Branches?", description: "Refrigerator temperature monitoring, power alerts and a clear response workflow turn cold chain monitoring from a paper log into something a multi-branch team can act on." },
       { title: "From Dashboards to Decisions: How Agentic AI Is Changing Industrial IoT", description: "Industrial IoT has made operations visible. Agentic AI could make them responsive, turning live equipment data into recommendations, workflows, and governed action." },
-      { title: "Paapeli at INOTEX 2026, Booth 665", description: "Paapeli is taking part in INOTEX 2026, one of the country’s specialist events for innovation and technology, from 2 to 5 September at Pardis Technology Park." },
     ],
   },
   fa: {
@@ -78,30 +78,32 @@ const COPY: Record<string, Copy> = {
     subheading: "یاد بگیرید چطور داده را به ارزش عملیاتی تبدیل کنید، از کارخانه و مزرعه تا ناوگان حمل‌ونقل",
     viewMore: "بلاگ پاپلی را بخوانید",
     readMore: "ادامهٔ مطلب",
-    date: "۲۷ آبان ۱۴۰۵",
+    date: "۱۷ آذر ۱۴۰۵",
     featured: {
-      title: "پاپلی مدال طلای بخش هوش مصنوعی رقابت‌های بین‌المللی نوآوری فناورانه بریکس ۲۰۲۶ را کسب کرد",
-      description: "تیم پاپلی با کسب رتبه نخست در بخش هوش مصنوعی رقابت‌های بین‌المللی نوآوری فناورانه بریکس ۲۰۲۶ در روسیه، مدال طلا گرفت. این تنها طلای نمایندگان ایران در چهار بخش این رقابت",
+      title: "چالش AIoT پاپلی: از سنسور تا داشبورد در یک هفته",
+      description: "از ۵ تا ۱۱ دی دستگاه خود را وصل کنید، داشبورد و هشدار بسازید و ۸۰٪ تخفیف بسته‌های AIoT، سه ماه AI Inference با نصف قیمت و شانس بردن یک میلی‌گلد ۵۰۰ میلی‌گرمی بگیرید",
     },
     articles: [
+      { title: "پاپلی مدال طلای بخش هوش مصنوعی رقابت‌های بین‌المللی نوآوری فناورانه بریکس ۲۰۲۶ را کسب کرد", description: "تیم پاپلی با کسب رتبه نخست در بخش هوش مصنوعی رقابت‌های بین‌المللی نوآوری فناورانه بریکس ۲۰۲۶ در روسیه، مدال طلا گرفت. این تنها طلای نمایندگان ایران در چهار بخش این رقابت بود" },
       { title: "زنجیره سرد هوشمند چگونه از اتلاف مواد غذایی در شعب جلوگیری می‌کند؟", description: "پایش دمای یخچال، هشدار قطعی برق و یک فرایند پاسخ روشن، پایش زنجیره سرد را از یک دفتر ثبت دستی به چیزی تبدیل می‌کند که تیم چندشعبه‌ای می‌تواند بر اساس آن اقدام کند" },
       { title: "از داشبورد تا تصمیم: هوش مصنوعی عامل‌محور چگونه اینترنت اشیای صنعتی را دگرگون می‌کند", description: "اینترنت اشیای صنعتی عملیات را قابل مشاهده کرده است. هوش مصنوعی عامل‌محور می‌تواند آن را پاسخ‌گو کند و داده‌های زنده تجهیزات را به توصیه، گردش کار و اقدام کنترل‌شده تبدیل کند" },
-      { title: "پاپِلی در نمایشگاه اینوتکس ۲۰۲۶، غرفه ۶۶۵", description: "پاپِلی در اینوتکس ۲۰۲۶، از رویدادهای تخصصی نوآوری و فناوری کشور، حضور دارد، از ۱۱ تا ۱۴ شهریور ۱۴۰۵ در پارک فناوری پردیس" },    ],
+    ],
   },
   ar: {
     heading: "استكشف الرؤى وحالات الاستخدام الواقعية وأفضل الممارسات في AIoT",
     subheading: "تعلّم كيف تحوّل البيانات إلى قيمة تشغيلية، من المصنع والمزرعة إلى أسطول النقل",
     viewMore: "اقرأ مدونة بابيلي",
     readMore: "اقرأ المزيد",
-    date: "18 نوفمبر 2026",
+    date: "8 ديسمبر 2026",
     featured: {
-      title: "بابيلي تفوز بالميدالية الذهبية في الذكاء الاصطناعي بمسابقة الحزام والطريق والبريكس للابتكار التكنولوجي 2026",
-      description: "حصد فريق بابيلي المركز الأول والميدالية الذهبية في فئة الذكاء الاصطناعي خلال المسابقة الدولية التي أقيمت في روسيا، محققا الميدالية الذهبية الوحيدة لمشاركة إيرانية ضمن المسارات التكنولوجية الأربعة للمسابقة",
+      title: "تحدي AIoT من بابيلي: من المستشعر إلى لوحة المعلومات في أسبوع",
+      description: "من 26 ديسمبر إلى 1 يناير، اربط جهازك وابنِ لوحة معلومات وإنذاراً، واحصل على خصم 80٪ على باقات AIoT وAI Inference بنصف السعر لثلاثة أشهر وفرصة للفوز بسبيكة ذهب 500 ملغ",
     },
     articles: [
+      { title: "بابيلي تفوز بالميدالية الذهبية في الذكاء الاصطناعي بمسابقة الحزام والطريق والبريكس للابتكار التكنولوجي 2026", description: "حصد فريق بابيلي المركز الأول والميدالية الذهبية في فئة الذكاء الاصطناعي خلال المسابقة الدولية التي أقيمت في روسيا، محققا الميدالية الذهبية الوحيدة لمشاركة إيرانية ضمن المسارات التكنولوجية الأربعة للمسابقة" },
       { title: "كيف تساعد سلسلة التبريد الذكية على تقليل هدر الطعام في فروع المطاعم؟", description: "مراقبة حرارة الثلاجات وتنبيهات انقطاع الكهرباء وإجراء استجابة واضح تحوّل مراقبة سلسلة التبريد من سجل ورقي إلى أداة عمل حقيقية لفرق الفروع المتعددة" },
       { title: "من لوحات المعلومات إلى القرارات: كيف يغيّر الذكاء الاصطناعي الوكيل إنترنت الأشياء الصناعي", description: "جعل إنترنت الأشياء الصناعي العمليات مرئية، ويمكن للذكاء الاصطناعي الوكيل أن يجعلها أكثر استجابة عبر تحويل بيانات المعدات الحية إلى توصيات وسير عمل وإجراءات منضبطة" },
-      { title: "بابِلي في معرض إينوتكس 2026، الجناح 665", description: "تشارك بابِلي في معرض إينوتكس 2026، أحد أبرز الفعاليات المتخصصة في الابتكار والتكنولوجيا، من 2 إلى 5 سبتمبر في مجمع بارديس التكنولوجي" },    ],
+    ],
   },
 };
 const READ_MORE_BTN =
