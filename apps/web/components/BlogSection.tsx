@@ -41,7 +41,7 @@ const ARTICLE_IMAGES = [blogBricsGold, blogColdChain, blogAgentic];
 
 /* The featured post's author, as its byline on the blog names them
    (blog/authors.yml in paapeli-docs). Change it with FEATURED_SLUG. */
-const AUTHOR = { name: "Ava Yousefi", avatar: blogAuthorAva };
+const AUTHOR = { name: { en: "Ava Yousefi", fa: "آوا یوسفی" } as Record<string, string>, avatar: blogAuthorAva };
 
 type Article = { title: string; description: string };
 
@@ -209,7 +209,7 @@ export const BlogSection = () => {
                       height={24}
                       className="size-6 rounded-full object-cover"
                     />
-                    <span className="text-sm font-medium text-foreground">{AUTHOR.name}</span>
+                    <span className="text-sm font-medium text-foreground">{AUTHOR.name[language] ?? AUTHOR.name.en}</span>
                   </div>
                   <span className="size-1.5 rounded-full bg-[#d1d5dc] dark:bg-muted" aria-hidden />
                   <div className="flex items-center gap-1.5">
