@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, Clock } from "lucide-react";
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AIOT_CHALLENGE_POST, BRICS_2026_POST, blogHref, blogPostHref } from "@/lib/blog-link";
-import blogAuthorEric from "@/src/assets/blog-author-eric.jpg";
+import blogAuthorAva from "@/src/assets/blog-author-ava.jpg";
 import blogBricsGold from "@/src/assets/blog-brics-2026-gold.jpg";
 import blogColdChain from "@/src/assets/blog-smart-cold-chain.jpg";
 import blogAgentic from "@/src/assets/blog-agentic-industrial-iot.jpg";
@@ -39,8 +39,9 @@ const ARTICLE_SLUGS = [
 ];
 const ARTICLE_IMAGES = [blogBricsGold, blogColdChain, blogAgentic];
 
-/* Every post on the blog is by the same author, in every language. */
-const AUTHOR = { name: "Eric Shams", avatar: blogAuthorEric };
+/* The featured post's author, as its byline on the blog names them
+   (blog/authors.yml in paapeli-docs). Change it with FEATURED_SLUG. */
+const AUTHOR = { name: "Ava Yousefi", avatar: blogAuthorAva };
 
 type Article = { title: string; description: string };
 
