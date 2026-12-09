@@ -5,6 +5,16 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .wallet-background {
+    background-image: linear-gradient(100deg, #fdf7f8, #f5f5fb 50%, #edf2fd);
+  }
+
+  .dark .wallet-background {
+    background-image: linear-gradient(100deg, rgb(244 114 136 / 5%), rgb(167 139 250 / 5%), rgb(96 165 250 / 8%));
+  }
+}
+
 /* Prevent layout shift when Radix locks scroll (dropdowns, dialogs, selects) */
 html {
   scrollbar-gutter: stable;

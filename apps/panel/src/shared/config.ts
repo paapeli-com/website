@@ -28,8 +28,8 @@ import { PRODUCTS, type Product } from "@paapeli/brand/config";
    "call yourself". */
 const configured = import.meta.env.PAAPELI_API_BASE_URL?.trim();
 
-export const DEV_WALLET_CHECKOUT = import.meta.env.DEV && import.meta.env.PAAPELI_DEV_WALLET === "true";
-export const PAAPELI_API_BASE_URL = DEV_WALLET_CHECKOUT ? window.location.origin : configured || "https://api.paapeli.com";
+const useWalletDevProxy = import.meta.env.DEV && import.meta.env.PAAPELI_DEV_WALLET === "true";
+export const PAAPELI_API_BASE_URL = useWalletDevProxy ? window.location.origin : configured || "https://api.paapeli.com";
 
 /* Google Identity Services client ID for the sign-in button on /login.
    A public value by design — it is sent to Google in the browser and is not a
@@ -54,13 +54,9 @@ export const MAPIR_API_KEY = import.meta.env.PAAPELI_MAPIR_API_KEY?.trim() || ""
    them. */
 const stage = import.meta.env.PAAPELI_STAGE?.trim().toLowerCase();
 export const IS_STAGING = stage ? stage === "staging" : import.meta.env.DEV;
-export const STAGING_WALLET_PREVIEW = IS_STAGING && !DEV_WALLET_CHECKOUT
-  && configured === "https://api.paapeli.me";
-const productionWalletCheckout = import.meta.env.PROD && stage === "production"
-  && configured === "https://api.paapeli.com";
-export const LIVE_WALLET_CHECKOUT = productionWalletCheckout;
-export const WALLET_CHECKOUT = STAGING_WALLET_PREVIEW || DEV_WALLET_CHECKOUT || LIVE_WALLET_CHECKOUT;
-export const WALLET_PROVIDER_LABEL = DEV_WALLET_CHECKOUT ? "Iran Kish (test provider)" : "Iran Kish (PSP)";
+export const LIVE_WALLET_CHECKOUT = import.meta.env.PROD && stage === "production"
+  && configured === "https://api.paapeli.com" && window.location.origin === "https://panel.paapeli.com";
+export const WALLET_PROVIDER_LABEL = "Iran Kish (PSP)";
 
 /* Products that are built but not launched: AI Inference and AI Agent Maker
    today. Staging opens them; production lists them as "Coming soon" with no

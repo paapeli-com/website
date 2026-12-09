@@ -94,13 +94,17 @@ export function currencyName(code: CurrencyCode, lang: AppLanguage): string {
 }
 
 /** Split integer rials before formatting so even a bigint balance stays exact. */
-export function formatWalletBalance(rials: string, lang: AppLanguage): string {
+export function formatWalletAmount(rials: string, lang: AppLanguage): string {
   const negative = rials.startsWith("-");
   const digits = negative ? rials.slice(1) : rials;
   const whole = BigInt(digits.slice(0, -1) || "0").toLocaleString("en-US");
   const tenth = digits.slice(-1);
   const amount = `${negative ? "-" : ""}${whole}${tenth === "0" ? "" : `.${tenth}`}`;
-  return `${localizeDigits(lang, amount)} ${currencyName("TOMAN", lang)}`;
+  return localizeDigits(lang, amount);
+}
+
+export function formatWalletBalance(rials: string, lang: AppLanguage): string {
+  return `${formatWalletAmount(rials, lang)} ${currencyName("TOMAN", lang)}`;
 }
 
 /**

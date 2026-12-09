@@ -1,15 +1,12 @@
-import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { Coins, Info } from "lucide-react";
+import { Coins } from "lucide-react";
 import { useBillingAccountQuery } from "@paapeli/api";
 import { useWorkspaceSelection } from "../contexts/WorkspaceContext";
 import { Button, Card, PageHeader } from "../ui";
-import { TransactionHistory } from "./Transactions";
 import { useShellT } from "@/shared/i18n/shell";
 import { useAppLanguage } from "@/shared/i18n/appLanguage";
 import { apiProblem } from "@/shared/lib/apiError";
 import { currencyName, formatWalletBalance } from "@/shared/lib/billingCurrency";
-import { WALLET_CHECKOUT } from "@/shared/config";
 import { WalletCheckout } from "./WalletCheckout";
 
 function accountErrorMessage(error: unknown) {
@@ -27,25 +24,20 @@ export default function Wallet() {
   const { selected, isLoading, isError, retryWorkspaces } = useWorkspaceSelection();
   const account = useBillingAccountQuery(selected?.workspaceId ?? "");
   const location = useLocation();
-  const creditHeading = useRef<HTMLHeadingElement>(null);
 
   let message: string | undefined;
   let retry: (() => void) | undefined;
   if (isError) {
     message = "Workspaces are unavailable.";
     retry = retryWorkspaces;
-  } else if (isLoading || (account.isFetching && (!WALLET_CHECKOUT || !account.data))) {
+  } else if (isLoading || (account.isFetching && !account.data)) {
     message = "Checking billing access…";
   } else if (!selected) {
     message = "Select a workspace to view your wallet.";
-  } else if ((account.isError || !account.data) && !(WALLET_CHECKOUT && apiProblem(account.error).status === 403)) {
+  } else if ((account.isError || !account.data) && apiProblem(account.error).status !== 403) {
     message = accountErrorMessage(account.error);
     retry = () => void account.refetch();
   }
-
-  useEffect(() => {
-    if (!message && location.hash === "#add-credit") creditHeading.current?.focus();
-  }, [message, location.key, location.hash]);
 
   const canRead = !!account.data && !account.isError;
   const balance = selected && canRead ? (
@@ -75,31 +67,16 @@ export default function Wallet() {
       </dl>
     </Card>
   ) : null;
-  const history = canRead && selected && <TransactionHistory key={selected.workspaceId} recent workspaceId={selected.workspaceId} />;
   return (
-    <div data-uniform-type className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
+    <div data-uniform-type className="wallet-background flex min-h-full min-w-0 flex-col gap-4 p-4 sm:p-6">
       <PageHeader compact title={t("Wallet")} description={t("Manage your workspace balance and add credit.")} />
       {message || !selected ? (
         <Card className="flex flex-col items-start gap-3">
           <p role="status" className="text-sm text-muted-foreground">{message && t(message)}</p>
           {retry && <Button onClick={retry}>{t("Retry")}</Button>}
         </Card>
-      ) : WALLET_CHECKOUT ? (
-        <WalletCheckout key={`${selected.workspaceId}:${location.key}`} workspace={selected} balance={balance} history={history} />
       ) : (
-        <>
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            {balance}
-            <Card className="flex flex-col items-start gap-3">
-              <h2 id="add-credit" ref={creditHeading} tabIndex={-1} className="scroll-mt-20 text-base font-semibold text-foreground">{t("Add Credit")}</h2>
-              <p className="flex w-full items-center gap-2 rounded-lg bg-muted px-3 py-3 text-sm">
-                <Info aria-hidden="true" className="size-4 shrink-0" />
-                {t("Wallet top-ups are not available yet.")}
-              </p>
-            </Card>
-          </div>
-          {history}
-        </>
+        <WalletCheckout key={`${selected.workspaceId}:${location.key}`} workspace={selected} balance={balance} />
       )}
     </div>
   );

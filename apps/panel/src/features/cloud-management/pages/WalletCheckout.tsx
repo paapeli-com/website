@@ -6,7 +6,7 @@ import { topUps, type TopUpAmounts, type UserWorkspace } from "@paapeli/api/work
 import { getCurrentUserId } from "@paapeli/brand/session";
 import { localizeDigits, useAppLanguage, type AppLanguage } from "@/shared/i18n/appLanguage";
 import { useShellT } from "@/shared/i18n/shell";
-import { LIVE_WALLET_CHECKOUT, STAGING_WALLET_PREVIEW, WALLET_PROVIDER_LABEL } from "@/shared/config";
+import { LIVE_WALLET_CHECKOUT, WALLET_PROVIDER_LABEL } from "@/shared/config";
 import { apiProblem } from "@/shared/lib/apiError";
 import { currencyName } from "@/shared/lib/billingCurrency";
 import { useWorkspaceSelection } from "../contexts/WorkspaceContext";
@@ -33,24 +33,24 @@ function message(error: unknown) {
   return "Billing is temporarily unavailable.";
 }
 
-function Breakdown({ amounts, showDiscountCode = false }: { amounts: TopUpAmounts; showDiscountCode?: boolean }) {
+function Breakdown({ amounts, checkout = false }: { amounts: TopUpAmounts; checkout?: boolean }) {
   const t = useShellT();
   const money = useToman();
   const amountRow = (label: string, rials: number) => (
-    <div className="flex items-baseline justify-between gap-4 py-3 last:font-bold">
+    <div className={`flex items-baseline justify-between gap-4 py-3 last:font-bold${checkout ? " last:rounded-lg last:bg-muted last:px-3" : ""}`}>
       <dt className="text-xs text-muted-foreground">{t(label)}</dt><dd><bdi>{money(rials / 10)}</bdi></dd>
     </div>
   );
   return <dl className="divide-y divide-border text-sm">
-    {amountRow("Wallet Credit", amounts.creditRials)}
-    {showDiscountCode && <div className="space-y-2 py-3">
+    {amountRow(checkout ? "Credit Amount" : "Wallet Credit", amounts.creditRials)}
+    {checkout && <div className="space-y-2 py-3">
       <dt><label htmlFor="discount-code" className="text-sm font-semibold text-foreground">{t("Discount Code")}</label></dt>
       <dd className="flex items-center gap-2">
         <Input id="discount-code" className="min-w-0" autoComplete="off" dir="auto" placeholder={t("Enter discount code")} />
         <Button type="button" disabled>{t("Apply")}</Button>
       </dd>
     </div>}
-    {amountRow("Top-Up Tax", amounts.taxRials)}
+    {amountRow(checkout ? "Tax (VAT)" : "Top-Up Tax", amounts.taxRials)}
     {amountRow("Payable Amount", amounts.payableRials)}
   </dl>;
 }
@@ -63,10 +63,10 @@ function readAttempt(storage: string): Attempt | null {
   } catch { return null; }
 }
 
-export function WalletCheckout({ workspace, balance, history }: { workspace: UserWorkspace; balance: ReactNode; history: ReactNode }) {
-  const { workspaceId: id, workspaceName: name } = workspace;
+export function WalletCheckout({ workspace, balance }: { workspace: UserWorkspace; balance: ReactNode }) {
+  const { workspaceId: id } = workspace;
   const storage = `wallet.top-up.v1:${getCurrentUserId()}:${id}`;
-  const [attempt, setAttempt] = useState(() => STAGING_WALLET_PREVIEW ? null : readAttempt(storage));
+  const [attempt, setAttempt] = useState(() => LIVE_WALLET_CHECKOUT ? readAttempt(storage) : null);
   const [input, setInput] = useState(attempt ? String(attempt.credit) : "");
   const [review, setReview] = useState<TopUpAmounts | null>(null);
   const [error, setError] = useState("");
@@ -110,7 +110,7 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
     }
     setInput(raw);
   }
-  const paymentPaused = STAGING_WALLET_PREVIEW || options.data?.paymentEnabled === false;
+  const paymentPaused = !LIVE_WALLET_CHECKOUT || options.data?.paymentEnabled === false;
   const valid = options.data && /^\d+$/.test(input) && Number.isSafeInteger(credit)
     && credit >= options.data.minimumCreditToman && credit <= options.data.maximumCreditToman;
   async function proceed() {
@@ -133,10 +133,7 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
       const path = `/CloudManagement/wallet/${id}/payments/${payment.paymentId}`;
       if (payment.checkout) {
         const target = new URL(payment.checkout.action);
-        const validTarget = LIVE_WALLET_CHECKOUT
-          ? target.href === "https://ikc.shaparak.ir/iuiv3/IPG/Index/"
-          : target.protocol === "https:" && ["127.0.0.1", "[::1]"].includes(target.hostname);
-        if (!validTarget) throw new Error("Unexpected payment provider");
+        if (target.href !== "https://ikc.shaparak.ir/iuiv3/IPG/Index/") throw new Error("Unexpected payment provider");
         const form = document.createElement("form");
         form.method = "post";
         form.action = target.href;
@@ -163,16 +160,16 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
       if (mounted.current) setBusy(false);
     }
   }
-  const workspaceLabel = <p className="rounded-lg bg-muted px-3 py-2 text-sm">{t("Workspace")}: <bdi className="font-semibold">{name}</bdi></p>;
   return <>
     <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       {review ? <Card className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">{t("Payment Details")}</h2>
-        <Breakdown amounts={review} showDiscountCode />{workspaceLabel}
+        <Breakdown amounts={review} checkout />
       </Card> : balance}
       <div className="flex min-w-0 flex-col gap-4">
         <Card className={`flex flex-col gap-3${review ? " lg:grow" : ""}`}>
-          <h2 id="add-credit" ref={heading} tabIndex={-1} className="text-base font-semibold text-foreground">{t(review ? "Payment Gateway" : "Add Credit")}</h2>
+          <h2 id="add-credit" ref={heading} tabIndex={-1} className="text-base font-semibold text-foreground">{t(review ? "Choose a Payment Gateway" : "Add Credit")}</h2>
+          {review && <p className="text-sm text-muted-foreground">{t("Select a Payment Method to Complete Your Purchase")}</p>}
           {options.isError ? <><p role="status">{t(message(options.error))}</p><Button variant="ghost" onClick={() => options.refetch()}>{t("Retry")}</Button></> :
             !options.data ? <p role="status">{t("Checking billing access…")}</p> : <>
               {!review && <>
@@ -190,20 +187,25 @@ export function WalletCheckout({ workspace, balance, history }: { workspace: Use
                   <Button key={n} variant="ghost" aria-pressed={credit === n} className="aria-pressed:border-primary" disabled={busy || !!attempt} onClick={() => setInput(String(n))}>{money(n)}</Button>)}</div>
                 <p id="credit-limits" className="text-xs text-muted-foreground"><bdi>{money(options.data.minimumCreditToman)}</bdi> – <bdi>{money(options.data.maximumCreditToman)}</bdi></p>
               </>}
-              <label className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3 text-sm font-semibold">
+              {review ? <label className="inline-flex cursor-pointer self-start rounded-xl">
+                <input type="radio" name="payment-gateway" defaultChecked className="peer sr-only" aria-label={t(WALLET_PROVIDER_LABEL)} />
+                <span className="rounded-xl border px-4 py-2 peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+                  <img src="/iran-kish.png" alt="" width="68" height="53" />
+                </span>
+              </label> : <label className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3 text-sm font-semibold">
                 <input type="radio" checked readOnly className="accent-primary" />
-                <CreditCard aria-hidden="true" />{t(review ? WALLET_PROVIDER_LABEL : "Direct Payment")}
-              </label>
+                <CreditCard aria-hidden="true" />{t("Direct Payment")}
+              </label>}
               {!review && <Button disabled={!valid || busy} onClick={proceed}>{t("Continue to Payment")}</Button>}
             </>}
           {error && <p role="alert" className="text-sm">{t(error)}</p>}
         </Card>
       </div>
     </div>
-    {review ? <Card className="flex justify-between gap-2">
+    {review && <footer className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
       <Button variant="ghost" disabled={busy} onClick={() => { setReview(null); setError(""); }}>{t("Back")}</Button>
       <Button disabled={paymentPaused || busy || !valid || options.isError} onClick={proceed}>{t("Pay")} {money(review.payableRials / 10)}</Button>
-    </Card> : history}
+    </footer>}
   </>;
 }
 
@@ -216,7 +218,7 @@ export function WalletPaymentStatus() {
   const status = useQuery({ queryKey: ["wallet-payment", workspaceId, paymentId, getCurrentUserId()],
     queryFn: ({ signal }) => topUps.status(workspaceId, paymentId, signal), retry: false, gcTime: 0 });
   const labels = { pending: "Payment Pending", credited: "Wallet Credited", failed: "Payment Failed", reversed: "Payment reversed" };
-  return <div data-uniform-type className="flex flex-col gap-4 p-4 sm:p-6">
+  return <div data-uniform-type className="wallet-background flex min-h-full flex-col gap-4 p-4 sm:p-6">
     <PageHeader compact title={t("Payment Details")} />
     <Card className="max-w-xl space-y-3">
       <p>{t("Workspace")}: <bdi>{workspace?.workspaceName ?? workspaceId}</bdi></p>
