@@ -12,7 +12,6 @@ import { useChallengeT } from "./i18n";
 import { PointsBar, STEP_HINT, STEP_TITLE, useDigits } from "./components";
 import {
   CHALLENGE_END_AT,
-  CHALLENGE_START_AT,
   MAX_POINTS,
   PHASE_OVERRIDES,
   PREVIEWS,
@@ -37,7 +36,10 @@ const GUIDE: Record<StepKey, string> = {
 const guideUrl = (lang: string, step: StepKey) =>
   `https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/${GUIDE[step]}`;
 
-const PHASE_LABEL: Record<PhaseOverride, string> = {
+/* The campaign's blog post on docs.paapeli.com, the long read behind this page. */
+const CHALLENGE_BLOG_SLUG = "paapeli-aiot-challenge-sensor-to-dashboard";
+
+const PHASE_LABEL:Record<PhaseOverride, string> = {
   auto: "By today's date",
   before: "Before 26 December",
   live: "During the week",
@@ -73,7 +75,6 @@ export default function ChallengePage() {
   // Account settings opens with the phone field lit, so it is plain where the number goes.
   const verifyPhone = () => navigate("/Home/account-settings?focus=phone&from=challenge");
   const addRealDevice = `${solutionPath("SmartFactory")}/devices/new`;
-  const daysToStart = Math.max(1, Math.ceil((CHALLENGE_START_AT - Date.now()) / 864e5));
   const startGuide = (anchor: string) =>
     `https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}docs/Tutorials/connect-first-device${anchor}`;
 
@@ -128,13 +129,22 @@ export default function ChallengePage() {
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
         <CalendarDays className="size-4 text-primary" />
         <span className="font-semibold text-foreground">{t("Saturday 26 December to Friday 1 January, 23:59 Tehran time")}</span>
-        <span className="text-muted-foreground">
-          {view.phase === "before"
-            ? t("Starts in {days} days. Points count from 26 December.", { days: d(daysToStart) })
-            : view.phase === "live"
+        {view.phase === "before" ? (
+          <a
+            href={`https://docs.paapeli.com/${lang === "en" ? "" : `${lang}/`}blog/${CHALLENGE_BLOG_SLUG}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-primary hover:underline"
+          >
+            {t("More about the campaign")}
+          </a>
+        ) : (
+          <span className="text-muted-foreground">
+            {view.phase === "live"
               ? t("Under way. Points count until Friday 23:59.")
               : t("The challenge ended on {date}. Your codes stay here.", { date: formatDate(CHALLENGE_END_AT - 60_000, lang) })}
-        </span>
+          </span>
+        )}
       </div>
 
         <>
