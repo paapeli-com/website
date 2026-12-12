@@ -127,10 +127,14 @@ export const fmtDayTime = (ms: number, timeZone?: string) => {
   return `${p.month}/${p.day} ${p.hour}:${p.minute}`;
 };
 
-/** A time-axis tick: clock time within a day and a half, the date beyond. */
+/** A time-axis tick: clock time within a day, date and time over a few days,
+ *  the date alone beyond. A day's window crosses midnight, so its ticks carry
+ *  the date too: clock time alone repeats and reads as the wrong hour. */
 export const fmtTimeTick = (spanMs: number, timeZone?: string) => (ms: number) => {
   const p = partsIn(ms, timeZone);
-  return spanMs <= 36 * 3_600_000 ? `${p.hour}:${p.minute}` : `${p.month}/${p.day}`;
+  if (spanMs < 20 * 3_600_000) return `${p.hour}:${p.minute}`;
+  if (spanMs <= 4 * 86_400_000) return `${p.month}/${p.day} ${p.hour}:${p.minute}`;
+  return `${p.month}/${p.day}`;
 };
 
 /** A zone's current UTC offset for labels, e.g. "UTC", "UTC+3:30". */

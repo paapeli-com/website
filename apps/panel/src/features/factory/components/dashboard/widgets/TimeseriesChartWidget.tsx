@@ -32,8 +32,38 @@ const T = {
 // ReferenceArea renders these SVG props, but Recharts 3's typings drop them.
 const NO_DATA_FILL = { fill: "hsl(var(--muted-foreground))", fillOpacity: 0.08, stroke: "none" } as Record<string, unknown>;
 const SELECTION_FILL = { fill: "hsl(var(--primary))", fillOpacity: 0.15, stroke: "hsl(var(--primary))", strokeOpacity: 0.4 } as Record<string, unknown>;
-/** Points asked for per key; enough for a smooth line over any window offered. */
-const POINT_LIMIT = 5000;
+/** The gateway's cap on points per key in one request. */
+const MAX_POINTS = 10_000;
+/** Windows up to this long are read as raw readings; 1 Hz fits under MAX_POINTS. */
+const RAW_SPAN_MS = 2 * 3_600_000;
+/** A longer window is averaged into about this many buckets, so all of it arrives. */
+const TARGET_BUCKETS = 720;
+
+/**
+ * How a window is read. Raw readings, capped at MAX_POINTS, stopped part way
+ * through a long window: a device reporting every few seconds filled the cap
+ * within the first hours of a day and the rest of the day came back empty.
+ * Raw reads are newest first, so a cut drops the oldest end; past RAW_SPAN_MS
+ * the window is averaged per bucket instead, which also covers windows over
+ * the gateway's 31-day raw limit.
+ */
+const historyQuery = (start: number, end: number) => {
+  const startTs = Math.floor(start);
+  const endTs = Math.ceil(end);
+  const span = Math.max(1, endTs - startTs);
+  if (span <= RAW_SPAN_MS) {
+    return { startTs, endTs, limit: MAX_POINTS, order: "DESC" as const };
+  }
+  const interval = Math.max(1000, Math.ceil(span / TARGET_BUCKETS));
+  return {
+    startTs,
+    endTs,
+    aggregation: "AVG" as const,
+    interval,
+    limit: Math.ceil(span / interval) + 1,
+    order: "ASC" as const,
+  };
+};
 
 
 type Options = {
@@ -76,15 +106,8 @@ export function TimeseriesChartWidget({ widget, dataSources, window: [start, end
 
   const results = useQueries({
     queries: byDevice.map(({ deviceId, keys }) => ({
-      queryKey: ["telemetryHistory", workspaceId, currentProductKey(), deviceId, keys.join(","), start, end, POINT_LIMIT],
-      queryFn: () =>
-        telemetryService.getHistory(workspaceId, currentProductKey(), deviceId, {
-          keys,
-          startTs: Math.floor(start),
-          endTs: Math.ceil(end),
-          limit: POINT_LIMIT,
-          order: "ASC",
-        }),
+      queryKey: ["telemetryHistory", workspaceId, currentProductKey(), deviceId, keys.join(","), start, end],
+      queryFn: () => telemetryService.getHistory(workspaceId, currentProductKey(), deviceId, { keys, ...historyQuery(start, end) }),
       enabled: !!workspaceId,
       // Keep drawing the last result while a refresh or a new window loads.
       placeholderData: (prev: unknown) => prev,
