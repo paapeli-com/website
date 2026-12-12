@@ -19,7 +19,7 @@ const fa: Record<string, string> = {
   "Your rewards": "جایزه‌هایت",
   "80% off AIoT packages for 3 months": "۸۰٪ تخفیف سه‌ماههٔ بسته‌های AIoT",
   "50% off AI Inference for 3 months": "۵۰٪ تخفیف سه‌ماههٔ محصول AI Inference",
-  "Worth up to 11,952,000 Toman: three months of the Pro package.": "ارزش تا ۱۱٬۹۵۲٬۰۰۰ تومان، برای سه ماه بستهٔ پرو.",
+  "Worth up to 11,952,000 Toman: three months of the Premium package.": "ارزش تا ۱۱٬۹۵۲٬۰۰۰ تومان، برای سه ماه بستهٔ پریمیوم.",
   "At 120 points. Every AI Inference purchase for 3 months, no cap on winners.":
     "در ۱۲۰ امتیاز. همه خریدهای AI Inference تا ۳ ماه، بدون سقف تعداد برنده.",
   "I have a real device": "دستگاه واقعی دارم",
@@ -145,7 +145,7 @@ const ar: Record<string, string> = {
   "Your rewards": "جوائزك",
   "80% off AIoT packages for 3 months": "خصم ٨٠٪ على باقات AIoT لثلاثة أشهر",
   "50% off AI Inference for 3 months": "خصم ٥٠٪ على منتج AI Inference لمدة ٣ أشهر",
-  "Worth up to 11,952,000 Toman: three months of the Pro package.": "بقيمة تصل إلى ١١٬٩٥٢٬٠٠٠ تومان، لثلاثة أشهر من باقة Pro.",
+  "Worth up to 11,952,000 Toman: three months of the Premium package.": "بقيمة تصل إلى ١١٬٩٥٢٬٠٠٠ تومان، لثلاثة أشهر من باقة بريميوم.",
   "At 120 points. Every AI Inference purchase for 3 months, no cap on winners.":
     "عند ١٢٠ نقطة. كل مشتريات AI Inference لمدة ٣ أشهر، دون حد لعدد الفائزين.",
   "I have a real device": "لدي جهاز حقيقي",

@@ -76,7 +76,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
     plans: [
       {
         key: "free",
-        name: "Free",
+        name: "Basic",
         price: "$0",
         period: "per month",
         description: "For personal projects and evaluation",
@@ -85,21 +85,21 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
       },
       {
         key: "growth",
-        name: "Growth",
+        name: "Plus",
         badge: "Most popular",
         price: "$20",
         period: "per month",
         description: "For small teams getting started with AIoT",
-        cta: { label: "Choose Growth", primary: true, action: "panel" },
+        cta: { label: "Choose Plus", primary: true, action: "panel" },
         highlights: ["50 connected devices", "90 days of data retention"],
       },
       {
         key: "professional",
-        name: "Professional",
+        name: "Premium",
         price: "$100",
         period: "per month",
         description: "For strategic scaling industrial operations",
-        cta: { label: "Choose Professional", action: "panel" },
+        cta: { label: "Choose Premium", action: "panel" },
         highlights: ["150 connected devices", "1 year of data retention"],
       },
       {
@@ -174,7 +174,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         {
           question: "Which plan is right for my organization?",
           answer:
-            "Free is ideal for evaluation, Growth fits small teams starting with AIoT, and Professional supports scaling industrial operations. For mission-critical deployments, talk to us about Enterprise.",
+            "Basic is free and ideal for evaluation, Plus fits small teams starting with AIoT, and Premium supports scaling industrial operations. For mission-critical deployments, talk to us about Enterprise.",
         },
         {
           question: "Can I upgrade my plan as my deployment grows?",
@@ -194,7 +194,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         {
           question: "Do you offer a free trial?",
           answer:
-            "Yes. The Free plan lets you evaluate Paapeli with up to 5 connected devices, no credit card required.",
+            "Yes. The free Basic plan lets you evaluate Paapeli with up to 5 connected devices, no credit card required.",
         },
       ],
     },
@@ -208,7 +208,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
     plans: [
       {
         key: "free",
-        name: "رایگان",
+        name: "پایه",
         price: "0",
         currency: "تومان",
         period: "در ماه",
@@ -218,24 +218,24 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
       },
       {
         key: "growth",
-        name: "پایه",
+        name: "پلاس",
         badge: "محبوب‌ترین",
         price: "1٬980٬000",
         currency: "تومان",
         period: "در ماه",
         description: "برای تیم‌هایی که با AIoT شروع می‌کنند",
-        cta: { label: "انتخاب پایه", primary: true, action: "panel" },
+        cta: { label: "انتخاب پلاس", primary: true, action: "panel" },
         checkout: "basic",
         highlights: ["۵۰ دستگاه متصل", "۹۰ روز نگهداری داده"],
       },
       {
         key: "professional",
-        name: "پرو",
+        name: "پریمیوم",
         price: "4٬980٬000",
         currency: "تومان",
         period: "در ماه",
         description: "برای گسترش عملیات صنعتی",
-        cta: { label: "انتخاب پرو", action: "panel" },
+        cta: { label: "انتخاب پریمیوم", action: "panel" },
         checkout: "pro",
         highlights: ["۱۵۰ دستگاه متصل", "۱ سال نگهداری داده"],
       },
@@ -311,7 +311,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         {
           question: "کدام پلن برای سازمان من مناسب است؟",
           answer:
-            "پلن رایگان برای ارزیابی مناسب است، پایه برای تیم‌های کوچکی که تازه با AIoT شروع می‌کنند و پرو برای گسترش عملیات صنعتی. برای استقرارهای حیاتی دربارهٔ پلن سازمانی با ما صحبت کنید.",
+            "پلن پایه رایگان است و برای ارزیابی مناسب است، پلاس برای تیم‌های کوچکی که تازه با AIoT شروع می‌کنند و پریمیوم برای گسترش عملیات صنعتی. برای استقرارهای حیاتی دربارهٔ پلن سازمانی با ما صحبت کنید.",
         },
         {
           question: "با بزرگ‌تر شدن استقرار می‌توانم پلن را ارتقا دهم؟",
@@ -331,7 +331,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         {
           question: "دورهٔ آزمایشی رایگان دارید؟",
           answer:
-            "بله. پلن رایگان به شما امکان می‌دهد پاپلی را با تا ۵ دستگاه متصل و بدون نیاز به کارت بانکی ارزیابی کنید.",
+            "بله. پلن رایگان پایه به شما امکان می‌دهد پاپلی را با تا ۵ دستگاه متصل و بدون نیاز به کارت بانکی ارزیابی کنید.",
         },
       ],
     },
@@ -345,7 +345,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
     plans: [
       {
         key: "free",
-        name: "مجاني",
+        name: "أساسي",
         price: "0",
         currency: "ر.ق",
         period: "شهرياً",
@@ -355,23 +355,23 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
       },
       {
         key: "growth",
-        name: "النمو",
+        name: "بلس",
         badge: "الأكثر شيوعاً",
         price: "75",
         currency: "ر.ق",
         period: "شهرياً",
         description: "للفرق الصغيرة التي تبدأ مع AIoT",
-        cta: { label: "اختر النمو", primary: true, action: "panel" },
+        cta: { label: "اختر بلس", primary: true, action: "panel" },
         highlights: ["٥٠ جهازاً متصلاً", "الاحتفاظ بالبيانات ٩٠ يوماً"],
       },
       {
         key: "professional",
-        name: "احترافي",
+        name: "بريميوم",
         price: "365",
         currency: "ر.ق",
         period: "شهرياً",
         description: "للتوسّع الاستراتيجي في العمليات الصناعية",
-        cta: { label: "اختر الاحترافي", action: "panel" },
+        cta: { label: "اختر بريميوم", action: "panel" },
         highlights: ["١٥٠ جهازاً متصلاً", "الاحتفاظ بالبيانات سنة واحدة"],
       },
       {
@@ -446,7 +446,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         {
           question: "أي خطة تناسب مؤسستي؟",
           answer:
-            "الخطة المجانية مثالية للتجربة، وخطة النمو تناسب الفرق الصغيرة التي تبدأ مع AIoT، والخطة الاحترافية تدعم توسّع العمليات الصناعية. أما عمليات النشر بالغة الأهمية فتحدّث إلينا عن الخطة المؤسسية.",
+            "الخطة الأساسية مجانية ومثالية للتجربة، وخطة بلس تناسب الفرق الصغيرة التي تبدأ مع AIoT، وخطة بريميوم تدعم توسّع العمليات الصناعية. أما عمليات النشر بالغة الأهمية فتحدّث إلينا عن الخطة المؤسسية.",
         },
         {
           question: "هل يمكنني ترقية خطتي مع نمو النشر لديّ؟",
@@ -466,7 +466,7 @@ export const PRICING_COPY: Record<string, PricingCopy> = {
         {
           question: "هل تقدّمون تجربة مجانية؟",
           answer:
-            "نعم. تتيح لك الخطة المجانية تقييم بابيلي بما يصل إلى ٥ أجهزة متصلة، دون الحاجة إلى بطاقة ائتمان.",
+            "نعم. تتيح لك الخطة الأساسية المجانية تقييم بابيلي بما يصل إلى ٥ أجهزة متصلة، دون الحاجة إلى بطاقة ائتمان.",
         },
       ],
     },

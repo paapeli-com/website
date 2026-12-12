@@ -17,9 +17,10 @@ export const isPaidPlan = (v: string | null): v is PaidPlan => PAID_PLANS.includ
 
 const TEXT = {
   // Plans
-  plan_free: ["Free", "رایگان", "مجاني"],
-  plan_basic: ["Basic", "پایه", "الأساسية"],
-  plan_pro: ["Pro", "پرو", "برو"],
+  // The plans' names follow the price list: free is called Basic, basic Plus, pro Premium.
+  plan_free: ["Basic", "پایه", "الأساسية"],
+  plan_basic: ["Plus", "پلاس", "بلس"],
+  plan_pro: ["Premium", "پریمیوم", "بريميوم"],
   plan_enterprise: ["Enterprise", "سازمانی", "مؤسسي"],
   about_basic: ["50 devices, 90 days of data", "۵۰ دستگاه، ۹۰ روز نگهداری داده", "٥٠ جهازًا، الاحتفاظ بالبيانات ٩٠ يومًا"],
   about_pro: ["150 devices, 1 year of data", "۱۵۰ دستگاه، ۱ سال نگهداری داده", "١٥٠ جهازًا، الاحتفاظ بالبيانات سنة واحدة"],

@@ -123,7 +123,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         worth: {
           label: "به ارزش حداکثر",
           amount: "۱۱٬۹۵۲٬۰۰۰ تومان",
-          note: "سه ماه بستهٔ پرو محصول AIoT ۱۴٬۹۴۰٬۰۰۰ تومان است که با این جایزه شما تنها ۲٬۹۸۸٬۰۰۰ تومان می‌پردازید.",
+          note: "سه ماه بستهٔ پریمیوم محصول AIoT ۱۴٬۹۴۰٬۰۰۰ تومان است که با این جایزه شما تنها ۲٬۹۸۸٬۰۰۰ تومان می‌پردازید.",
         },
         ai: {
           heading: "هوش مصنوعی صنعتی در همین محصول",
@@ -142,7 +142,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
           "داشبورد زنده، نمودار و قوانین هشدار با اطلاع‌رسانی از طریق ایمیل، پیامک و پنل",
           "دستور کار برای پیگیری تعمیرات از ابتدا تا پایان",
           "به‌روزرسانی دستگاه‌ها از راه دور (OTA)",
-          "نگهداری تاریخچهٔ داده‌ها، تا یک سال در بستهٔ پرو",
+          "نگهداری تاریخچهٔ داده‌ها، تا یک سال در بستهٔ پریمیوم",
         ],
       },
       inference: {
@@ -294,7 +294,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         worth: {
           label: "Worth up to",
           amount: "11,952,000 Toman",
-          note: "Three months of the AIoT Pro package cost 14,940,000 Toman. With this reward you pay only 2,988,000 Toman.",
+          note: "Three months of the AIoT Premium package cost 14,940,000 Toman. With this reward you pay only 2,988,000 Toman.",
         },
         ai: {
           heading: "Industrial AI, built into the product",
@@ -313,7 +313,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
           "Live dashboards, charts and alarm rules, with notifications by email, SMS and in the panel",
           "Work orders to follow repairs through to the end",
           "Over-the-air device updates",
-          "Data history, up to one year in the Pro package",
+          "Data history, up to one year in the Premium package",
         ],
       },
       inference: {
@@ -465,7 +465,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
         worth: {
           label: "بقيمة تصل إلى",
           amount: "١١٬٩٥٢٬٠٠٠ تومان",
-          note: "تكلّف باقة Pro لمنتج AIoT ١٤٬٩٤٠٬٠٠٠ تومان لثلاثة أشهر، وبهذه الجائزة تدفع ٢٬٩٨٨٬٠٠٠ تومان فقط.",
+          note: "تكلّف باقة بريميوم لمنتج AIoT ١٤٬٩٤٠٬٠٠٠ تومان لثلاثة أشهر، وبهذه الجائزة تدفع ٢٬٩٨٨٬٠٠٠ تومان فقط.",
         },
         ai: {
           heading: "ذكاء اصطناعي صناعي داخل المنتج نفسه",
@@ -484,7 +484,7 @@ export const CHALLENGE_COPY: Record<Language, ChallengeCopy> = {
           "لوحات معلومات حية ومخططات وقواعد إنذار مع إشعارات عبر البريد وSMS واللوحة",
           "أوامر عمل لمتابعة الإصلاحات حتى نهايتها",
           "تحديثات OTA للأجهزة عن بُعد",
-          "الاحتفاظ بسجل البيانات حتى سنة في باقة Pro",
+          "الاحتفاظ بسجل البيانات حتى سنة في باقة بريميوم",
         ],
       },
       inference: {

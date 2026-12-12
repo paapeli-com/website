@@ -61,7 +61,7 @@ export const PRICING_HUB_COPY: Record<string, PricingHubCopy> = {
       heading: "Common questions",
       items: [
         { question: "Which products have published prices?", answer: "AIoT. The prices of AI Inference, Cloud Server and GPU Servers will be added to this page when they are published. Until then, contact us about them." },
-        { question: "Can I start without paying?", answer: "Yes. The free AIoT plan covers up to 5 connected devices and 7 days of data retention." },
+        { question: "Can I start without paying?", answer: "Yes. The AIoT Basic plan is free and covers up to 5 connected devices and 7 days of data retention." },
         { question: "How is an on-premise deployment priced?", answer: "It depends on the number of devices, the data volume and your servers. We estimate it with you for each project." },
         { question: "I am not sure which plan I need. What should I do?", answer: "Send us the number of your devices and what you want to monitor through the contact form, and we will suggest a plan." },
       ],
@@ -108,7 +108,7 @@ export const PRICING_HUB_COPY: Record<string, PricingHubCopy> = {
       heading: "پرسش‌های رایج",
       items: [
         { question: "تعرفهٔ کدام محصولات منتشر شده است؟", answer: "تعرفهٔ AIoT منتشر شده است. تعرفهٔ AI Inference، Cloud Server و GPU Servers پس از انتشار به همین صفحه اضافه می‌شود. تا آن زمان دربارهٔ آن‌ها با ما تماس بگیرید." },
-        { question: "می‌توانم بدون پرداخت شروع کنم؟", answer: "بله. پلن رایگان AIoT تا ۵ دستگاه متصل و ۷ روز نگهداری داده را پوشش می‌دهد." },
+        { question: "می‌توانم بدون پرداخت شروع کنم؟", answer: "بله. پلن پایهٔ AIoT رایگان است و تا ۵ دستگاه متصل و ۷ روز نگهداری داده را پوشش می‌دهد." },
         { question: "هزینهٔ استقرار روی زیرساخت ما چگونه محاسبه می‌شود؟", answer: "به تعداد دستگاه‌ها، حجم داده و سرورهای شما بستگی دارد و برای هر پروژه همراه با شما برآورد می‌شود." },
         { question: "نمی‌دانم کدام پلن مناسب من است. چه کنم؟", answer: "تعداد دستگاه‌ها و آنچه می‌خواهید پایش کنید را از فرم تماس بفرستید تا پلن مناسب را پیشنهاد دهیم." },
       ],
@@ -155,7 +155,7 @@ export const PRICING_HUB_COPY: Record<string, PricingHubCopy> = {
       heading: "أسئلة شائعة",
       items: [
         { question: "ما المنتجات التي نُشرت أسعارها؟", answer: "نُشرت أسعار AIoT. وستُضاف أسعار AI Inference وCloud Server وGPU Servers إلى هذه الصفحة عند نشرها. حتى ذلك الحين تواصل معنا بشأنها." },
-        { question: "هل يمكنني البدء دون دفع؟", answer: "نعم. تغطي خطة AIoT المجانية ما يصل إلى ٥ أجهزة متصلة و٧ أيام من الاحتفاظ بالبيانات." },
+        { question: "هل يمكنني البدء دون دفع؟", answer: "نعم. خطة AIoT الأساسية مجانية وتغطي ما يصل إلى ٥ أجهزة متصلة و٧ أيام من الاحتفاظ بالبيانات." },
         { question: "كيف تُحسب تكلفة التثبيت على بنيتنا؟", answer: "تعتمد على عدد الأجهزة وحجم البيانات وخوادمكم، ونقدّرها معكم لكل مشروع." },
         { question: "لست متأكداً من الخطة المناسبة. ماذا أفعل؟", answer: "أرسل عدد أجهزتك وما تريد مراقبته عبر نموذج التواصل، وسنقترح عليك الخطة المناسبة." },
       ],

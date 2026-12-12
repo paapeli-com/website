@@ -227,7 +227,7 @@ export default function ChallengePage() {
               stage={t("{points}-point stage", { points: d(60) })}
               title={t("80% off AIoT packages for 3 months")}
               text={t("Reach 60 points and buy your monthly AIoT package at 80% off, once a month, up to three times in three months.")}
-              worth={t("Worth up to 11,952,000 Toman: three months of the Pro package.")}
+              worth={t("Worth up to 11,952,000 Toman: three months of the Premium package.")}
               congrats={t("Congratulations! You have won 80% off AIoT packages for 3 months.")}
               enrolled={view.enrolled}
               phoneVerified={phoneVerified}

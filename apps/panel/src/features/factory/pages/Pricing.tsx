@@ -41,9 +41,9 @@ const Pricing = () => {
       comparison: "Compare subscription plans",
       feature: "Feature",
       plans: {
-        free: { name: "Free", desc: "For personal projects and evaluation" },
-        growth: { name: "Growth", desc: "For small teams getting started with AIoT" },
-        pro: { name: "Professional", desc: "For scaling industrial operations" },
+        free: { name: "Basic", desc: "For personal projects and evaluation" },
+        growth: { name: "Plus", desc: "For small teams getting started with AIoT" },
+        pro: { name: "Premium", desc: "For scaling industrial operations" },
         ent: { name: "Enterprise", desc: "For large-scale, mission-critical deployments" },
       },
       features: {
@@ -133,10 +133,10 @@ const Pricing = () => {
       comparison: "مقایسه پلن‌های اشتراکی",
       feature: "ویژگی",
       plans: {
-        free: { name: "رایگان", desc: "برای پروژه‌های شخصی و ارزیابی" },
-        growth: { name: "Growth", desc: "برای تیم‌های کوچک در شروع AIoT" },
-        pro: { name: "Professional", desc: "برای توسعه عملیات صنعتی" },
-        ent: { name: "Enterprise", desc: "برای استقرارهای بزرگ و حیاتی" },
+        free: { name: "پایه", desc: "برای پروژه‌های شخصی و ارزیابی" },
+        growth: { name: "پلاس", desc: "برای تیم‌های کوچک در شروع AIoT" },
+        pro: { name: "پریمیوم", desc: "برای توسعه عملیات صنعتی" },
+        ent: { name: "سازمانی", desc: "برای استقرارهای بزرگ و حیاتی" },
       },
       features: {
         devices: "تعداد دستگاه‌های متصل",
@@ -222,10 +222,10 @@ const Pricing = () => {
       comparison: "مقارنة باقات الاشتراك",
       feature: "الميزة",
       plans: {
-        free: { name: "مجاني", desc: "للمشاريع الشخصية والتقييم" },
-        growth: { name: "Growth", desc: "للفرق الصغيرة التي تبدأ مع AIoT" },
-        pro: { name: "Professional", desc: "لتوسيع العمليات الصناعية" },
-        ent: { name: "Enterprise", desc: "للنشر الكبير والحرج" },
+        free: { name: "الأساسية", desc: "للمشاريع الشخصية والتقييم" },
+        growth: { name: "بلس", desc: "للفرق الصغيرة التي تبدأ مع AIoT" },
+        pro: { name: "بريميوم", desc: "لتوسيع العمليات الصناعية" },
+        ent: { name: "مؤسسي", desc: "للنشر الكبير والحرج" },
       },
       features: {
         devices: "الأجهزة المتصلة",
