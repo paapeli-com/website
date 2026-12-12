@@ -1,6 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { deviceService } from './devices';
 
+/**
+ * How often a device's online state is read again while the page is open.
+ * Without it the state shown was the one at page load: a device that came
+ * online showed offline until a reload or a return to the tab.
+ */
+const DEVICE_STATE_REFRESH_MS = 15_000;
+
 export function useGetDeviceByIdQuery(
     workspaceId: string,
     productKey: string,
@@ -11,6 +18,7 @@ export function useGetDeviceByIdQuery(
         queryKey: ['device', workspaceId, productKey, deviceId],
         queryFn: () => deviceService.getDeviceById(workspaceId, productKey, deviceId),
         enabled: enabled && !!workspaceId && !!productKey && !!deviceId,
+        refetchInterval: DEVICE_STATE_REFRESH_MS,
     });
 }
 
@@ -41,6 +49,7 @@ export function useGetTenantDevicesQuery(
         queryKey: ['tenantDevices', workspaceId, productKey, page, size],
         queryFn: () => deviceService.getTenantDevices(workspaceId, productKey, page, size),
         enabled: enabled && !!workspaceId && !!productKey,
+        refetchInterval: DEVICE_STATE_REFRESH_MS,
     });
 }
 
@@ -57,5 +66,6 @@ export function useGetAssetDevicesQuery(
         queryFn: () =>
             deviceService.getAssetDevices(workspaceId, productKey, assetId, page, size),
         enabled: enabled && !!workspaceId && !!productKey && !!assetId,
+        refetchInterval: DEVICE_STATE_REFRESH_MS,
     });
 }
