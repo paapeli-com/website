@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Blocks,
   Boxes,
@@ -23,7 +24,7 @@ import { PANEL_URL } from "@/lib/panel";
 import paapeliLogo from "@/src/assets/paapeli-logo.svg";
 import paapeliLogoOnDark from "@/src/assets/paapeli-logo-on-dark.svg";
 import { cn } from "@/lib/utils";
-import { localePath } from "@/lib/seo";
+import { localePath, routeOf } from "@/lib/seo";
 import { useTheme } from "@/lib/theme";
 
 /* ------------------------------------------------------------------ */
@@ -458,6 +459,7 @@ function MegaMenuDropdown({ openMenu }: { openMenu: keyof typeof MENUS | null })
 
 function LanguageMenu({ onDark = false }: { onDark?: boolean }) {
   const { language, setLanguage } = useLanguage();
+  const pathname = usePathname();
   const current = LANGS.find((l) => l.code === language) ?? LANGS[0];
 
   return (
@@ -474,17 +476,24 @@ function LanguageMenu({ onDark = false }: { onDark?: boolean }) {
       </button>
       <div className="invisible absolute end-0 top-full z-50 mt-2 w-44 rounded-lg border border-[#e5e7eb] dark:border-border bg-white dark:bg-card py-1 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
         {LANGS.map((lang) => (
-          <button
+          /* A real link, so a crawler can follow it to the same page in
+             each language; a click still goes through setLanguage, which
+             records the reader's choice. */
+          <a
             key={lang.code}
-            type="button"
-            onClick={() => setLanguage(lang.code)}
+            href={localePath(lang.code, routeOf(pathname || "/"))}
+            hrefLang={lang.code}
+            onClick={(e) => {
+              e.preventDefault();
+              setLanguage(lang.code);
+            }}
             className={cn(
               "flex w-full items-center gap-2 px-4 py-2 text-sm transition-colors hover:bg-[#f9fafb] dark:hover:bg-background",
               language === lang.code ? "font-medium text-primary" : "text-muted-foreground"
             )}
           >
               {lang.label}
-          </button>
+          </a>
         ))}
       </div>
     </div>

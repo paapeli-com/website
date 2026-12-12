@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { translations, Language, TranslationKey } from '@/lib/i18n/translations';
 import { DEFAULT_LOCALE, localePath, routeOf } from '@/lib/seo';
+import { rememberLanguageChoice } from '@/lib/language-boot';
 
 interface LanguageContextType {
   language: Language;
@@ -40,6 +41,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode; lang?: Lang
     setLanguageState(lang);
     if (typeof window !== 'undefined') {
       localStorage.setItem('lang', lang);
+      /* A choice the reader made, which outranks the automatic one. */
+      rememberLanguageChoice(lang);
     }
 
     /* Same page, new language; the default locale keeps the bare path. */

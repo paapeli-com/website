@@ -9,6 +9,7 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 import type { Language } from '@/lib/i18n/translations';
 import { metadataForRoute } from '@/lib/route-metadata';
 import { SITE_URL } from '@/lib/seo';
+import { LANGUAGE_BOOT_SCRIPT } from '@/lib/language-boot';
 import { THEME_BOOT_SCRIPT } from '@/lib/theme-boot';
 import Providers from '../providers';
 
@@ -126,6 +127,8 @@ export default async function LangLayout({ children, params }: {
       <head>
         {/* Applies a saved dark theme before the first paint (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Sends readers abroad to /en or /ar; crawlers are left alone (lib/language-boot.ts). */}
+        {lang === 'fa' && <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} />}
       </head>
       <body className={fontClass}>
         <Providers>
