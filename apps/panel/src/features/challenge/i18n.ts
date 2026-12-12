@@ -18,7 +18,7 @@ const fa: Record<string, string> = {
     "داده دستگاهت را بفرست، داشبورد خودت را بساز و چالش AIoT را مرحله‌به‌مرحله کامل کن.",
   "Your rewards": "جایزه‌هایت",
   "80% off AIoT packages for 3 months": "۸۰٪ تخفیف سه‌ماههٔ بسته‌های AIoT",
-  "50% off AI Inference for 3 months": "٪۵۰ تخفیف سه‌ماههٔ محصول AI Inference",
+  "50% off AI Inference for 3 months": "۵۰٪ تخفیف سه‌ماههٔ محصول AI Inference",
   "Worth up to 11,952,000 Toman: three months of the Pro package.": "ارزش تا ۱۱٬۹۵۲٬۰۰۰ تومان، برای سه ماه بستهٔ پرو.",
   "At 120 points. Every AI Inference purchase for 3 months, no cap on winners.":
     "در ۱۲۰ امتیاز. همه خریدهای AI Inference تا ۳ ماه، بدون سقف تعداد برنده.",
@@ -77,7 +77,7 @@ const fa: Record<string, string> = {
   // Rewards reached, virtual upgrade, points labels
   "{points} points": "{points} امتیاز",
   "Congratulations! You have won 80% off AIoT packages for 3 months.": "تبریک! شما برندهٔ ۸۰٪ تخفیف سه‌ماههٔ بسته‌های محصول AIoT شدید.",
-  "Congratulations! You have won 50% off AI Inference for 3 months.": "تبریک! شما برندهٔ ٪۵۰ تخفیف سه‌ماههٔ محصول AI Inference شدید.",
+  "Congratulations! You have won 50% off AI Inference for 3 months.": "تبریک! شما برندهٔ ۵۰٪ تخفیف سه‌ماههٔ محصول AI Inference شدید.",
   "Verify your mobile number to receive the code.": "برای دریافت کد، شماره موبایل خود را تأیید کنید.",
   "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "هر پنج قدم با دستگاه مجازی و با نیمی از امتیاز انجام شده‌اند. یک دستگاه واقعی اضافه کنید و قدم‌ها را با آن تکرار کنید: هر قدمی که تکرار کنید امتیاز کامل می‌گیرد، تا ۱۲۰.",
   "Add a real device": "افزودن دستگاه واقعی",
@@ -203,7 +203,7 @@ const ar: Record<string, string> = {
   // Rewards reached, virtual upgrade, points labels
   "{points} points": "{points} نقطة",
   "Congratulations! You have won 80% off AIoT packages for 3 months.": "تهانينا! لقد ربحت خصم ٨٠٪ على باقات AIoT لثلاثة أشهر.",
-  "Congratulations! You have won 50% off AI Inference for 3 months.": "تهانينا! لقد ربحت خصم ٪٥٠ على AI Inference لمدة ٣ أشهر.",
+  "Congratulations! You have won 50% off AI Inference for 3 months.": "تهانينا! لقد ربحت خصم ٥٠٪ على AI Inference لمدة ٣ أشهر.",
   "Verify your mobile number to receive the code.": "أكّد رقم جوالك لتحصل على الرمز.",
   "All five steps are done with a virtual device, at half points. Add a real device and redo them with it: each step you redo earns its full points, up to 120.": "أُنجزت الخطوات الخمس بجهاز افتراضي وبنصف النقاط. أضف جهازاً حقيقياً وكرّر الخطوات به: كل خطوة تكرّرها تحصل على نقاطها كاملة، حتى ١٢٠.",
   "Add a real device": "إضافة جهاز حقيقي",

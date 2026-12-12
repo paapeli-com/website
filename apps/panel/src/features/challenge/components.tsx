@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Trophy, X } from "lucide-react";
 import { localizeDigits, useAppLanguage } from "@/shared/i18n/appLanguage";
@@ -176,8 +177,18 @@ export function ChallengeStrip() {
         </>
       ) : (
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-          {view.phase === "before" && `${t("Starts Saturday 26 December")} · `}
-          {t("80% off AIoT packages for 3 months")} · {t("50% off AI Inference for 3 months")}
+          {/* Each part is isolated: a Latin name (AIoT) next to the separator
+              would otherwise pull the next part's number across it in RTL. */}
+          {[
+            ...(view.phase === "before" ? [t("Starts Saturday 26 December")] : []),
+            t("80% off AIoT packages for 3 months"),
+            t("50% off AI Inference for 3 months"),
+          ].map((part, i) => (
+            <Fragment key={part}>
+              {i > 0 && " · "}
+              <bdi>{part}</bdi>
+            </Fragment>
+          ))}
         </span>
       )}
       <Link to={CHALLENGE_PATH} className="rounded-xl bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
