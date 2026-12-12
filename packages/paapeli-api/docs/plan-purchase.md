@@ -119,7 +119,7 @@ An array with one entry for each product:
     "usage": [
       { "key": "devices", "used": 12, "limit": 50 },
       { "key": "dashboards", "used": 3, "limit": 10 },
-      { "key": "members", "used": 2, "limit": 5 },
+      { "key": "members", "used": 2, "limit": 10 },
       { "key": "alertRules", "used": 8, "limit": 50 },
       { "key": "messages", "used": 420000, "limit": 2000000 }
     ]
@@ -141,8 +141,8 @@ Drops a downgrade that has not happened yet. Returns 204.
 
 | Plan | Price for a month (Toman) | Devices | Data retention | Dashboards | Members | Alert rules | Messages |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| free | 0 | 5 | 7 days | 2 | 1 | 5 | 100,000 |
-| basic | 1,980,000 | 50 | 90 days | 10 | 5 | 50 | 2,000,000 |
+| free | 0 | 5 | 7 days | 2 | 5 | 5 | 100,000 |
+| basic | 1,980,000 | 50 | 90 days | 10 | 10 | 50 | 2,000,000 |
 | pro | 4,980,000 | 150 | 1 year | unlimited | 25 | unlimited | 25,000,000 |
 
 SMS alerts, work orders, OTA and AI modules are not part of the free plan.
